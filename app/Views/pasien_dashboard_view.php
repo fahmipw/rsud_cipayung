@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Pasien | Fahmi-RS</title>
+
+    <!-- Google Fonts - Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --primary-color: #0d9488;
+            --primary-hover: #0f766e;
+            --primary-light: #f0fdfa;
+            --bg-base: #f8fafc;
+            --card-border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Glassmorphism Header */
+        .navbar-brand-custom {
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .main-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+
+        /* Medical Digital Card */
+        .medical-card {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 20px;
+            color: white;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 30px -5px rgba(15, 23, 42, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .medical-card::before {
+            content: "";
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: rgba(13, 148, 136, 0.15);
+            top: -50px;
+            right: -50px;
+            filter: blur(40px);
+            z-index: 1;
+        }
+
+        .medical-card-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .medical-card-body {
+            margin-top: 35px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .medical-card-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #94a3b8;
+            margin-bottom: 2px;
+        }
+
+        .medical-card-value {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            margin-bottom: 15px;
+        }
+
+        .medical-card-footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 2;
+            position: relative;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 15px;
+        }
+
+        .chip-icon {
+            width: 40px;
+            height: 30px;
+            background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+            border-radius: 6px;
+            margin-bottom: 15px;
+            opacity: 0.85;
+        }
+
+        /* Custom Cards */
+        .custom-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.02);
+            transition: all 0.3s ease;
+        }
+
+        .custom-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-header-custom {
+            background-color: transparent;
+            border-bottom: 1px solid var(--card-border);
+            padding: 20px 24px;
+        }
+
+        .card-title-custom {
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Table Styling */
+        .table-responsive-custom {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        .table-custom {
+            margin: 0;
+        }
+
+        .table-custom th {
+            background-color: var(--primary-light);
+            color: var(--primary-hover);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 14px 20px;
+            border: none;
+        }
+
+        .table-custom td {
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            vertical-align: middle;
+            border-top: 1px solid var(--card-border);
+            color: var(--text-main);
+        }
+
+        .table-custom tr:hover td {
+            background-color: rgba(240, 253, 250, 0.4);
+        }
+
+        .badge-rm {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+
+        .badge-nik {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 500;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+
+        /* Buttons & Badges */
+        .btn-teal {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-teal:hover {
+            background-color: var(--primary-hover);
+            color: white;
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-title {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 1.15rem;
+            margin-bottom: 6px;
+        }
+
+        .empty-state-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        /* Premium Responsive Styles Tweak */
+        @media (max-width: 576px) {
+            .navbar-brand-custom span {
+                font-size: 1.1rem;
+            }
+
+            .medical-card {
+                padding: 20px !important;
+            }
+
+            .medical-card-value {
+                font-size: 1.1rem !important;
+            }
+
+            .table-custom th,
+            .table-custom td {
+                padding: 10px 12px !important;
+                font-size: 0.85rem !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Main Navigation Bar -->
+    <header class="main-header shadow-sm">
+        <nav class="container py-3">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
+                <a href="#" class="navbar-brand-custom text-decoration-none">
+                    <div class="bg-teal text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
+                        style="width: 38px; height: 38px; background-color: var(--primary-color);">
+                        <i class="bi bi-hospital"></i>
+                    </div>
+                    <span>Fahmi-RS <span class="fw-light text-muted">| Portal Pasien</span></span>
+                </a>
+                <div class="d-flex align-items-center gap-2">
+                    <span
+                        class="badge bg-teal-subtle text-teal rounded-pill px-3 py-2 text-uppercase fs-7 fw-semibold border border-teal-subtle"
+                        style="background-color: var(--primary-light); color: var(--primary-color);">
+                        <i class="bi bi-person-circle me-1"></i> <?= esc($pasien['nama_pasien']) ?>
+                    </span>
+                    <a href="<?= base_url('pasien/logout') ?>"
+                        class="btn btn-outline-danger shadow-sm d-flex align-items-center gap-1 fw-medium px-3 py-2"
+                        style="border-radius: 10px; font-size: 0.85rem; transition: all 0.2s;"
+                        title="Keluar dari Portal">
+                        <i class="bi bi-box-arrow-right"></i> Keluar
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="container my-5 flex-grow-1">
+        <!-- Welcome Alert Message -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="p-4 rounded-4 shadow-sm border-0 d-flex justify-content-between align-items-center"
+                    style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: white;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center justify-content-center"
+                            style="width: 40px; height: 40px;">
+                            <i class="bi bi-heart-pulse-fill fs-1"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-1 fw-bold">Selamat Datang, <?= esc($pasien['nama_pasien']) ?>!</h4>
+                            <p class="mb-0 text-white-50" style="font-size: 0.9rem;">Anda masuk ke Portal Pasien
+                                Fahmi-RS. Pantau rekam medis dan kunjungan Anda di sini.</p>
+                        </div>
+                    </div>
+                    <div class="d-none d-md-block">
+                        <span class="badge px-3 py-2 rounded-pill border border-white border-opacity-50"
+                            style="font-size: 0.85rem; color: #ffffff; background: transparent;">
+                            <i class="bi bi-calendar3 me-1"></i> <?= date('d M Y') ?>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Left Side: Digital Medical Card & Account Detail -->
+            <div class="col-lg-5">
+                <!-- Digital Card -->
+                <div class="medical-card mb-4 shadow-lg">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="medical-card-logo">
+                            <i class="bi bi-hospital fs-3 text-teal" style="color: var(--primary-color);"></i>
+                            <div>
+                                <h6 class="mb-0 fw-bold" style="font-size: 0.9rem; letter-spacing: 0.5px;">FAHMI-RSUD
+                                </h6>
+                                <small
+                                    style="font-size: 0.65rem; color: #94a3b8; display: block; text-transform: uppercase;">Cempaka
+                                    Putih</small>
+                            </div>
+                        </div>
+                        <i class="bi bi-nfc fs-3 text-white-50"></i>
+                    </div>
+
+                    <div class="medical-card-body">
+                        <div class="chip-icon"></div>
+
+                        <div class="medical-card-title">Nomor Rekam Medis (RM)</div>
+                        <div class="medical-card-value text-monospace"><?= esc($pasien['no_rm']) ?></div>
+
+                        <div class="medical-card-title">Nama Lengkap</div>
+                        <div class="medical-card-value" style="font-size: 1.15rem;"><?= esc($pasien['nama_pasien']) ?>
+                        </div>
+                    </div>
+
+                    <div class="medical-card-footer">
+                        <div>
+                            <div class="medical-card-title">Nomor NIK</div>
+                            <div style="font-size: 0.85rem; font-weight: 500; letter-spacing: 0.5px;">
+                                <?= esc($pasien['nik']) ?>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fw-bold"
+                                style="font-size: 0.72rem; background-color: rgba(20, 184, 166, 0.15); color: #2dd4bf !important;">
+                                <i class="bi bi-shield-check me-1"></i> Kartu Aktif
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account & Profile Detail -->
+                <div class="card custom-card">
+                    <div class="card-header-custom">
+                        <h5 class="card-title-custom">
+                            <i class="bi bi-person-gear text-teal" style="color: var(--primary-color);"></i>
+                            <span>Informasi Akun Portal</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3 border-bottom pb-2">
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Username</small>
+                            <span class="fw-semibold text-dark"><?= esc($username) ?></span>
+                        </div>
+                        <div class="mb-3 border-bottom pb-2">
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Email Terdaftar</small>
+                            <span class="fw-semibold text-dark"><?= esc($email) ?></span>
+                        </div>
+                        <div class="mb-3 border-bottom pb-2">
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Kunjungan Terakhir</small>
+                            <span class="fw-semibold text-dark">
+                                <?php
+                                if (!empty($visits)) {
+                                    $dates = array_column($visits, 'tgl_kunjungan');
+                                    rsort($dates);
+                                    $latestDate = reset($dates);
+                                    echo date('d-m-Y', strtotime($latestDate));
+                                } else {
+                                    echo '-';
+                                }
+                                ?>
+                            </span>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Total Rekam Kunjungan</small>
+                            <span class="badge bg-teal-subtle text-teal rounded-pill px-3 py-1 fw-bold mt-1"
+                                style="background-color: var(--primary-light); color: var(--primary-color);">
+                                <?= count($visits) ?> Kali Kunjungan
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Visit History -->
+            <div class="col-lg-7">
+                <div class="card custom-card">
+                    <div class="card-header-custom d-flex justify-content-between align-items-center">
+                        <h5 class="card-title-custom">
+                            <i class="bi bi-calendar-check text-teal" style="color: var(--primary-color);"></i>
+                            Riwayat Kunjungan Berobat
+                        </h5>
+                        <span class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill"
+                            style="font-size: 0.8rem;">
+                            Terurut Terbaru
+                        </span>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <?php if (empty($visits)): ?>
+                            <!-- Empty State -->
+                            <div class="empty-state">
+                                <i class="bi bi-calendar-x empty-state-icon"></i>
+                                <h6 class="empty-state-title">Belum Ada Riwayat Kunjungan</h6>
+                                <p class="empty-state-desc">Sistem tidak mendeteksi riwayat kunjungan berobat atas nama NIK
+                                    Anda. Silakan melakukan registrasi kunjungan di loket rumah sakit.</p>
+                            </div>
+                        <?php else: ?>
+                            <!-- Data Table -->
+                            <div class="table-responsive table-responsive-custom">
+                                <table class="table table-custom w-100">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 10%">No</th>
+                                            <th style="width: 45%">Tanggal Kunjungan</th>
+                                            <th style="width: 25%">Nomor RM</th>
+                                            <th style="width: 20%; text-align: center;">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($visits as $index => $visit): ?>
+                                            <tr>
+                                                <td><?= $index + 1 ?></td>
+                                                <td class="fw-semibold text-teal-hover">
+                                                    <i class="bi bi-calendar-event me-2 text-muted"></i>
+                                                    <?= date('d-m-Y', strtotime($visit['tgl_kunjungan'])) ?>
+                                                </td>
+                                                <td><span class="badge-rm"><?= esc($visit['no_rm']) ?></span></td>
+                                                <td style="text-align: center;">
+                                                    <span
+                                                        class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fw-medium"
+                                                        style="background-color: #ecfdf5; color: #059669; font-size: 0.78rem;">
+                                                        Selesai
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-top py-4 text-center mt-auto">
+        <div class="container text-muted fs-8">
+            &copy; 2026 Fahmi-RS. Semua Hak Dilindungi.
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
