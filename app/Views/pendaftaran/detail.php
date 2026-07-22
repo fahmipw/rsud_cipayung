@@ -31,7 +31,7 @@
                     <div class="text-center mb-5 border-bottom pb-4">
                         <i class="bi bi-file-medical text-teal display-1" style="color: var(--primary-color);"></i>
                         <h3 class="fw-bold mt-3 mb-1">Bukti Pendaftaran Pasien</h3>
-                        <p class="text-muted">RSUD Cempaka Putih</p>
+                        <p class="text-muted">Fahmi - RS</p>
                     </div>
 
                     <div class="row mb-4">
