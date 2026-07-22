@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,19 +9,39 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
-        :root { --primary-color: #0d9488; --bg-base: #f8fafc; }
-        body { font-family: 'Outfit', sans-serif; background-color: var(--bg-base); }
-        .main-header { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); }
-        .custom-card { background: #ffffff; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
+        :root {
+            --primary-color: #0d9488;
+            --bg-base: #f8fafc;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-base);
+        }
+
+        .main-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+        }
+
+        .custom-card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
     </style>
 </head>
+
 <body>
     <header class="main-header shadow-sm py-3 sticky-top">
         <div class="container d-flex justify-content-between align-items-center">
-            <a href="<?= base_url('pendaftaran') ?>" class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2" style="color: var(--primary-color);">
+            <a href="<?= base_url('pendaftaran') ?>"
+                class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2"
+                style="color: var(--primary-color);">
                 <i class="bi bi-hospital bg-teal text-white p-2 rounded"></i> Fahmi-RS | Detail Pendaftaran
             </a>
-            <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary rounded-pill px-4"><i class="bi bi-arrow-left"></i> Kembali</a>
+            <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary rounded-pill px-4"><i
+                    class="bi bi-arrow-left"></i> Kembali</a>
         </div>
     </header>
 
@@ -31,7 +52,7 @@
                     <div class="text-center mb-5 border-bottom pb-4">
                         <i class="bi bi-file-medical text-teal display-1" style="color: var(--primary-color);"></i>
                         <h3 class="fw-bold mt-3 mb-1">Bukti Pendaftaran Pasien</h3>
-                        <p class="text-muted">RSUD Cempaka Putih</p>
+                        <p class="text-muted">Fahmi-RS</p>
                     </div>
 
                     <div class="row mb-4">
@@ -41,7 +62,8 @@
                         </div>
                         <div class="col-sm-6 mb-3 text-sm-end">
                             <small class="text-muted text-uppercase fw-semibold">Waktu Pendaftaran</small>
-                            <h5 class="fw-bold"><?= date('d M Y H:i', strtotime($pendaftaran['tanggal_pendaftaran'])) ?></h5>
+                            <h5 class="fw-bold"><?= date('d M Y H:i', strtotime($pendaftaran['tanggal_pendaftaran'])) ?>
+                            </h5>
                         </div>
                     </div>
 
@@ -57,7 +79,9 @@
                             </div>
                             <div class="col-md-6">
                                 <small class="text-muted">Jenis Kelamin</small>
-                                <div class="fw-semibold"><?= $pendaftaran['jenis_kelamin'] == 'L' ? 'Laki-Laki' : 'Perempuan' ?></div>
+                                <div class="fw-semibold">
+                                    <?= $pendaftaran['jenis_kelamin'] == 'L' ? 'Laki-Laki' : 'Perempuan' ?>
+                                </div>
                             </div>
                             <div class="col-md-6">
                                 <small class="text-muted">Tanggal Lahir</small>
@@ -70,7 +94,8 @@
                         </div>
                     </div>
 
-                    <div class="border rounded-4 p-4 text-center" style="background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: white;">
+                    <div class="border rounded-4 p-4 text-center"
+                        style="background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: white;">
                         <h6 class="text-white-50 text-uppercase letter-spacing-1 mb-1">Tujuan Pemeriksaan</h6>
                         <h2 class="fw-bold mb-0"><?= esc($pendaftaran['nama_poliklinik']) ?></h2>
                     </div>
@@ -85,4 +110,5 @@
         </div>
     </main>
 </body>
+
 </html>

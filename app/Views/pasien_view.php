@@ -364,6 +364,12 @@
                         style="background-color: var(--primary-light); color: var(--primary-color);">
                         <i class="bi bi-activity me-1"></i> Dashboard Pasien
                     </span>
+                    <a href="<?= base_url('pendaftaran') ?>"
+                        class="btn btn-teal shadow-sm d-flex align-items-center gap-1 fw-medium px-3 py-2"
+                        style="border-radius: 10px; font-size: 0.85rem; transition: all 0.2s;"
+                        title="Buka Halaman Pendaftaran">
+                        <i class="bi bi-journal-medical"></i> Pendaftaran
+                    </a>
                     <a href="<?= base_url('logout') ?>"
                         class="btn btn-outline-danger shadow-sm d-flex align-items-center gap-1 fw-medium px-3 py-2"
                         style="border-radius: 10px; font-size: 0.85rem; transition: all 0.2s;"

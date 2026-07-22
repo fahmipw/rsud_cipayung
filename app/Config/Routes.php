@@ -25,6 +25,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->get('pendaftaran', 'Pendaftaran::index');
     $routes->get('pendaftaran/getData', 'Pendaftaran::getData');
     $routes->get('pendaftaran/laporan', 'Pendaftaran::laporan');
+    $routes->get('pendaftaran/laporan-pasien', 'Pendaftaran::laporan_pasien');
     $routes->get('pendaftaran/riwayat', 'Pendaftaran::riwayat');
     $routes->get('pendaftaran/detail/(:num)', 'Pendaftaran::detail/$1');
     $routes->post('pendaftaran/store', 'Pendaftaran::store');

@@ -20,9 +20,10 @@
             <a href="<?= base_url('pendaftaran') ?>" class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2" style="color: var(--primary-color);">
                 <i class="bi bi-hospital bg-teal text-white p-2 rounded"></i> Fahmi-RS | Riwayat Kunjungan
             </a>
-            <div class="d-flex gap-3">
+            <div class="d-flex gap-2">
                 <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-person-plus"></i> Pendaftaran</a>
-                <a href="<?= base_url('pendaftaran/laporan') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-bar-chart"></i> Laporan</a>
+                <a href="<?= base_url('pendaftaran/laporan') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-bar-chart"></i> Lap. Poli</a>
+                <a href="<?= base_url('pendaftaran/laporan-pasien') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-people"></i> Lap. Pasien</a>
                 <a href="<?= base_url('pendaftaran/riwayat') ?>" class="btn btn-outline-secondary border-0 active"><i class="bi bi-clock-history"></i> Riwayat</a>
             </div>
         </div>
