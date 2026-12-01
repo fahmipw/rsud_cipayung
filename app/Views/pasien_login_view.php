@@ -247,7 +247,7 @@
             <h4 class="login-title">Portal Pasien</h4>
             <p class="login-subtitle">Fahmi-RS</p>
 
-            <form id="login-form" novalidate>
+            <form id="login-form" method="post" novalidate>
                 <!-- Username / Email Input -->
                 <div class="mb-3">
                     <label for="identifier" class="form-label">Username atau Email</label>
@@ -310,6 +310,18 @@
         const btnSubmit = document.getElementById('btn-login-submit');
         const togglePwdBtn = document.getElementById('toggle-pwd-btn');
         const eyeIcon = document.getElementById('eye-icon');
+
+        // Fallback jika CDN SweetAlert2 gagal dimuat: jangan sampai seluruh
+        // script mati dan form jatuh ke submit biasa (password bisa bocor
+        // ke URL lewat GET). Notifikasi jadi alert() biasa sampai CDN pulih.
+        if (typeof Swal === 'undefined') {
+            window.Swal = {
+                mixin: () => ({ fire: (o) => { if (o && o.title) alert(o.title); } }),
+                fire: (o) => { const t = (typeof o === 'object' && o) ? (o.title || o.text || '') : o; if (t) alert(t); return Promise.resolve({ isConfirmed: true }); },
+                stopTimer: () => {},
+                resumeTimer: () => {}
+            };
+        }
 
         // SweetAlert2 Toast configuration
         const Toast = Swal.mixin({

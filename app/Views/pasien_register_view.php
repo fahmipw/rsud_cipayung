@@ -252,7 +252,7 @@
             <h4 class="register-title">Registrasi Portal Pasien</h4>
             <p class="register-subtitle">Lengkapi formulir untuk membuat akun pasien</p>
 
-            <form id="register-form" novalidate>
+            <form id="register-form" method="post" novalidate>
                 <div class="row">
                     <!-- Column 1: Akun Kredensial -->
                     <div class="col-md-12">
@@ -374,6 +374,18 @@
         const btnSubmit = document.getElementById('btn-register-submit');
         const togglePwdBtn = document.getElementById('toggle-pwd-btn');
         const eyeIcon = document.getElementById('eye-icon');
+
+        // Fallback jika CDN SweetAlert2 gagal dimuat: jangan sampai seluruh
+        // script mati dan form jatuh ke submit biasa (password bisa bocor
+        // ke URL lewat GET). Notifikasi jadi alert() biasa sampai CDN pulih.
+        if (typeof Swal === 'undefined') {
+            window.Swal = {
+                mixin: () => ({ fire: (o) => { if (o && o.title) alert(o.title); } }),
+                fire: (o) => { const t = (typeof o === 'object' && o) ? (o.title || o.text || '') : o; if (t) alert(t); return Promise.resolve({ isConfirmed: true }); },
+                stopTimer: () => {},
+                resumeTimer: () => {}
+            };
+        }
 
         const Toast = Swal.mixin({
             toast: true,

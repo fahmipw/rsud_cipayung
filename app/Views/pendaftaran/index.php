@@ -152,6 +152,18 @@
     <script>
         const CSRF_TOKEN = '<?= csrf_hash() ?>';
 
+        // Fallback jika CDN SweetAlert2 gagal dimuat: jangan sampai seluruh
+        // script mati dan form jatuh ke submit biasa (password bisa bocor
+        // ke URL lewat GET). Notifikasi jadi alert() biasa sampai CDN pulih.
+        if (typeof Swal === 'undefined') {
+            window.Swal = {
+                mixin: () => ({ fire: (o) => { if (o && o.title) alert(o.title); } }),
+                fire: (o) => { const t = (typeof o === 'object' && o) ? (o.title || o.text || '') : o; if (t) alert(t); return Promise.resolve({ isConfirmed: true }); },
+                stopTimer: () => {},
+                resumeTimer: () => {}
+            };
+        }
+
         // XSS defense: escape data dari server sebelum dimasukkan ke innerHTML.
         function escapeHtml(text) {
             if (text === null || text === undefined) return '';
