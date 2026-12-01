@@ -44,7 +44,8 @@ CREATE TABLE `migrations` (
 INSERT INTO `migrations` (`id`, `version`, `class`, `group`, `namespace`, `time`, `batch`) VALUES
 (1, '2026-05-26-000001', 'App\\Database\\Migrations\\CreatePasienTable', 'default', 'App', 1779776013, 1),
 (2, '2026-06-04-000001', 'App\\Database\\Migrations\\CreatePasienAkunTable', 'default', 'App', 1780548817, 2),
-(3, '2026-07-22-035754', 'App\\Database\\Migrations\\CreatePendaftaranTable', 'default', 'App', 1784692715, 3);
+(3, '2026-07-22-035754', 'App\\Database\\Migrations\\CreatePendaftaranTable', 'default', 'App', 1784692715, 3),
+(4, '2026-12-01-000001', 'App\\Database\\Migrations\\CreateAdminsTable', 'default', 'App', 1764595200, 4);
 
 -- --------------------------------------------------------
 
@@ -64,14 +65,15 @@ CREATE TABLE `pasien` (
 -- Dumping data for table `pasien`
 --
 
+-- Data demo fiktif: satu pasien = satu No. RM dan satu NIK.
+-- Andi Pratama tercatat 2x kunjungan (baris 1 dan 2, NIK/RM sama).
 INSERT INTO `pasien` (`id`, `nama_pasien`, `no_rm`, `nik`, `tgl_kunjungan`) VALUES
-(1, 'Agung Wibowo', 'RM-2811', '3175493839392921', '2026-05-29'),
-(2, 'Budi Santoso', 'RM-2811', '3175492839392922', '2026-05-26'),
-(4, 'Cantika Ayu', 'RM-2828', '3175493839392922', '2026-05-26'),
-(5, 'Winda Agustin', 'RM-2811', '3175493839392921', '2026-05-26'),
-(7, 'Aldiansyah Dani', 'RM-2811', '3175493839592922', '2026-06-04'),
-(8, 'Aldiansyah Dani', 'RM-36019', '3175493239592922', '2026-06-04'),
-(9, 'Fahmi Perdana', 'rm-292', '1234567890102340', '2026-07-21');
+(1, 'Andi Pratama', 'RM-00001', '3171010101900001', '2026-11-20'),
+(2, 'Andi Pratama', 'RM-00001', '3171010101900001', '2026-12-01'),
+(3, 'Siti Rahma', 'RM-00002', '3171010202920002', '2026-11-25'),
+(4, 'Budi Hartono', 'RM-00003', '3171010303930003', '2026-11-28'),
+(5, 'Dewi Lestari', 'RM-00004', '3171010404940004', '2026-12-01'),
+(6, 'Agus Wijaya', 'RM-00005', '3171010505950005', '2026-12-01');
 
 -- --------------------------------------------------------
 
@@ -92,9 +94,8 @@ CREATE TABLE `pasien_akun` (
 --
 -- Dumping data for table `pasien_akun`
 --
-
-INSERT INTO `pasien_akun` (`id`, `pasien_id`, `username`, `email`, `password`, `created_at`, `updated_at`) VALUES
-(1, 9, 'fahmipw', 'fahmi@gmail.com', '$2y$10$hhcsYeM7dTk8Vt.tptzSgON1dpRiJDePME3pe68EbNpWUlWI8iHtu', '2026-07-21 17:21:15', '2026-07-21 17:21:15');
+-- (Tidak ada data: akun demo dibuat oleh DemoSeeder agar password
+-- tersimpan sebagai hash bcrypt, bukan hash statis di file SQL.)
 
 -- --------------------------------------------------------
 
@@ -122,7 +123,25 @@ CREATE TABLE `pendaftaran` (
 --
 
 INSERT INTO `pendaftaran` (`id`, `no_pendaftaran`, `no_rm`, `nama_pasien`, `tanggal_lahir`, `alamat`, `jenis_kelamin`, `kode_poliklinik`, `nama_poliklinik`, `tanggal_pendaftaran`, `created_at`, `updated_at`) VALUES
-(1, 'REG-20260722040728', '2010', 'Fahmi', '2000-04-03', 'Jl. Manggis, Cipayung, Jakarta Timur', 'L', 'POL-001', 'Poli Umum', '2026-07-22 04:07:28', '2026-07-22 04:07:28', '2026-07-22 04:07:28');
+(1, 'REG-20261201090001', 'RM-00001', 'Andi Pratama', '1990-01-01', 'Jl. Contoh No. 1, Cipayung, Jakarta Timur', 'L', 'POL-001', 'Poli Umum', '2026-12-01 09:00:00', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+(2, 'REG-20261201090002', 'RM-00002', 'Siti Rahma', '1992-02-02', 'Jl. Contoh No. 2, Cipayung, Jakarta Timur', 'P', 'POL-002', 'Poli Gigi', '2026-12-01 09:05:00', '2026-12-01 09:05:00', '2026-12-01 09:05:00'),
+(3, 'REG-20261201090003', 'RM-00003', 'Budi Hartono', '1993-03-03', 'Jl. Contoh No. 3, Cipayung, Jakarta Timur', 'L', 'POL-003', 'Poli Anak', '2026-12-01 09:10:00', '2026-12-01 09:10:00', '2026-12-01 09:10:00');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `admins`
+--
+-- Akun admin TIDAK disertakan di dump ini; dibuat oleh AdminSeeder
+-- (php spark db:seed AdminSeeder) agar password tersimpan sebagai hash.
+
+CREATE TABLE `admins` (
+  `id` int UNSIGNED NOT NULL,
+  `username` varchar(100) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
 -- Indexes for dumped tables
@@ -153,7 +172,15 @@ ALTER TABLE `pasien_akun`
 -- Indexes for table `pendaftaran`
 --
 ALTER TABLE `pendaftaran`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `no_pendaftaran` (`no_pendaftaran`);
+
+--
+-- Indexes for table `admins`
+--
+ALTER TABLE `admins`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `username` (`username`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -163,25 +190,31 @@ ALTER TABLE `pendaftaran`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `pasien`
 --
 ALTER TABLE `pasien`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `pasien_akun`
 --
 ALTER TABLE `pasien_akun`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 --
 -- AUTO_INCREMENT for table `pendaftaran`
 --
 ALTER TABLE `pendaftaran`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT for table `admins`
+--
+ALTER TABLE `admins`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 --
 -- Constraints for dumped tables

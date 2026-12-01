@@ -1,0 +1,17 @@
+# CodeIgniter 4 — jangan commit file lingkungan, dependensi, dan data runtime.
+.env
+/vendor/
+writable/debugbar/*
+writable/cache/*
+writable/logs/*
+writable/session/*
+!writable/debugbar/index.html
+!writable/cache/index.html
+!writable/logs/index.html
+!writable/session/index.html
+!writable/uploads/index.html
+
+# Log & file sistem
+*.log
+.DS_Store
+Thumbs.db

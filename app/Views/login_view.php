@@ -233,19 +233,6 @@
             <h4 class="login-title">Akses Admin</h4>
             <p class="login-subtitle">Fahmi-RS</p>
 
-            <!-- Account Info Box for Demo -->
-            <div class="p-3 mb-4 rounded-3 border d-flex gap-2 text-start"
-                style="background: rgba(13, 148, 136, 0.08); border-color: rgba(13, 148, 136, 0.2) !important;">
-                <i class="bi bi-info-circle fs-5 mt-1" style="color: var(--primary-color);"></i>
-                <div>
-                    <span class="d-block fw-semibold" style="font-size: 0.85rem; color: #ffffff;">Akun Demo Admin</span>
-                    <small class="text-muted d-block" style="font-size: 0.8rem; color: #cbd5e1 !important;">
-                        Username: <strong class="text-white">admin</strong><br>
-                        Password: <strong class="text-white">admin123</strong>
-                    </small>
-                </div>
-            </div>
-
             <form id="login-form" novalidate>
                 <!-- Username Input -->
                 <div class="mb-3">
@@ -294,6 +281,7 @@
     <!-- AJAX Login Logic & Notifications -->
     <script>
         const LOGIN_API_URL = '<?= base_url("login") ?>';
+        const CSRF_TOKEN = '<?= csrf_hash() ?>';
         const DASHBOARD_URL = '<?= base_url("/") ?>';
 
         const loginForm = document.getElementById('login-form');
@@ -374,7 +362,8 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': CSRF_TOKEN
                     },
                     body: JSON.stringify({ username, password })
                 });

@@ -361,6 +361,7 @@
     <!-- AJAX Registration Logic -->
     <script>
         const REGISTER_API_URL = '<?= base_url("pasien/register") ?>';
+        const CSRF_TOKEN = '<?= csrf_hash() ?>';
         const LOGIN_PAGE_URL = '<?= base_url("pasien/login") ?>';
 
         const registerForm = document.getElementById('register-form');
@@ -447,7 +448,8 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': CSRF_TOKEN
                     },
                     body: JSON.stringify({
                         username, email, password, nama_pasien, nik, no_rm

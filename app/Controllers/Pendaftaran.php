@@ -100,9 +100,14 @@ class Pendaftaran extends ResourceController
     {
         $input = $this->request->getJSON(true) ?? $this->request->getPost();
 
-        // Autogenerate if empty
+        // Autogenerate if empty. Tambah suffix acak jika nomor yang
+        // dihasilkan sudah dipakai (dua pendaftaran di detik yang sama),
+        // karena no_pendaftaran bersifat unik di database.
         if (empty($input['no_pendaftaran'])) {
             $input['no_pendaftaran'] = 'REG-' . date('YmdHis');
+        }
+        while ($this->model->where('no_pendaftaran', $input['no_pendaftaran'])->first()) {
+            $input['no_pendaftaran'] = 'REG-' . date('YmdHis') . '-' . str_pad((string) mt_rand(0, 999), 3, '0', STR_PAD_LEFT);
         }
         if (empty($input['tanggal_pendaftaran'])) {
             $input['tanggal_pendaftaran'] = date('Y-m-d H:i:s');

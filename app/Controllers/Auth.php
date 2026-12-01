@@ -3,9 +3,17 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Models\AdminModel;
 
 class Auth extends BaseController
 {
+    protected $adminModel;
+
+    public function __construct()
+    {
+        $this->adminModel = new AdminModel();
+    }
+
     /**
      * Tampilkan halaman login.
      * GET /login
@@ -40,12 +48,17 @@ class Auth extends BaseController
             ])->setStatusCode(400);
         }
 
-        // Cek kecocokan kredensial (username: admin, password: admin123)
-        if ($username === 'admin' && $password === 'admin123') {
-            // Set session login sukses
+        // Cek akun admin di database, lalu verifikasi hash password.
+        // Kredensial tidak lagi di-hardcode di kode (lihat AdminSeeder).
+        $admin = $this->adminModel->where('username', $username)->first();
+
+        if ($admin && password_verify($password, $admin['password'])) {
+            // Regenerasi session ID untuk mencegah session fixation.
+            session()->regenerate();
             session()->set([
-                'username'   => 'admin',
-                'isLoggedIn' => true
+                'adminId'    => $admin['id'],
+                'username'   => $admin['username'],
+                'isLoggedIn' => true,
             ]);
 
             return $this->response->setJSON([
@@ -54,7 +67,8 @@ class Auth extends BaseController
             ]);
         }
 
-        // Jika kredensial salah
+        // Jika kredensial salah (pesan sengaja generik agar tidak
+        // membocorkan apakah username-nya ada atau tidak).
         return $this->response->setJSON([
             'status'  => 401,
             'message' => 'Username atau password salah.'

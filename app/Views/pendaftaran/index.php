@@ -150,6 +150,19 @@
     </main>
 
     <script>
+        const CSRF_TOKEN = '<?= csrf_hash() ?>';
+
+        // XSS defense: escape data dari server sebelum dimasukkan ke innerHTML.
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return text.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
         document.getElementById('selectPoli').addEventListener('change', function () {
             let nama = this.options[this.selectedIndex].getAttribute('data-nama');
             document.getElementById('namaPoli').value = nama;
@@ -163,7 +176,7 @@
             try {
                 let res = await fetch('<?= base_url("pendaftaran/store") ?>', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
                     body: JSON.stringify(data)
                 });
                 let result = await res.json();
@@ -189,12 +202,12 @@
                 result.data.forEach(item => {
                     html += `
                         <tr>
-                            <td><span class="badge bg-light text-dark border">${item.no_pendaftaran}</span></td>
+                            <td><span class="badge bg-light text-dark border">${escapeHtml(item.no_pendaftaran)}</span></td>
                             <td>
-                                <div class="fw-semibold">${item.nama_pasien}</div>
-                                <div class="small text-muted">RM: ${item.no_rm}</div>
+                                <div class="fw-semibold">${escapeHtml(item.nama_pasien)}</div>
+                                <div class="small text-muted">RM: ${escapeHtml(item.no_rm)}</div>
                             </td>
-                            <td><span class="badge bg-info bg-opacity-10 text-info border border-info-subtle">${item.nama_poliklinik}</span></td>
+                            <td><span class="badge bg-info bg-opacity-10 text-info border border-info-subtle">${escapeHtml(item.nama_poliklinik)}</span></td>
                             <td>${new Date(item.tanggal_pendaftaran).toLocaleString('id-ID')}</td>
                             <td>
                                 <a href="<?= base_url("pendaftaran/detail") ?>/${item.id}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Detail</a>

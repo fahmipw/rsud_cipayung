@@ -578,6 +578,7 @@
     <script>
         // API Base URL
         const API_URL = '<?= base_url("api/pasien") ?>';
+        const CSRF_TOKEN = '<?= csrf_hash() ?>';
         const TOP_VISITS_URL = '<?= base_url("api/pasien/top-visits") ?>';
 
         // DOM elements
@@ -785,15 +786,19 @@
                     <td>${formatDate(pasien.tgl_kunjungan)}</td>
                     <td>
                         <div class="d-flex justify-content-center gap-2">
-                            <button class="btn-action btn-action-edit" onclick="setEditMode(${pasien.id})" title="Edit Pasien">
+                            <button class="btn-action btn-action-edit btn-edit" title="Edit Pasien">
                                 <i class="bi bi-pencil-square"></i>
                             </button>
-                            <button class="btn-action btn-action-delete" onclick="confirmDelete(${pasien.id}, '${escapeHtml(pasien.nama_pasien)}')" title="Hapus Pasien">
+                            <button class="btn-action btn-action-delete btn-delete" title="Hapus Pasien">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </div>
                     </td>
                 `;
+                // Pasang handler lewat closure (bukan onclick inline) agar
+                // nama pasien tidak pernah diinterpolasi ke string JS/HTML.
+                row.querySelector('.btn-edit').addEventListener('click', () => setEditMode(pasien.id));
+                row.querySelector('.btn-delete').addEventListener('click', () => confirmDelete(pasien.id, pasien.nama_pasien));
                 pasienList.appendChild(row);
             });
         }
@@ -905,7 +910,8 @@
                     method: method,
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': CSRF_TOKEN
                     },
                     body: JSON.stringify(dataObj)
                 });
@@ -997,7 +1003,7 @@
         function confirmDelete(id, name) {
             Swal.fire({
                 title: 'Hapus data pasien?',
-                html: `Apakah Anda yakin ingin menghapus data pasien bernama <strong>${name}</strong>?`,
+                html: 'Apakah Anda yakin ingin menghapus data pasien bernama <strong>' + escapeHtml(name) + '</strong>?',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#dc2626',
@@ -1016,7 +1022,8 @@
                         const response = await fetch(`${API_URL}/${id}`, {
                             method: 'DELETE',
                             headers: {
-                                'X-Requested-With': 'XMLHttpRequest'
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': CSRF_TOKEN
                             }
                         });
                         const resJSON = await response.json();

@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Database\Seeds;
+
+use CodeIgniter\Database\Seeder;
+
+class DemoSeeder extends Seeder
+{
+    public function run()
+    {
+        // Data demo yang konsisten: satu pasien = satu No. RM dan satu NIK.
+        // Kunjungan berulang dicatat sebagai baris pasien baru dengan
+        // NIK + No. RM + nama yang SAMA, tanggal kunjungan berbeda —
+        // begitu cara aplikasi ini menghitung total kunjungan.
+        // Semua nama/NIK/alamat di bawah ini fiktif, hanya untuk demo.
+        $patients = [
+            ['nama_pasien' => 'Andi Pratama', 'no_rm' => 'RM-00001', 'nik' => '3171010101900001', 'tgl_kunjungan' => '2026-11-20'],
+            ['nama_pasien' => 'Andi Pratama', 'no_rm' => 'RM-00001', 'nik' => '3171010101900001', 'tgl_kunjungan' => '2026-12-01'],
+            ['nama_pasien' => 'Siti Rahma',   'no_rm' => 'RM-00002', 'nik' => '3171010202920002', 'tgl_kunjungan' => '2026-11-25'],
+            ['nama_pasien' => 'Budi Hartono', 'no_rm' => 'RM-00003', 'nik' => '3171010303930003', 'tgl_kunjungan' => '2026-11-28'],
+            ['nama_pasien' => 'Dewi Lestari', 'no_rm' => 'RM-00004', 'nik' => '3171010404940004', 'tgl_kunjungan' => '2026-12-01'],
+            ['nama_pasien' => 'Agus Wijaya',  'no_rm' => 'RM-00005', 'nik' => '3171010505950005', 'tgl_kunjungan' => '2026-12-01'],
+        ];
+
+        $andiId = null;
+        foreach ($patients as $patient) {
+            $exists = $this->db->table('pasien')
+                ->where('nik', $patient['nik'])
+                ->where('tgl_kunjungan', $patient['tgl_kunjungan'])
+                ->get()->getRow();
+            if ($exists) {
+                if ($patient['nama_pasien'] === 'Andi Pratama' && $andiId === null) {
+                    $andiId = $exists->id;
+                }
+                continue;
+            }
+            $this->db->table('pasien')->insert($patient);
+            if ($patient['nama_pasien'] === 'Andi Pratama' && $andiId === null) {
+                $andiId = $this->db->insertID();
+            }
+        }
+
+        // Akun portal pasien demo untuk Andi Pratama.
+        // Login: username andi_pratama / password pasien123
+        if (! $this->db->table('pasien_akun')->where('username', 'andi_pratama')->get()->getRow()) {
+            $this->db->table('pasien_akun')->insert([
+                'pasien_id'  => $andiId,
+                'username'   => 'andi_pratama',
+                'email'      => 'andi@example.com',
+                'password'   => password_hash('pasien123', PASSWORD_DEFAULT),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        // Pendaftaran demo: satu baris per pasien, No. pendaftaran unik.
+        $registrations = [
+            ['no_pendaftaran' => 'REG-20261201090001', 'no_rm' => 'RM-00001', 'nama_pasien' => 'Andi Pratama', 'tanggal_lahir' => '1990-01-01', 'alamat' => 'Jl. Contoh No. 1, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-001', 'nama_poliklinik' => 'Poli Umum', 'tanggal_pendaftaran' => '2026-12-01 09:00:00'],
+            ['no_pendaftaran' => 'REG-20261201090002', 'no_rm' => 'RM-00002', 'nama_pasien' => 'Siti Rahma',   'tanggal_lahir' => '1992-02-02', 'alamat' => 'Jl. Contoh No. 2, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'P', 'kode_poliklinik' => 'POL-002', 'nama_poliklinik' => 'Poli Gigi',  'tanggal_pendaftaran' => '2026-12-01 09:05:00'],
+            ['no_pendaftaran' => 'REG-20261201090003', 'no_rm' => 'RM-00003', 'nama_pasien' => 'Budi Hartono', 'tanggal_lahir' => '1993-03-03', 'alamat' => 'Jl. Contoh No. 3, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-003', 'nama_poliklinik' => 'Poli Anak',  'tanggal_pendaftaran' => '2026-12-01 09:10:00'],
+        ];
+        foreach ($registrations as $row) {
+            $row['created_at'] = $row['tanggal_pendaftaran'];
+            $row['updated_at'] = $row['tanggal_pendaftaran'];
+            if (! $this->db->table('pendaftaran')->where('no_pendaftaran', $row['no_pendaftaran'])->get()->getRow()) {
+                $this->db->table('pendaftaran')->insert($row);
+            }
+        }
+    }
+}

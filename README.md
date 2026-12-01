@@ -1,111 +1,113 @@
-# 📋 PANDUAN INSTALASI & PENGUJIAN PROYEK
-## Sistem Pencatatan Pasien & Dashboard Klinik — Fahmi-RS
+# 🏥 Fahmi-RS — Sistem Pencatatan & Pendaftaran Pasien
 
-Dokumen ini berisi panduan lengkap langkah demi langkah untuk menginstal, mengonfigurasi, dan menjalankan aplikasi **Fahmi-RS** pada komputer atau laptop lain.
+**Fahmi-RS** (Fahmi-RSUD) adalah aplikasi web untuk pencatatan pasien, pendaftaran
+poliklinik, dan laporan kunjungan di klinik / rumah sakit. Dibangun dengan
+**CodeIgniter 4 (PHP 8.2+)** dan **MySQL**, dengan antarmuka dashboard AJAX
+tanpa refresh halaman.
 
----
+## ✨ Fitur
 
-## 🛠️ Persyaratan Sistem (Prerequisites)
+**Admin (petugas / loket)**
+- Dashboard pasien: tambah, edit, hapus, dan cari pasien (live search nama / No. RM)
+- Statistik **Top 5 kunjungan terbanyak** (dihitung dari kunjungan berulang per NIK)
+- Pendaftaran pasien baru ke poliklinik, lengkap dengan bukti pendaftaran yang bisa dicetak
+- Laporan per poliklinik dan laporan per pasien (filter rentang tanggal)
+- Riwayat kunjungan pasien (cari berdasarkan nama / No. RM)
+- REST API JSON `/api/pasien` (CRUD + top-visits), terlindungi login admin
 
-Sebelum memindahkan proyek, pastikan komputer target telah memiliki software berikut:
-1. **XAMPP** (Sangat disarankan versi terbaru dengan **PHP 8.2 atau lebih tinggi**).
-2. **Web Browser** modern (Google Chrome, Microsoft Edge, Firefox, dll).
-3. **Command Prompt / Terminal** (Bawaan Windows).
+**Pasien**
+- Registrasi akun portal pasien (terhubung ke data pasien berdasarkan NIK)
+- Login portal pasien, lalu melihat profil dan riwayat kunjungannya sendiri
 
----
+**Keamanan**
+- Login admin memakai akun di database (`admins`) dengan password hash bcrypt —
+  bukan hardcode di kode
+- Perlindungan CSRF aktif untuk semua request POST/PUT/DELETE (fetch mengirim
+  header `X-CSRF-TOKEN`)
+- Output data pasien di-escape untuk mencegah XSS
+- File `.env` tidak di-commit (lihat `.env.example`); file runtime
+  (`writable/debugbar`, `writable/logs`, `writable/session`) tidak di-commit
 
-## 🚀 Langkah-Langkah Instalasi di PC Baru
+## 🗂️ Struktur data
 
-### Langkah 1: Pindahkan Folder Proyek
-1. Salin (Copy) seluruh folder proyek `Fahmi-RS`.
-2. Tempel (Paste) folder tersebut ke dalam direktori web server XAMPP komputer baru, biasanya berlokasi di:
-   `C:\xampp\htdocs\Fahmi-RS`
+| Tabel | Isi |
+| --- | --- |
+| `pasien` | nama, No. RM, NIK (16 digit), tanggal kunjungan. Satu baris = satu kunjungan |
+| `pasien_akun` | akun portal pasien: username, email, password (hash), terhubung ke `pasien` |
+| `pendaftaran` | No. pendaftaran (unik), No. RM, nama, tanggal lahir, alamat, jenis kelamin, kode & nama poliklinik, tanggal pendaftaran |
+| `admins` | akun admin: username (unik), password (hash) |
 
----
+## 🛠️ Persyaratan
 
-### Langkah 2: Konfigurasi Basis Data (Database)
-Ada **dua cara** mudah untuk menyiapkan database di PC baru:
+1. **XAMPP** dengan **PHP 8.2 atau lebih tinggi** (atau PHP + MySQL/MariaDB terpisah)
+2. Web browser modern
+3. Command Prompt / Terminal
 
-#### Cara A: Menggunakan CLI Spark Migration (Sangat Direkomendasikan & Praktis)
-1. Buka XAMPP Control Panel pada PC baru, lalu aktifkan layanan **Apache** dan **MySQL**.
-2. Masuk ke phpMyAdmin melalui browser: [http://localhost/phpmyadmin](http://localhost/phpmyadmin).
-3. Buat database baru dengan nama: **`db_fahmi_rs`** (pilih kolasi default, lalu klik *Create*).
-4. Buka **Command Prompt (CMD)**, masuk ke folder proyek:
-   ```cmd
-   cd C:\xampp\htdocs\Fahmi-RS
-   ```
-5. Jalankan perintah migrasi otomatis bawaan CodeIgniter 4 ini untuk membuat tabel pasien secara instan:
+## 🚀 Instalasi
+
+### 1. Pindahkan folder proyek
+Salin folder proyek ke direktori web server, misalnya:
+`C:\xampp\htdocs\Fahmi-RS`
+
+### 2. Konfigurasi lingkungan
+Salin `.env.example` menjadi `.env`, lalu sesuaikan database dan `baseURL`:
+```env
+app.baseURL = 'http://localhost:8080/'
+database.default.hostname = localhost
+database.default.database = db_fahmi_rs
+database.default.username = root
+database.default.password =
+database.default.DBDriver = MySQLi
+database.default.port = 3306
+```
+
+### 3. Buat database dan jalankan migrasi + seeder
+1. Aktifkan **Apache** dan **MySQL** di XAMPP Control Panel.
+2. Buat database baru bernama **`db_fahmi_rs`** di phpMyAdmin.
+3. Di terminal, masuk ke folder proyek dan jalankan:
    ```cmd
    php spark migrate
+   php spark db:seed AdminSeeder
+   php spark db:seed DemoSeeder
    ```
+   `AdminSeeder` membuat akun admin awal, `DemoSeeder` mengisi data pasien,
+   pendaftaran, dan satu akun portal pasien demo (semua data fiktif).
 
-#### Cara B: Menggunakan SQL Import di phpMyAdmin
-Jika ingin membuat tabel secara manual di phpMyAdmin:
-1. Buka [http://localhost/phpmyadmin](http://localhost/phpmyadmin) di browser.
-2. Buat database baru bernama **`db_fahmi_rs`**.
-3. Klik database tersebut, lalu buka tab **SQL** di atas, tempelkan query berikut, dan tekan **Go**:
-   ```sql
-   CREATE TABLE IF NOT EXISTS pasien (
-       id INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-       nama_pasien VARCHAR(255) NOT NULL,
-       no_rm VARCHAR(50) NOT NULL,
-       nik VARCHAR(50) NOT NULL,
-       tgl_kunjungan DATE NOT NULL
-   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-   ```
+   Alternatif: import file `db_fahmi_rs.sql` di phpMyAdmin untuk membuat
+   tabel beserta data demo (akun admin dan akun pasien demo tetap dibuat
+   lewat seeder di atas, agar password tersimpan sebagai hash).
 
----
+### 4. Jalankan server
+```cmd
+php spark serve
+```
+Server aktif di 👉 **`http://localhost:8080`**
 
-### Langkah 3: Periksa Konfigurasi Lingkungan (`.env`)
-1. Buka file `.env` yang berada di dalam folder root `C:\xampp\htdocs\Fahmi-RS\.env` menggunakan Notepad atau editor teks lainnya.
-2. Pastikan pengaturan database mengarah ke server lokal Anda:
-   ```env
-   database.default.hostname = localhost
-   database.default.database = db_fahmi_rs
-   database.default.username = root
-   database.default.password = 
-   database.default.DBDriver = MySQLi
-   database.default.port = 3306
-   ```
-   *(Kosongkan `database.default.password` jika user MySQL/XAMPP target tidak memiliki password).*
+## 🔑 Akun demo
 
----
+> ⚠️ **Segera ganti password akun demo setelah instalasi pertama.**
 
-### Langkah 4: Jalankan Server Pengembangan
-1. Buka **Command Prompt (CMD)** baru pada Windows.
-2. Masuk ke dalam direktori proyek Anda:
-   ```cmd
-   cd C:\xampp\htdocs\Fahmi-RS
-   ```
-3. Jalankan perintah server lokal bawaan CodeIgniter 4 berikut:
-   ```cmd
-   php spark serve
-   ```
-4. CMD akan memunculkan informasi bahwa server telah aktif di:
-   👉 **`http://localhost:8080`**
+| Peran | Login |
+| --- | --- |
+| Admin | Username `admin` / password `admin123` (dibuat `AdminSeeder`) |
+| Pasien | Username `andi_pratama` / password `pasien123` (dibuat `DemoSeeder`) |
 
----
+## 🧪 Fitur untuk diuji
 
-## 🔑 Akses Masuk Akun Admin (Login)
+1. **Autentikasi:** akses langsung `http://localhost:8080/api/pasien` saat belum
+   login — Anda akan mendapat **HTTP 401 Unauthorized** (JSON).
+2. **Dashboard AJAX:** tambah, edit, dan hapus pasien tanpa refresh halaman.
+3. **Top 5 kunjungan:** masukkan NIK yang sama beberapa kali — tabel akan
+   menampilkan badge `🔄 Xx Kunjungan (NIK Duplikat)`.
+4. **Pendaftaran:** buka `/pendaftaran`, daftarkan pasien, lalu buka detailnya
+   dan cetak bukti pendaftaran.
+5. **Laporan & riwayat:** buka `/pendaftaran/laporan` dan
+   `/pendaftaran/riwayat`.
 
-Demi keamanan, seluruh halaman utama dashboard pasien terlindungi oleh sistem autentikasi. Gunakan akun demo berikut untuk masuk ke sistem:
-
-* 👤 **Username:** `admin`
-* 🔑 **Password:** `admin123`
-
----
-
-## 🌟 Fitur Utama untuk Diuji di PC Baru
-
-Setelah berhasil login, silakan uji fitur premium berikut:
-1. **Autentikasi Aman:** Cobalah akses langsung `http://localhost:8080/api/pasien` saat belum login. Anda akan mendapatkan respons penolakan aman **HTTP 401 Unauthorized** (JSON).
-2. **Dashboard Interaktif (AJAX):** Menambah, mengedit, dan menghapus pasien diproses secara instan tanpa me-refresh halaman web.
-3. **Statistik Kunjungan Terbanyak (Top 5):** Menampilkan daftar 5 pasien dengan kunjungan terbanyak lengkap dengan lencana medali peringkat yang diperbarui secara langsung.
-4. **Deteksi Duplikat NIK:** Coba masukkan NIK yang sama beberapa kali. Tabel utama akan memunculkan badge oranye dinamis `🔄 Xx Kunjungan (NIK Duplikat)` untuk memberi tahu frekuensi kunjungan pasien tersebut.
-5. **Responsivitas Sempurna:** Tampilan antarmuka otomatis menyesuaikan secara presisi saat dibuka di PC, tablet, maupun smartphone.
-
----
-
-### ⚠️ Troubleshooting (Kendala Umum)
-* **Error "Database connection failed":** Pastikan MySQL di XAMPP Control Panel dalam keadaan aktif (*Green/Running*) dan nama database di phpMyAdmin sama persis dengan di `.env` (`db_fahmi_rs`).
-* **Error PHP Version:** Pastikan PC baru menggunakan XAMPP versi PHP 8.2 atau di atasnya. Cek versi dengan mengetik `php -v` di CMD.
+## ⚠️ Troubleshooting
+- **"Database connection failed":** pastikan MySQL di XAMPP aktif dan nama
+  database di phpMyAdmin sama dengan di `.env` (`db_fahmi_rs`).
+- **Error PHP Version:** pastikan PHP 8.2 atau di atasnya (`php -v`).
+- **Tabel `pendaftaran` tidak ada:** pastikan migrasi sudah dijalankan
+  (`php spark migrate`) — tabel ini dibuat oleh migrasi, bukan hanya oleh SQL dump.
+- **Login admin gagal setelah migrasi:** pastikan `AdminSeeder` sudah dijalankan.

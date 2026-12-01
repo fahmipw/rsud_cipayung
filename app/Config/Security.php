@@ -71,7 +71,7 @@ class Security extends BaseConfig
      *
      * Regenerate CSRF Token on every submission.
      */
-    public bool $regenerate = true;
+    public bool $regenerate = false; // false: token harus stabil selama halaman dibuka (aplikasi memakai fetch/AJAX, cookie CSRF HttpOnly sehingga JS tidak bisa membaca token baru).
 
     /**
      * --------------------------------------------------------------------------

@@ -301,6 +301,7 @@
     <!-- AJAX Login Logic & Notifications -->
     <script>
         const LOGIN_API_URL = '<?= base_url("pasien/login") ?>';
+        const CSRF_TOKEN = '<?= csrf_hash() ?>';
         const DASHBOARD_URL = '<?= base_url("pasien/dashboard") ?>';
 
         const loginForm = document.getElementById('login-form');
@@ -380,7 +381,8 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': CSRF_TOKEN
                     },
                     body: JSON.stringify({ identifier, password })
                 });

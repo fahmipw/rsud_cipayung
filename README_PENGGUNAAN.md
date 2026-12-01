@@ -10,9 +10,10 @@ Pastikan Anda sudah mengikuti langkah instalasi pada file `README.md` utama dan 
 ## 1. Mengakses Halaman Pendaftaran
 Fitur pendaftaran diperuntukkan bagi Administrator atau staf loket/registrasi.
 1. Buka browser dan kunjungi: **`http://localhost:8080/pendaftaran`**
-2. Pastikan Anda sudah login menggunakan akun Admin:
+2. Pastikan Anda sudah login menggunakan akun Admin (dibuat oleh `AdminSeeder`,
+   lihat `README.md`):
    * **Username:** `admin`
-   * **Password:** `admin123`
+   * **Password:** `admin123` (segera ganti setelah instalasi pertama)
 3. Setelah login, Anda akan langsung diarahkan atau dapat membuka ulang link di atas untuk melihat halaman **Form Pendaftaran Baru**.
 
 ---
