@@ -13,8 +13,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #0d9488;
-            --primary-hover: #0f766e;
+            --primary-color: #0f172a;
+            --primary-hover: #334155;
             --bg-base: #ffffff;
             --text-main: #1e293b;
             --border: #e2e8f0;
@@ -65,7 +65,7 @@
         }
 
         @keyframes heroFlash {
-            0% { background: rgba(13, 148, 136, 0.14); }
+            0% { background: rgba(15, 23, 42, 0.08); }
             100% { background: #ffffff; }
         }
 
@@ -94,8 +94,8 @@
         }
 
         .antrian-chip {
-            background: #f0fdfa;
-            border: 1px solid #99f6e4;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 12px;
             padding: 8px 12px;
         }
@@ -283,7 +283,7 @@
                 const kepala = el('div', 'd-flex justify-content-between align-items-center mb-3');
                 kepala.appendChild(el('div', 'poli-nama', poli.nama_poliklinik));
                 kepala.appendChild(el('span', 'badge rounded-pill', poli.kode_poliklinik));
-                kepala.lastChild.style.cssText = 'background: #f0fdfa; color: #0d9488;';
+                kepala.lastChild.style.cssText = 'background: #f1f5f9; color: #334155;';
                 card.appendChild(kepala);
 
                 card.appendChild(el('div', 'text-muted small', 'SEDANG DILAYANI'));
