@@ -16,83 +16,119 @@ use CodeIgniter\Database\Migration;
  * Backfill: nik diambil dari tabel pasien lewat no_rm; kunjungan_id dicocokkan
  * ke baris pasien dengan nik + tanggal kunjungan yang sama dengan tanggal
  * pendaftaran. Migrasi ini hanya memakai JOIN biasa (bukan ROW_NUMBER).
+ *
+ * Catatan collation: database yang dibuat dari dump lama bisa punya collation
+ * campuran (mis. `pasien` utf8mb4_0900_ai_ci, `pendaftaran`
+ * utf8mb4_general_ci). MySQL menolak membandingkan dua kolom dengan
+ * collation berbeda ("Illegal mix of collations"), jadi kedua JOIN backfill
+ * memakai COLLATE eksplisit. up() juga dibuat idempotent: kalau migrasi
+ * pernah gagal di tengah jalan (tabel/kolom sudah terbuat tapi migrasi belum
+ * tercatat), jalankan lagi `php spark migrate` dan ia akan lanjut dari
+ * langkah yang belum selesai, bukan mengulang dari awal.
  */
 class HubungkanAlurPendaftaran extends Migration
 {
     public function up()
     {
-        // 1) Tabel master poliklinik
-        $this->forge->addField([
-            'id' => [
-                'type'           => 'INT',
-                'constraint'     => 10,
-                'unsigned'       => true,
-                'auto_increment' => true,
-            ],
-            'kode' => [
-                'type'       => 'VARCHAR',
-                'constraint' => 50,
-            ],
-            'nama' => [
-                'type'       => 'VARCHAR',
-                'constraint' => 100,
-            ],
-            'aktif' => [
-                'type'       => 'TINYINT',
-                'constraint' => 1,
-                'default'    => 1,
-            ],
-            'created_at' => [
-                'type' => 'DATETIME',
-                'null' => true,
-            ],
-            'updated_at' => [
-                'type' => 'DATETIME',
-                'null' => true,
-            ],
-        ]);
-        $this->forge->addKey('id', true);
-        $this->forge->addUniqueKey('kode');
-        $this->forge->createTable('poliklinik');
+        // 1) Tabel master poliklinik (lewati kalau sudah ada — mis. dari
+        // migrasi sebelumnya yang gagal di tengah jalan).
+        if (! $this->db->tableExists('poliklinik')) {
+            $this->forge->addField([
+                'id' => [
+                    'type'           => 'INT',
+                    'constraint'     => 10,
+                    'unsigned'       => true,
+                    'auto_increment' => true,
+                ],
+                'kode' => [
+                    'type'       => 'VARCHAR',
+                    'constraint' => 50,
+                ],
+                'nama' => [
+                    'type'       => 'VARCHAR',
+                    'constraint' => 100,
+                ],
+                'aktif' => [
+                    'type'       => 'TINYINT',
+                    'constraint' => 1,
+                    'default'    => 1,
+                ],
+                'created_at' => [
+                    'type' => 'DATETIME',
+                    'null' => true,
+                ],
+                'updated_at' => [
+                    'type' => 'DATETIME',
+                    'null' => true,
+                ],
+            ]);
+            $this->forge->addKey('id', true);
+            $this->forge->addUniqueKey('kode');
+            $this->forge->createTable('poliklinik');
+        }
 
         // Nama standar: sama dengan yang dipakai data demo + laporan
         // (Poli Umum / Poli Gigi / Poli Anak), bukan nama lama di form
-        // (Poli Mata / Poli Penyakit Dalam).
+        // (Poli Mata / Poli Penyakit Dalam). Masukkan hanya yang belum ada.
         $sekarang = date('Y-m-d H:i:s');
-        $this->db->table('poliklinik')->insertBatch([
-            ['kode' => 'POL-001', 'nama' => 'Poli Umum',         'aktif' => 1, 'created_at' => $sekarang, 'updated_at' => $sekarang],
-            ['kode' => 'POL-002', 'nama' => 'Poli Gigi',         'aktif' => 1, 'created_at' => $sekarang, 'updated_at' => $sekarang],
-            ['kode' => 'POL-003', 'nama' => 'Poli Anak',         'aktif' => 1, 'created_at' => $sekarang, 'updated_at' => $sekarang],
-        ]);
+        $poliStandar = [
+            ['kode' => 'POL-001', 'nama' => 'Poli Umum'],
+            ['kode' => 'POL-002', 'nama' => 'Poli Gigi'],
+            ['kode' => 'POL-003', 'nama' => 'Poli Anak'],
+        ];
+        foreach ($poliStandar as $poli) {
+            $ada = $this->db->table('poliklinik')->where('kode', $poli['kode'])->countAllResults();
+            if ($ada === 0) {
+                $this->db->table('poliklinik')->insert([
+                    'kode'       => $poli['kode'],
+                    'nama'       => $poli['nama'],
+                    'aktif'      => 1,
+                    'created_at' => $sekarang,
+                    'updated_at' => $sekarang,
+                ]);
+            }
+        }
 
-        // 2) Kolom baru di pendaftaran
-        $this->forge->addColumn('pendaftaran', [
-            'nik' => [
+        // 2) Kolom baru di pendaftaran — tambah hanya yang belum ada.
+        $kolomBaru = [];
+        if (! $this->db->fieldExists('nik', 'pendaftaran')) {
+            $kolomBaru['nik'] = [
                 'type'       => 'VARCHAR',
                 'constraint' => 50,
                 'null'       => true,
                 'after'      => 'no_rm',
-            ],
-            'kunjungan_id' => [
+            ];
+        }
+        if (! $this->db->fieldExists('kunjungan_id', 'pendaftaran')) {
+            $kolomBaru['kunjungan_id'] = [
                 'type'       => 'INT',
                 'constraint' => 10,
                 'unsigned'   => true,
                 'null'       => true,
                 'after'      => 'nik',
-            ],
-            'catatan_pemeriksaan' => [
-                'type' => 'TEXT',
-                'null' => true,
+            ];
+        }
+        if (! $this->db->fieldExists('catatan_pemeriksaan', 'pendaftaran')) {
+            $kolomBaru['catatan_pemeriksaan'] = [
+                'type'  => 'TEXT',
+                'null'  => true,
                 'after' => 'nama_poliklinik',
-            ],
-        ]);
-        $this->db->query('CREATE INDEX idx_pendaftaran_nik ON pendaftaran(nik)');
+            ];
+        }
+        if (! empty($kolomBaru)) {
+            $this->forge->addColumn('pendaftaran', $kolomBaru);
+        }
+        $indeks = $this->db->query("SHOW INDEX FROM pendaftaran WHERE Key_name = 'idx_pendaftaran_nik'")->getResult();
+        if (empty($indeks)) {
+            $this->db->query('CREATE INDEX idx_pendaftaran_nik ON pendaftaran(nik)');
+        }
 
         // 3) Backfill nik dari tabel pasien lewat no_rm
         // (satu no_rm selalu punya satu nik yang sama).
+        // COLLATE eksplisit: DB lama bisa punya collation campuran.
         $this->db->query('
             UPDATE pendaftaran p
-            INNER JOIN pasien s ON s.no_rm = p.no_rm
+            INNER JOIN pasien s ON s.no_rm = p.no_rm COLLATE utf8mb4_general_ci
             SET p.nik = s.nik
             WHERE p.nik IS NULL
         ');
@@ -102,7 +138,7 @@ class HubungkanAlurPendaftaran extends Migration
         $this->db->query('
             UPDATE pendaftaran p
             INNER JOIN pasien s
-                ON s.nik = p.nik
+                ON s.nik = p.nik COLLATE utf8mb4_general_ci
                 AND s.tgl_kunjungan = DATE(p.tanggal_pendaftaran)
             SET p.kunjungan_id = s.id
             WHERE p.kunjungan_id IS NULL
@@ -133,8 +169,19 @@ class HubungkanAlurPendaftaran extends Migration
 
     public function down()
     {
-        $this->db->query('DROP INDEX idx_pendaftaran_nik ON pendaftaran');
-        $this->forge->dropColumn('pendaftaran', ['nik', 'kunjungan_id', 'catatan_pemeriksaan']);
+        $indeks = $this->db->query("SHOW INDEX FROM pendaftaran WHERE Key_name = 'idx_pendaftaran_nik'")->getResult();
+        if (! empty($indeks)) {
+            $this->db->query('DROP INDEX idx_pendaftaran_nik ON pendaftaran');
+        }
+        $kolom = [];
+        foreach (['nik', 'kunjungan_id', 'catatan_pemeriksaan'] as $nama) {
+            if ($this->db->fieldExists($nama, 'pendaftaran')) {
+                $kolom[] = $nama;
+            }
+        }
+        if (! empty($kolom)) {
+            $this->forge->dropColumn('pendaftaran', $kolom);
+        }
         $this->forge->dropTable('poliklinik', true);
     }
 }
