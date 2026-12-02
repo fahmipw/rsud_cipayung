@@ -65,7 +65,7 @@
             
             <div class="row g-4 mt-2">
                 <!-- Total Pasien Unik -->
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <div class="card border-0 shadow-sm rounded-4 h-100" style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: white;">
                         <div class="card-body p-4 text-center">
                             <i class="bi bi-people display-4 mb-3"></i>
@@ -77,7 +77,7 @@
                 </div>
 
                 <!-- Distribusi Gender -->
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
                         <div class="card-body p-4">
                             <h6 class="fw-bold text-muted mb-4 text-center">Distribusi Jenis Kelamin</h6>
@@ -104,32 +104,6 @@
                     </div>
                 </div>
 
-                <!-- Top 5 Pasien -->
-                <div class="col-md-4">
-                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
-                        <div class="card-body p-4">
-                            <h6 class="fw-bold text-muted mb-4 text-center"><i class="bi bi-star text-warning"></i> Pasien Teraktif (Sering Kunjung)</h6>
-                            <ul class="list-group list-group-flush">
-                                <?php if(empty($statistik['top_pasien'])): ?>
-                                    <div class="text-center text-muted py-3">Belum ada data kunjungan</div>
-                                <?php else: ?>
-                                    <?php foreach($statistik['top_pasien'] as $index => $p): ?>
-                                    <li class="list-group-item d-flex justify-content-between align-items-start border-0 px-0 py-2 <?= $index !== count($statistik['top_pasien']) - 1 ? 'border-bottom' : '' ?>">
-                                        <div>
-                                            <div class="fw-bold"><?= esc($p['nama_pasien']) ?></div>
-                                            <small class="text-muted">RM: <?= esc($p['no_rm']) ?></small>
-                                        </div>
-                                        <span class="badge bg-teal-subtle text-teal rounded-pill" style="background-color: #f0fdfa; color: #0d9488;">
-                                            <?= esc($p['total_kunjungan']) ?>x
-                                        </span>
-                                    </li>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                
             </div>
 
             <!-- Data Tabel Pasien -->

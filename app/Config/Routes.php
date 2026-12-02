@@ -18,7 +18,6 @@ $routes->get('pasien/logout', 'PasienAuth::logout');
 // Rute yang memerlukan login Admin (terproteksi filter auth)
 $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->get('/', 'Pasien::view');
-    $routes->get('api/pasien/top-visits', 'Pasien::topVisits');
     $routes->resource('api/pasien', ['controller' => 'Pasien']);
     
     // Fitur Pendaftaran

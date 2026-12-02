@@ -10,7 +10,7 @@ use CodeIgniter\Database\Migration;
  *   untuk daftar poli, menggantikan opsi yang ditulis manual di form.
  * - `pendaftaran.nik` + `pendaftaran.kunjungan_id`: pendaftaran menunjuk ke
  *   baris kunjungan di tabel `pasien`, supaya pendaftaran otomatis masuk
- *   riwayat kunjungan, Top 5, laporan pasien, dan portal pasien.
+ *   riwayat kunjungan, laporan pasien, dan portal pasien.
  * - `pendaftaran.catatan_pemeriksaan`: catatan saat status menjadi selesai.
  *
  * Backfill: nik diambil dari tabel pasien lewat no_rm; kunjungan_id dicocokkan

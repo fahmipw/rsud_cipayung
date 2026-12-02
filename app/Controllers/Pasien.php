@@ -154,22 +154,6 @@ class Pasien extends ResourceController
     }
 
     /**
-     * Dapatkan 5 pasien teratas dengan kunjungan terbanyak
-     * GET /api/pasien/top-visits
-     */
-    public function topVisits()
-    {
-        $data = $this->model->getTopVisits(5);
-
-        return $this->respond([
-            'status' => 200,
-            'error' => null,
-            'message' => '5 Pasien dengan kunjungan terbanyak berhasil dimuat.',
-            'data' => $data
-        ], 200);
-    }
-
-    /**
      * Statistik ringkas untuk dashboard (GET /api/statistik):
      * total pasien, kunjungan hari ini, antrian hari ini per status,
      * poli tersibuk hari ini, kunjungan 7 hari terakhir, dan

@@ -62,20 +62,5 @@ class PasienModel extends Model
                     ->groupEnd();
     }
 
-    /**
-     * Dapatkan 5 pasien teratas dengan jumlah kunjungan terbanyak.
-     * Dikelompokkan berdasarkan NIK untuk mengidentifikasi keunikan pasien.
-     * 
-     * @param int $limit
-     * @return array
-     */
-    public function getTopVisits($limit = 5)
-    {
-        return $this->select('nama_pasien, no_rm, nik, COUNT(*) as total_kunjungan, MAX(tgl_kunjungan) as tgl_kunjungan_terakhir')
-                    ->groupBy(['nik', 'nama_pasien', 'no_rm'])
-                    ->orderBy('total_kunjungan', 'DESC')
-                    ->limit($limit)
-                    ->findAll();
-    }
 }
 

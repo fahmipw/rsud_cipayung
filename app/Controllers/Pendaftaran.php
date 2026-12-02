@@ -344,7 +344,7 @@ class Pendaftaran extends ResourceController
      *   pasien dengan NIK lain.
      * - Poliklinik wajib dari master data (yang aktif).
      * - Dalam satu transaksi: buat baris kunjungan di tabel `pasien`
-     *   (supaya pendaftaran langsung masuk riwayat kunjungan, Top 5,
+     *   (supaya pendaftaran langsung masuk riwayat kunjungan
      *   dan portal pasien), lalu buat pendaftaran dengan nomor antrian
      *   dan kunjungan_id yang menunjuk baris kunjungan itu.
      */

@@ -9,7 +9,6 @@ tanpa refresh halaman.
 
 **Admin (petugas / loket)**
 - Dashboard pasien: tambah, edit, hapus, dan cari pasien (live search nama / No. RM)
-- Statistik **Top 5 kunjungan terbanyak** (dihitung dari kunjungan berulang per NIK)
 - Pendaftaran pasien baru ke poliklinik, lengkap dengan bukti pendaftaran yang bisa dicetak
 - **Nomor antrian & status pendaftaran:** setiap pendaftaran otomatis mendapat
   nomor antrian (urut per poliklinik per hari, mulai dari 1 setiap hari).
@@ -22,7 +21,7 @@ tanpa refresh halaman.
   tidak perlu ketik ulang dan tidak ada lagi data ganda. Pasien baru boleh
   dikosongkan No. RM-nya — dibuat otomatis `RM-XXXXX`. Setiap pendaftaran
   langsung tercatat sebagai kunjungan di tabel `pasien`, jadi langsung masuk
-  riwayat kunjungan, Top 5, dan laporan pasien
+  riwayat kunjungan dan laporan pasien
 - **Edit pendaftaran:** pendaftaran yang masih `menunggu` bisa diubah
   (nama, tanggal lahir, alamat, jenis kelamin, poli, tanggal). Pindah poli
   atau tanggal menghitung ulang nomor antrian; baris kunjungan terkait ikut
@@ -45,12 +44,12 @@ tanpa refresh halaman.
   Excel (pemisah ';' + BOM UTF-8)
 - Riwayat kunjungan pasien (cari berdasarkan nama / No. RM)
 - **Riwayat pemeriksaan pasien:** klik tombol jam di tiap baris tabel pasien
-  (atau klik nama di Top 5) untuk melihat satu halaman timeline pasien itu —
+  untuk melihat satu halaman timeline pasien itu —
   semua kunjungan + pendaftaran + catatan pemeriksaannya, terbaru dulu
 - **Statistik dashboard:** kartu ringkasan (total pasien, kunjungan hari ini,
   menunggu, selesai hari ini) dan grafik kunjungan 7 hari terakhir beserta
   rincian per poli hari ini
-- REST API JSON `/api/pasien` (CRUD + top-visits), terlindungi login admin
+- REST API JSON `/api/pasien` (CRUD), terlindungi login admin
 
 **Pasien**
 - Registrasi akun portal pasien (terhubung ke data pasien berdasarkan NIK)
@@ -143,7 +142,7 @@ Server aktif di 👉 **`http://localhost:8080`**
 1. **Autentikasi:** akses langsung `http://localhost:8080/api/pasien` saat belum
    login — Anda akan mendapat **HTTP 401 Unauthorized** (JSON).
 2. **Dashboard AJAX:** tambah, edit, dan hapus pasien tanpa refresh halaman.
-3. **Top 5 kunjungan:** masukkan NIK yang sama beberapa kali — tabel akan
+3. **Kunjungan berulang (NIK duplikat):** masukkan NIK yang sama beberapa kali — tabel akan
    menampilkan badge `🔄 Xx Kunjungan (NIK Duplikat)`.
 4. **Pendaftaran:** buka `/pendaftaran`, daftarkan pasien, lalu buka detailnya
    dan cetak bukti pendaftaran.

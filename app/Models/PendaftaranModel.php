@@ -134,18 +134,6 @@ class PendaftaranModel extends Model
         }
         $gender = $builder1->groupBy('jenis_kelamin')->get()->getResultArray();
 
-        // 5 Pasien Paling Sering Mendaftar
-        $builder2 = $this->builder();
-        $builder2->select('no_rm, nama_pasien, COUNT(id) as total_kunjungan');
-        if ($start_date && $end_date) {
-            $builder2->where('tanggal_pendaftaran >=', $start_date);
-            $builder2->where('tanggal_pendaftaran <=', $end_date_full);
-        }
-        $top_pasien = $builder2->groupBy('no_rm, nama_pasien')
-                               ->orderBy('total_kunjungan', 'DESC')
-                               ->limit(5)
-                               ->get()->getResultArray();
-
         // Tabel Data Pendaftaran
         $builder3 = $this->builder();
         $builder3->select('*');
@@ -158,7 +146,6 @@ class PendaftaranModel extends Model
         return [
             'total_unik' => $total_unik,
             'gender' => $gender,
-            'top_pasien' => $top_pasien,
             'data_tabel' => $data_tabel
         ];
     }

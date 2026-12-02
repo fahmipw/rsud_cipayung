@@ -579,34 +579,6 @@
                     </div>
                 </div>
 
-                <!-- Top 5 Active Patients Card -->
-                <div class="card custom-card mt-4" id="top-visits-card">
-                    <div class="card-header-custom">
-                        <h5 class="card-title-custom">
-                            <i class="bi bi-trophy text-warning"></i>
-                            <span>Top 5 Kunjungan Terbanyak</span>
-                        </h5>
-                    </div>
-                    <div class="card-body p-4">
-                        <!-- Spinner for top loader -->
-                        <div class="loader-overlay" id="top-loader" style="display: flex;">
-                            <div class="spinner-border text-teal" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>
-                        </div>
-                        <div id="top-list-container" class="d-none">
-                            <ul class="list-group list-group-flush" id="top-visits-list">
-                                <!-- Dynamic statistical entries will be inserted here -->
-                            </ul>
-                        </div>
-                        <div class="empty-state d-none" id="top-empty-state" style="padding: 20px 0;">
-                            <i class="bi bi-bar-chart empty-state-icon" style="font-size: 2.5rem;"></i>
-                            <h6 class="empty-state-title" style="font-size: 1rem;">Belum Ada Kunjungan</h6>
-                            <p class="empty-state-desc" style="font-size: 0.8rem;">Silakan tambahkan data kunjungan
-                                pasien terlebih dahulu.</p>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <!-- Right Side: Patient Records List -->
@@ -683,7 +655,6 @@
         // API Base URL
         const API_URL = '<?= base_url("api/pasien") ?>';
         const CSRF_TOKEN = '<?= csrf_hash() ?>';
-        const TOP_VISITS_URL = '<?= base_url("api/pasien/top-visits") ?>';
         const STATISTIK_URL = '<?= base_url("api/statistik") ?>';
         const RIWAYAT_URL = '<?= base_url("pasien/riwayat") ?>';
 
@@ -700,12 +671,6 @@
         const tableContainer = document.getElementById('table-container');
         const pasienList = document.getElementById('pasien-list');
         const emptyState = document.getElementById('empty-state');
-
-        // Top Visits DOM elements
-        const topLoader = document.getElementById('top-loader');
-        const topListContainer = document.getElementById('top-list-container');
-        const topVisitsList = document.getElementById('top-visits-list');
-        const topEmptyState = document.getElementById('top-empty-state');
 
         // Fallback jika CDN SweetAlert2 gagal dimuat: jangan sampai seluruh
         // script mati dan form jatuh ke submit biasa (password bisa bocor
@@ -738,7 +703,6 @@
         // Fetch patients on load
         document.addEventListener('DOMContentLoaded', () => {
             fetchPatients();
-            fetchTopVisits();
             fetchStatistik();
         });
 
@@ -792,31 +756,6 @@
                 renderTable([]);
             } finally {
                 hideLoader();
-            }
-        }
-
-        // Fetch top 5 patients with the most visits
-        async function fetchTopVisits() {
-            if (topLoader) topLoader.style.display = 'flex';
-            if (topListContainer) topListContainer.classList.add('d-none');
-            if (topEmptyState) topEmptyState.classList.add('d-none');
-
-            try {
-                const response = await fetch(TOP_VISITS_URL);
-                const result = await response.json();
-
-                if (checkAuthError(response, result)) return;
-
-                if (response.ok && result.data && result.data.length > 0) {
-                    renderTopVisits(result.data);
-                } else {
-                    renderTopVisits([]);
-                }
-            } catch (error) {
-                console.error('Error fetching top visits:', error);
-                renderTopVisits([]);
-            } finally {
-                if (topLoader) topLoader.style.display = 'none';
             }
         }
 
@@ -886,48 +825,6 @@
                         x: { grid: { display: false } },
                     },
                 },
-            });
-        }
-
-        // Render top visits list
-        function renderTopVisits(data) {
-            topVisitsList.innerHTML = '';
-
-            if (data.length === 0) {
-                topListContainer.classList.add('d-none');
-                topEmptyState.classList.remove('d-none');
-                return;
-            }
-
-            topListContainer.classList.remove('d-none');
-            topEmptyState.classList.add('d-none');
-
-            // Rank visual color palette (Gold, Silver, Bronze, and Teal accent shades)
-            const rankColors = ['#eab308', '#94a3b8', '#ca8a04', '#0d9488', '#0d9488'];
-
-            data.forEach((pasien, index) => {
-                const li = document.createElement('li');
-                li.className = 'list-group-item d-flex justify-content-between align-items-start border-0 px-0 py-3 ' +
-                    (index < data.length - 1 ? 'border-bottom' : '');
-                li.style.background = 'transparent';
-
-                li.innerHTML = `
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="d-flex align-items-center justify-content-center fw-bold rounded-circle text-white shadow-sm" 
-                              style="width: 28px; height: 28px; font-size: 0.85rem; background-color: ${rankColors[index] || '#0d9488'}; min-width: 28px;">
-                            ${index + 1}
-                        </span>
-                        <div>
-                            <h6 class="mb-0 fw-semibold"><a href="${RIWAYAT_URL}/${pasien.nik}" class="text-decoration-none text-dark">${escapeHtml(pasien.nama_pasien)}</a></h6>
-                            <small class="text-muted d-block" style="font-size: 0.8rem;">NIK: ${escapeHtml(pasien.nik)}</small>
-                            <small class="text-muted d-block" style="font-size: 0.75rem;"><i class="bi bi-clock-history me-1"></i> Terakhir: ${formatDate(pasien.tgl_kunjungan_terakhir)}</small>
-                        </div>
-                    </div>
-                    <span class="badge bg-teal-subtle text-teal rounded-pill px-3 py-1 fw-bold" style="background-color: var(--primary-light); color: var(--primary-color); font-size: 0.8rem;">
-                        ${pasien.total_kunjungan}x
-                    </span>
-                `;
-                topVisitsList.appendChild(li);
             });
         }
 
@@ -1118,7 +1015,6 @@
                     });
                     resetForm();
                     fetchPatients(searchInput.value.trim()); // refresh database rows
-                    fetchTopVisits(); // refresh statistics
                 } else if (response.status === 400 && result.messages) {
                     // Validation errors encountered
                     applyValidationErrors(result.messages);
@@ -1231,7 +1127,6 @@
                                 resetForm();
                             }
                             fetchPatients(searchInput.value.trim()); // update table
-                            fetchTopVisits(); // refresh statistics
                         } else {
                             Toast.fire({
                                 icon: 'error',
