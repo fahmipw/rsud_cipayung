@@ -8,6 +8,10 @@ $routes->get('login', 'Auth::login');
 $routes->post('login', 'Auth::attemptLogin');
 $routes->get('logout', 'Auth::logout');
 
+// Layar antrian ruang tunggu (publik, untuk TV/monitor — tanpa login)
+$routes->get('layar-antrian', 'Pendaftaran::layarAntrian');
+$routes->get('layar-antrian/data', 'Pendaftaran::layarAntrianData');
+
 // Rute Autentikasi Pasien
 $routes->get('pasien/login', 'PasienAuth::login');
 $routes->post('pasien/login', 'PasienAuth::attemptLogin');

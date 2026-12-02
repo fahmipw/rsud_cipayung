@@ -349,9 +349,6 @@
                             <div>
                                 <h6 class="mb-0 fw-bold" style="font-size: 0.9rem; letter-spacing: 0.5px;">FAHMI-KLINIK
                                 </h6>
-                                <small
-                                    style="font-size: 0.65rem; color: #94a3b8; display: block; text-transform: uppercase;">Cempaka
-                                    Putih</small>
                             </div>
                         </div>
                         <i class="bi bi-nfc fs-3 text-white-50"></i>

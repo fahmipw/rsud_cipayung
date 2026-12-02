@@ -58,6 +58,30 @@ class Pendaftaran extends ResourceController
     }
 
     /**
+     * Layar antrian ruang tunggu (publik, tanpa login — untuk TV/monitor
+     * di ruang tunggu). GET /layar-antrian
+     */
+    public function layarAntrian()
+    {
+        return view('pendaftaran/layar_antrian');
+    }
+
+    /**
+     * Data layar antrian (publik): nomor yang terakhir dipanggil + nomor
+     * yang sedang dipanggil dan daftar menunggu per poliklinik, hari ini.
+     * GET /layar-antrian/data?tanggal=YYYY-MM-DD (default: hari ini)
+     */
+    public function layarAntrianData()
+    {
+        $tanggal = $this->request->getGet('tanggal') ?: date('Y-m-d');
+        return $this->respond([
+            'status'  => 200,
+            'tanggal' => $tanggal,
+            'data'    => $this->model->getLayarAntrian($tanggal),
+        ]);
+    }
+
+    /**
      * API: Daftar poliklinik aktif dari master data.
      * Dipakai form pendaftaran, filter, dan laporan.
      */

@@ -118,6 +118,8 @@
                             class="bi bi-clock-history"></i> Riwayat</a>
                     <a href="<?= base_url('poliklinik') ?>" class="btn btn-outline-secondary border-0 text-start"><i
                             class="bi bi-building"></i> Poliklinik</a>
+                    <a href="<?= base_url('layar-antrian') ?>" target="_blank" rel="noopener" class="btn btn-outline-secondary border-0 text-start"><i
+                            class="bi bi-display"></i> Layar Antrian</a>
                 </div>
             </div>
         </nav>

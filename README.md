@@ -16,6 +16,10 @@ tanpa refresh halaman.
   petugas bisa memanggil pasien berikutnya per poliklinik dari halaman
   pendaftaran, dan bukti pendaftaran menampilkan nomor antrian besar beserta
   statusnya
+- **Layar antrian ruang tunggu:** halaman publik `/layar-antrian` untuk TV /
+  monitor — nomor yang sedang dipanggil ditampilkan besar, lengkap dengan
+  daftar tunggu per poliklinik; diperbarui otomatis tiap 5 detik, tanpa perlu
+  login, dengan tombol layar penuh dan bunyi panggilan (opsional)
 - **Pendaftaran terhubung ke data pasien:** form pendaftaran bisa mencari
   pasien yang sudah terdaftar (nama / No. RM / NIK) dan mengisi otomatis —
   tidak perlu ketik ulang dan tidak ada lagi data ganda. Pasien baru boleh
@@ -190,6 +194,12 @@ Server aktif di 👉 **`http://localhost:8080`**
     kolom yang tersembunyi (mis. kolom Aksi di daftar pasien), dan
     tidak ada bagian halaman yang terpotong. Di desktop tampilannya
     tetap seperti biasa.
+16. **Layar antrian:** buka `http://localhost:8080/layar-antrian` tanpa login
+    (atau klik **Layar Antrian** di menu halaman pendaftaran) — tampil nomor
+    yang sedang dipanggil dan daftar tunggu per poli. Daftarkan pasien baru
+    lalu panggil lewat tombol **Panggil Berikutnya** di `/pendaftaran` —
+    layar ikut berubah dalam 5 detik. Tombol **Suara** membunyikan nada
+    saat nomor baru dipanggil; tombol **Layar Penuh** untuk TV.
 
 ## ⚠️ Troubleshooting
 - **"Database connection failed":** pastikan MySQL di XAMPP aktif dan nama

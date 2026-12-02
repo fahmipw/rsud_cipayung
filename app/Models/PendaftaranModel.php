@@ -296,6 +296,90 @@ class PendaftaranModel extends Model
     }
 
     /**
+     * Data layar antrian ruang tunggu untuk satu tanggal: per poliklinik
+     * (yang aktif) nomor yang sedang dipanggil + 5 nomor menunggu berikutnya
+     * (nama depan saja, supaya layar publik tidak menampilkan nama lengkap),
+     * plus nomor yang terakhir dipanggil di semua poli — dipakai hero besar
+     * di layar. "Terakhir" dilihat dari updated_at baris yang dipanggil,
+     * karena status 'dipanggil' selalu memperbarui updated_at.
+     */
+    public function getLayarAntrian(string $tanggal): array
+    {
+        $polis = $this->db->table('poliklinik')
+            ->select('kode AS kode_poliklinik, nama AS nama_poliklinik')
+            ->where('aktif', 1)
+            ->orderBy('kode', 'ASC')
+            ->get()->getResultArray();
+
+        $daftar   = [];
+        $terakhir = null;
+        foreach ($polis as $poli) {
+            $rows = $this->getAntrianHariIni($tanggal, $poli['kode_poliklinik']);
+
+            $sedang   = null;
+            $menunggu = [];
+            $selesai  = 0;
+            foreach ($rows as $row) {
+                if ($row['status'] === 'dipanggil' && $sedang === null) {
+                    $sedang = [
+                        'nomor_antrian' => (int) $row['nomor_antrian'],
+                        'nama'          => $this->namaDepan($row['nama_pasien']),
+                        'updated_at'    => $row['updated_at'] ?? null,
+                    ];
+                } elseif ($row['status'] === 'menunggu' && count($menunggu) < 5) {
+                    $menunggu[] = [
+                        'nomor_antrian' => (int) $row['nomor_antrian'],
+                        'nama'          => $this->namaDepan($row['nama_pasien']),
+                    ];
+                }
+                if ($row['status'] === 'selesai') {
+                    $selesai++;
+                }
+            }
+
+            if ($sedang !== null && ($terakhir === null || ($sedang['updated_at'] ?? '') >= ($terakhir['updated_at'] ?? ''))) {
+                $terakhir = $sedang + [
+                    'kode_poliklinik' => $poli['kode_poliklinik'],
+                    'nama_poliklinik' => $poli['nama_poliklinik'],
+                ];
+            }
+
+            $daftar[] = [
+                'kode_poliklinik'  => $poli['kode_poliklinik'],
+                'nama_poliklinik'  => $poli['nama_poliklinik'],
+                'sedang_dipanggil' => $sedang ? ['nomor_antrian' => $sedang['nomor_antrian'], 'nama' => $sedang['nama']] : null,
+                'menunggu'         => $menunggu,
+                'jumlah_menunggu'  => count(array_filter($rows, static fn ($r) => $r['status'] === 'menunggu')),
+                'jumlah_selesai'   => $selesai,
+            ];
+        }
+
+        if ($terakhir !== null) {
+            unset($terakhir['updated_at']);
+        }
+
+        return [
+            'terakhir_dipanggil' => $terakhir,
+            'poli'                => $daftar,
+        ];
+    }
+
+    /**
+     * Nama depan saja dari nama lengkap ("Andi Pratama" -> "Andi"),
+     * untuk layar publik.
+     */
+    private function namaDepan(string $nama): string
+    {
+        $nama = trim($nama);
+        if ($nama === '') {
+            return '-';
+        }
+        $bagian = explode(' ', $nama);
+
+        return $bagian[0];
+    }
+
+    /**
      * Panggil pasien berikutnya: 'menunggu' dengan nomor terkecil untuk
      * poli + tanggal itu menjadi 'dipanggil'. Kembalikan barisnya, atau
      * null kalau tidak ada lagi yang menunggu.
