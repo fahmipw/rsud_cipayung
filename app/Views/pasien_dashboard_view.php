@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Pasien | Fahmi-RS</title>
+    <title>Portal Pasien | Fahmi-Klinik</title>
 
     <!-- Google Fonts - Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -288,9 +288,9 @@
                 <a href="#" class="navbar-brand-custom text-decoration-none">
                     <div class="bg-teal text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
                         style="width: 38px; height: 38px; background-color: var(--primary-color);">
-                        <i class="bi bi-hospital"></i>
+                        <i class="bi bi-heart-pulse"></i>
                     </div>
-                    <span>Fahmi-RS <span class="fw-light text-muted">| Portal Pasien</span></span>
+                    <span>Fahmi-Klinik <span class="fw-light text-muted">| Portal Pasien</span></span>
                 </a>
                 <div class="d-flex align-items-center gap-2">
                     <span
@@ -324,7 +324,7 @@
                         <div>
                             <h4 class="mb-1 fw-bold">Selamat Datang, <?= esc($pasien['nama_pasien']) ?>!</h4>
                             <p class="mb-0 text-white-50" style="font-size: 0.9rem;">Anda masuk ke Portal Pasien
-                                Fahmi-RS. Pantau rekam medis dan kunjungan Anda di sini.</p>
+                                Fahmi-Klinik. Pantau rekam medis dan kunjungan Anda di sini.</p>
                         </div>
                     </div>
                     <div class="d-none d-md-block">
@@ -345,9 +345,9 @@
                 <div class="medical-card mb-4 shadow-lg">
                     <div class="d-flex justify-content-between align-items-start">
                         <div class="medical-card-logo">
-                            <i class="bi bi-hospital fs-3 text-teal" style="color: var(--primary-color);"></i>
+                            <i class="bi bi-heart-pulse fs-3 text-teal" style="color: var(--primary-color);"></i>
                             <div>
-                                <h6 class="mb-0 fw-bold" style="font-size: 0.9rem; letter-spacing: 0.5px;">FAHMI-RSUD
+                                <h6 class="mb-0 fw-bold" style="font-size: 0.9rem; letter-spacing: 0.5px;">FAHMI-KLINIK
                                 </h6>
                                 <small
                                     style="font-size: 0.65rem; color: #94a3b8; display: block; text-transform: uppercase;">Cempaka
@@ -448,7 +448,7 @@
                                 <i class="bi bi-calendar-x empty-state-icon"></i>
                                 <h6 class="empty-state-title">Belum Ada Riwayat Kunjungan</h6>
                                 <p class="empty-state-desc">Sistem tidak mendeteksi riwayat kunjungan berobat atas nama NIK
-                                    Anda. Silakan melakukan registrasi kunjungan di loket rumah sakit.</p>
+                                    Anda. Silakan melakukan registrasi kunjungan di loket klinik.</p>
                             </div>
                         <?php else: ?>
                             <!-- Data Table -->
@@ -504,7 +504,7 @@
                             <div class="empty-state">
                                 <i class="bi bi-ticket-detailed empty-state-icon"></i>
                                 <h6 class="empty-state-title">Belum Ada Pendaftaran</h6>
-                                <p class="empty-state-desc">Anda belum terdaftar di poliklinik mana pun. Silakan datang ke loket pendaftaran Fahmi-RS.</p>
+                                <p class="empty-state-desc">Anda belum terdaftar di poliklinik mana pun. Silakan datang ke loket pendaftaran Fahmi-Klinik.</p>
                             </div>
                         <?php else: ?>
                             <?php
@@ -599,7 +599,7 @@
     <!-- Footer -->
     <footer class="bg-white border-top py-4 text-center mt-auto">
         <div class="container text-muted fs-8">
-            &copy; 2026 Fahmi-RS. Semua Hak Dilindungi.
+            &copy; 2026 Fahmi-Klinik. Semua Hak Dilindungi.
         </div>
     </footer>
 

@@ -1,7 +1,7 @@
-# 🏥 Fahmi-RS — Sistem Pencatatan & Pendaftaran Pasien
+# 🩺 Fahmi-Klinik — Sistem Pencatatan & Pendaftaran Pasien
 
-**Fahmi-RS** (Fahmi-RSUD) adalah aplikasi web untuk pencatatan pasien, pendaftaran
-poliklinik, dan laporan kunjungan di klinik / rumah sakit. Dibangun dengan
+**Fahmi-Klinik** adalah aplikasi web untuk pencatatan pasien, pendaftaran
+poliklinik, dan laporan kunjungan di klinik. Dibangun dengan
 **CodeIgniter 4 (PHP 8.2+)** dan **MySQL**, dengan antarmuka dashboard AJAX
 tanpa refresh halaman.
 
@@ -88,14 +88,14 @@ tanpa refresh halaman.
 
 ### 1. Pindahkan folder proyek
 Salin folder proyek ke direktori web server, misalnya:
-`C:\xampp\htdocs\Fahmi-RS`
+`C:\xampp\htdocs\Fahmi-Klinik`
 
 ### 2. Konfigurasi lingkungan
 Salin `.env.example` menjadi `.env`, lalu sesuaikan database dan `baseURL`:
 ```env
 app.baseURL = 'http://localhost:8080/'
 database.default.hostname = localhost
-database.default.database = db_fahmi_rs
+database.default.database = db_fahmi_klinik
 database.default.username = root
 database.default.password =
 database.default.DBDriver = MySQLi
@@ -104,7 +104,7 @@ database.default.port = 3306
 
 ### 3. Buat database dan jalankan migrasi + seeder
 1. Aktifkan **Apache** dan **MySQL** di XAMPP Control Panel.
-2. Buat database baru bernama **`db_fahmi_rs`** di phpMyAdmin.
+2. Buat database baru bernama **`db_fahmi_klinik`** di phpMyAdmin.
 3. Di terminal, masuk ke folder proyek dan jalankan:
    ```cmd
    php spark migrate
@@ -118,7 +118,7 @@ database.default.port = 3306
    Poli Anak). `DemoSeeder` juga memastikan ketiga poli itu ada, jadi
    `PoliklinikSeeder` boleh dilewati kalau `DemoSeeder` sudah dijalankan.
 
-   Alternatif: import file `db_fahmi_rs.sql` di phpMyAdmin untuk membuat
+   Alternatif: import file `db_fahmi_klinik.sql` di phpMyAdmin untuk membuat
    tabel beserta data demo (akun admin dan akun pasien demo tetap dibuat
    lewat seeder di atas, agar password tersimpan sebagai hash).
 
@@ -193,7 +193,7 @@ Server aktif di 👉 **`http://localhost:8080`**
 
 ## ⚠️ Troubleshooting
 - **"Database connection failed":** pastikan MySQL di XAMPP aktif dan nama
-  database di phpMyAdmin sama dengan di `.env` (`db_fahmi_rs`).
+  database di phpMyAdmin sama dengan di `.env` (`db_fahmi_klinik`).
 - **Error PHP Version:** pastikan PHP 8.2 atau di atasnya (`php -v`).
 - **Tabel `pendaftaran` tidak ada:** pastikan migrasi sudah dijalankan
   (`php spark migrate`) — tabel ini dibuat oleh migrasi, bukan hanya oleh SQL dump.

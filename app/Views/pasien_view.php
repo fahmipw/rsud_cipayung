@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fahmi-RS | Sistem Pendaftaran Pasien</title>
+    <title>Fahmi-Klinik | Sistem Pendaftaran Pasien</title>
 
     <!-- Google Fonts - Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -389,9 +389,9 @@
             <a href="#" class="navbar-brand-custom text-decoration-none">
                 <div class="bg-teal text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
                     style="width: 38px; height: 38px;">
-                    <i class="bi bi-hospital"></i>
+                    <i class="bi bi-heart-pulse"></i>
                 </div>
-                <span>Fahmi-RS <span class="fw-light text-muted">| Pasien</span></span>
+                <span>Fahmi-Klinik <span class="fw-light text-muted">| Pasien</span></span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
                 aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
@@ -436,7 +436,7 @@
                         <div>
                             <h4 class="mb-1 fw-bold">Selamat Datang, Admin!</h4>
                             <p class="mb-0 text-white-50" style="font-size: 0.9rem;">Anda telah masuk ke sistem
-                                pencatatan pasien Fahmi-RS.</p>
+                                pencatatan pasien Fahmi-Klinik.</p>
                         </div>
                     </div>
                     <div class="d-none d-md-block">
@@ -643,7 +643,7 @@
     <!-- Footer -->
     <footer class="bg-white border-top py-4 text-center mt-auto">
         <div class="container text-muted fs-8">
-            &copy; 2026 &amp; Fahmi-RS.
+            &copy; 2026 &amp; Fahmi-Klinik.
         </div>
     </footer>
 

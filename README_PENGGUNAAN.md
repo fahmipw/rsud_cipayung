@@ -1,7 +1,7 @@
 # 📖 PANDUAN PENGGUNAAN
-## Sistem Pencatatan & Pendaftaran Pasien — Fahmi-RS
+## Sistem Pencatatan & Pendaftaran Pasien — Fahmi-Klinik
 
-Dokumen ini adalah panduan cara menggunakan fitur **Pendaftaran Pasien Baru** yang telah terintegrasi di dalam aplikasi Fahmi-RS. 
+Dokumen ini adalah panduan cara menggunakan fitur **Pendaftaran Pasien Baru** yang telah terintegrasi di dalam aplikasi Fahmi-Klinik. 
 
 Pastikan Anda sudah mengikuti langkah instalasi pada file `README.md` utama dan server pengembangan (XAMPP/CodeIgniter) dalam kondisi aktif.
 

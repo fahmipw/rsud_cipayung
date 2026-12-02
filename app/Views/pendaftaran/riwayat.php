@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riwayat Kunjungan | Fahmi-RSUD</title>
+    <title>Riwayat Kunjungan | Fahmi-Klinik</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
@@ -18,7 +18,7 @@
     <header class="main-header shadow-sm py-3 sticky-top">
         <div class="container d-flex justify-content-between align-items-center">
             <a href="<?= base_url('pendaftaran') ?>" class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2" style="color: var(--primary-color);">
-                <i class="bi bi-hospital bg-teal text-white p-2 rounded"></i> Fahmi-RS | Riwayat Kunjungan
+                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Riwayat Kunjungan
             </a>
             <div class="d-flex gap-2">
                 <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-person-plus"></i> Pendaftaran</a>

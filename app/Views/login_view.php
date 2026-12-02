@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk Admin | Fahmi-RS</title>
+    <title>Masuk Admin | Fahmi-Klinik</title>
 
     <!-- Google Fonts - Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -231,7 +231,7 @@
             </div>
 
             <h4 class="login-title">Akses Admin</h4>
-            <p class="login-subtitle">Fahmi-RS</p>
+            <p class="login-subtitle">Fahmi-Klinik</p>
 
             <form id="login-form" method="post" novalidate>
                 <!-- Username Input -->
@@ -272,7 +272,7 @@
             </div>
 
             <div class="login-footer">
-                &copy; 2026 Fahmi-RS . Keamanan Terproteksi.
+                &copy; 2026 Fahmi-Klinik . Keamanan Terproteksi.
             </div>
 
         </div>

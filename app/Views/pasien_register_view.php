@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pendaftaran Akun Pasien | Fahmi-RS</title>
+    <title>Pendaftaran Akun Pasien | Fahmi-Klinik</title>
 
     <!-- Google Fonts - Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -323,7 +323,7 @@
                         <div class="input-group-custom">
                             <input type="text" class="form-control-custom" id="no_rm" name="no_rm"
                                 placeholder="Contoh: RM-00129">
-                            <i class="bi bi-hospital"></i>
+                            <i class="bi bi-heart-pulse"></i>
                         </div>
                     </div>
                 </div>
@@ -352,7 +352,7 @@
             </div>
 
             <div class="register-footer">
-                &copy; 2026 Fahmi-RSUD. Keamanan Terproteksi.
+                &copy; 2026 Fahmi-Klinik. Keamanan Terproteksi.
             </div>
 
         </div>

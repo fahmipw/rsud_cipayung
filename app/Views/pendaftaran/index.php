@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pendaftaran Pasien | Fahmi-RSUD</title>
+    <title>Pendaftaran Pasien | Fahmi-Klinik</title>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
@@ -100,7 +100,7 @@
         <nav class="navbar navbar-expand-lg container py-2">
             <a href="#" class="navbar-brand text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2"
                 style="color: var(--primary-color);">
-                <i class="bi bi-hospital bg-teal text-white p-2 rounded"></i> Fahmi-RS | Pendaftaran
+                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Pendaftaran
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
                 aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">

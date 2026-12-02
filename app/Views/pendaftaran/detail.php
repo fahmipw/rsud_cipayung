@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Pendaftaran | Fahmi-RSUD</title>
+    <title>Detail Pendaftaran | Fahmi-Klinik</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
@@ -152,7 +152,7 @@
             <a href="<?= base_url('pendaftaran') ?>"
                 class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2"
                 style="color: var(--primary-color);">
-                <i class="bi bi-hospital bg-teal text-white p-2 rounded"></i> Fahmi-RS | Detail Pendaftaran
+                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Detail Pendaftaran
             </a>
             <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary rounded-pill px-4"><i
                     class="bi bi-arrow-left"></i> Kembali</a>
@@ -166,7 +166,7 @@
                     <div class="text-center mb-5 border-bottom pb-4">
                         <i class="bi bi-file-medical text-teal display-1 no-print" style="color: var(--primary-color);"></i>
                         <h3 class="fw-bold mt-3 mb-1">Bukti Pendaftaran Pasien</h3>
-                        <p class="text-muted">Fahmi - RS</p>
+                        <p class="text-muted">Fahmi - Klinik</p>
                     </div>
 
                     <div class="row mb-4">
