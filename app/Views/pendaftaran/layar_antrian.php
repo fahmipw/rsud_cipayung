@@ -14,19 +14,23 @@
     <style>
         :root {
             --primary-color: #0d9488;
-            --accent: #2dd4bf;
+            --primary-hover: #0f766e;
+            --bg-base: #f8fafc;
+            --text-main: #1e293b;
+            --border: #e2e8f0;
         }
 
         body {
             font-family: 'Outfit', sans-serif;
-            background: linear-gradient(160deg, #0b1220 0%, #0f2a2a 55%, #134e4a 100%);
-            color: #f1f5f9;
+            background-color: var(--bg-base);
+            color: var(--text-main);
             min-height: 100vh;
         }
 
         .top-bar {
-            background: rgba(255, 255, 255, 0.06);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
         }
 
         .brand-badge {
@@ -36,24 +40,23 @@
         }
 
         .hero-card {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(45, 212, 191, 0.35);
+            background: #ffffff;
+            border: 1px solid var(--border);
             border-radius: 24px;
-            box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
         }
 
         .hero-label {
             letter-spacing: 0.25em;
             font-size: 0.95rem;
-            color: var(--accent);
+            color: var(--primary-color);
         }
 
         .hero-nomor {
             font-size: clamp(7rem, 20vw, 13rem);
             font-weight: 800;
             line-height: 1;
-            color: #ffffff;
-            text-shadow: 0 0 60px rgba(45, 212, 191, 0.45);
+            color: #0f172a;
         }
 
         .hero-nama {
@@ -62,8 +65,8 @@
         }
 
         @keyframes heroFlash {
-            0% { background: rgba(45, 212, 191, 0.45); }
-            100% { background: rgba(255, 255, 255, 0.07); }
+            0% { background: rgba(13, 148, 136, 0.14); }
+            100% { background: #ffffff; }
         }
 
         .hero-card.flash {
@@ -71,9 +74,10 @@
         }
 
         .poli-card {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #ffffff;
+            border: 1px solid var(--border);
             border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
             height: 100%;
         }
 
@@ -86,12 +90,12 @@
             font-size: clamp(3rem, 7vw, 4.5rem);
             font-weight: 800;
             line-height: 1;
-            color: var(--accent);
+            color: var(--primary-color);
         }
 
         .antrian-chip {
-            background: rgba(45, 212, 191, 0.14);
-            border: 1px solid rgba(45, 212, 191, 0.35);
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
             border-radius: 12px;
             padding: 8px 12px;
         }
@@ -102,15 +106,15 @@
         }
 
         .btn-layar {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: #f1f5f9;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #334155;
         }
 
         .btn-layar:hover,
         .btn-layar:focus {
-            background: rgba(255, 255, 255, 0.2);
-            color: #ffffff;
+            background: #f1f5f9;
+            color: #0f172a;
         }
 
         .btn-layar.aktif {
@@ -128,12 +132,12 @@
                 <span class="brand-badge"><i class="bi bi-heart-pulse text-white fs-4"></i></span>
                 <div>
                     <div class="fw-bold fs-5 lh-1">FAHMI-KLINIK</div>
-                    <small class="text-white-50" style="letter-spacing: 0.2em;">LAYAR ANTRIAN</small>
+                    <small class="text-muted" style="letter-spacing: 0.2em;">LAYAR ANTRIAN</small>
                 </div>
             </div>
             <div class="text-end me-2">
                 <div class="fw-bold fs-5 lh-1" id="jam">--:--:--</div>
-                <small class="text-white-50" id="tanggal">Memuat tanggal...</small>
+                <small class="text-muted" id="tanggal">Memuat tanggal...</small>
             </div>
             <button type="button" class="btn btn-layar" id="btnSuara" title="Bunyi saat nomor baru dipanggil">
                 <i class="bi bi-volume-mute"></i> Suara: Mati
@@ -150,17 +154,17 @@
             <div class="hero-label fw-bold">SEDANG DIPANGGIL</div>
             <div class="hero-nomor" id="heroNomor">&mdash;</div>
             <div class="hero-nama" id="heroNama">Belum ada nomor yang dipanggil</div>
-            <div class="text-white-50 fs-5" id="heroPoli">Silakan menunggu — nomor akan muncul di sini saat dipanggil petugas.</div>
+            <div class="text-muted fs-5" id="heroPoli">Silakan menunggu — nomor akan muncul di sini saat dipanggil petugas.</div>
         </section>
 
         <!-- Per poliklinik: sedang dilayani + daftar tunggu -->
         <section>
             <div class="row g-4" id="poliGrid">
-                <div class="col-12 text-center text-white-50 py-5">Memuat antrian hari ini...</div>
+                <div class="col-12 text-center text-muted py-5">Memuat antrian hari ini...</div>
             </div>
         </section>
 
-        <footer class="text-center text-white-50 small mt-4">
+        <footer class="text-center text-muted small mt-4">
             <span>Diperbarui otomatis tiap 5 detik &bull; Terakhir diperbarui: <span id="terakhirUpdate">-</span></span>
             <span class="d-block mt-1">Halaman ini tidak perlu login &mdash; tampilkan di TV / monitor ruang tunggu.</span>
         </footer>
@@ -268,7 +272,7 @@
 
             poliGrid.innerHTML = '';
             if (!data.poli || data.poli.length === 0) {
-                poliGrid.appendChild(el('div', 'col-12 text-center text-white-50 py-5', 'Belum ada poliklinik aktif.'));
+                poliGrid.appendChild(el('div', 'col-12 text-center text-muted py-5', 'Belum ada poliklinik aktif.'));
                 return;
             }
 
@@ -279,17 +283,17 @@
                 const kepala = el('div', 'd-flex justify-content-between align-items-center mb-3');
                 kepala.appendChild(el('div', 'poli-nama', poli.nama_poliklinik));
                 kepala.appendChild(el('span', 'badge rounded-pill', poli.kode_poliklinik));
-                kepala.lastChild.style.cssText = 'background: rgba(45,212,191,.18); color: #2dd4bf;';
+                kepala.lastChild.style.cssText = 'background: #f0fdfa; color: #0d9488;';
                 card.appendChild(kepala);
 
-                card.appendChild(el('div', 'text-white-50 small', 'SEDANG DILAYANI'));
+                card.appendChild(el('div', 'text-muted small', 'SEDANG DILAYANI'));
                 const sedang = el('div', 'poli-sedang mb-1',
                     poli.sedang_dipanggil ? String(poli.sedang_dipanggil.nomor_antrian).padStart(3, '0') : '—');
                 card.appendChild(sedang);
                 card.appendChild(el('div', 'fs-5 mb-3',
                     poli.sedang_dipanggil ? poli.sedang_dipanggil.nama : 'Belum ada yang dipanggil'));
 
-                card.appendChild(el('div', 'text-white-50 small mb-2', 'BERIKUTNYA'));
+                card.appendChild(el('div', 'text-muted small mb-2', 'BERIKUTNYA'));
                 if (poli.menunggu && poli.menunggu.length > 0) {
                     poli.menunggu.forEach((item) => {
                         const chip = el('div', 'antrian-chip d-flex justify-content-between align-items-center mb-2');
@@ -298,10 +302,10 @@
                         card.appendChild(chip);
                     });
                 } else {
-                    card.appendChild(el('div', 'text-white-50', 'Tidak ada yang menunggu.'));
+                    card.appendChild(el('div', 'text-muted', 'Tidak ada yang menunggu.'));
                 }
 
-                const kaki = el('div', 'd-flex gap-3 text-white-50 small mt-3');
+                const kaki = el('div', 'd-flex gap-3 text-muted small mt-3');
                 kaki.appendChild(el('span', '', 'Menunggu: ' + poli.jumlah_menunggu));
                 kaki.appendChild(el('span', '', 'Selesai: ' + poli.jumlah_selesai));
                 card.appendChild(kaki);
