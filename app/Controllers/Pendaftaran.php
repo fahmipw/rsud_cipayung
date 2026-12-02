@@ -19,14 +19,81 @@ class Pendaftaran extends ResourceController
     }
 
     /**
-     * API: Get semua data pendaftaran
+     * API: Get data pendaftaran.
+     * Filter opsional: ?tanggal=YYYY-MM-DD (default: hari ini),
+     * ?kode_poliklinik=POL-001, ?status=menunggu.
      */
     public function getData()
     {
-        $data = $this->model->orderBy('tanggal_pendaftaran', 'DESC')->findAll();
+        $tanggal         = $this->request->getGet('tanggal') ?: date('Y-m-d');
+        $kodePoli        = $this->request->getGet('kode_poliklinik');
+        $status          = $this->request->getGet('status');
+        $data = $this->model->getAntrianHariIni($tanggal, $kodePoli ?: null, $status ?: null);
         return $this->respond([
             'status' => 200,
             'data' => $data
+        ]);
+    }
+
+    /**
+     * API: Ringkasan antrian hari ini per poliklinik — jumlah per status,
+     * nomor yang sedang dipanggil, dan nomor antrian berikutnya.
+     */
+    public function antrianHariIni()
+    {
+        $tanggal = $this->request->getGet('tanggal') ?: date('Y-m-d');
+        return $this->respond([
+            'status'   => 200,
+            'tanggal'  => $tanggal,
+            'data'     => $this->model->getRingkasanAntrian($tanggal),
+        ]);
+    }
+
+    /**
+     * API: Ubah status satu pendaftaran (menunggu/dipanggil/selesai/batal).
+     * Alur yang diizinkan dijaga di model; transisi tidak valid -> 422.
+     */
+    public function updateStatus($id = null)
+    {
+        $input  = $this->request->getJSON(true) ?? $this->request->getPost();
+        $status = $input['status'] ?? null;
+
+        if (! in_array($status, ['menunggu', 'dipanggil', 'selesai', 'batal'], true)) {
+            return $this->failValidationErrors(['status' => 'Status tidak valid.']);
+        }
+
+        $hasil = $this->model->updateStatus((int) $id, $status);
+        if (! $hasil['ok']) {
+            return $this->respond(['status' => 422, 'message' => $hasil['error']], 422);
+        }
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Status pendaftaran diubah.',
+            'data'    => $hasil['data'],
+        ]);
+    }
+
+    /**
+     * API: Panggil pasien berikutnya di satu poliklinik — 'menunggu'
+     * dengan nomor terkecil hari ini menjadi 'dipanggil'.
+     */
+    public function panggilBerikutnya($kodePoli = null)
+    {
+        $tanggal = $this->request->getGet('tanggal') ?: date('Y-m-d');
+        $row     = $this->model->panggilBerikutnya($kodePoli, $tanggal);
+
+        if (! $row) {
+            return $this->respond([
+                'status'  => 404,
+                'message' => 'Tidak ada lagi pasien yang menunggu di poliklinik ini.',
+            ], 404);
+        }
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Memanggil nomor antrian ' . str_pad((string) $row['nomor_antrian'], 3, '0', STR_PAD_LEFT) . ' — ' . $row['nama_pasien'] . '.',
+            'data'    => $row,
         ]);
     }
 
@@ -113,15 +180,29 @@ class Pendaftaran extends ResourceController
             $input['tanggal_pendaftaran'] = date('Y-m-d H:i:s');
         }
 
+        // Nomor antrian dihitung di dalam transaksi: SELECT ... FOR UPDATE
+        // mengunci baris poli hari itu supaya dua pendaftaran bersamaan
+        // tidak mendapat nomor yang sama. Status awal selalu 'menunggu'.
+        $this->model->db->transStart();
+        $tanggal = substr($input['tanggal_pendaftaran'], 0, 10);
+        $input['nomor_antrian'] = $this->model->nomorAntrianBerikutnya($input['kode_poliklinik'], $tanggal);
+        $input['status'] = 'menunggu';
+
         if (!$this->model->insert($input)) {
+            $this->model->db->transRollback();
             return $this->failValidationErrors($this->model->errors());
         }
 
         $input['id'] = $this->model->getInsertID();
+        $this->model->db->transComplete();
+
+        if (! $this->model->db->transStatus()) {
+            return $this->fail('Gagal menyimpan pendaftaran, silakan coba lagi.', 500);
+        }
 
         return $this->respondCreated([
             'status' => 201,
-            'message' => 'Pendaftaran pasien berhasil.',
+            'message' => 'Pendaftaran pasien berhasil. Nomor antrian: ' . str_pad((string) $input['nomor_antrian'], 3, '0', STR_PAD_LEFT) . '.',
             'data' => $input
         ]);
     }

@@ -13,8 +13,8 @@ class PendaftaranModel extends Model
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
     protected $allowedFields    = [
-        'no_pendaftaran', 'no_rm', 'nama_pasien', 'tanggal_lahir', 
-        'alamat', 'jenis_kelamin', 'kode_poliklinik', 'nama_poliklinik', 
+        'no_pendaftaran', 'nomor_antrian', 'status', 'no_rm', 'nama_pasien', 'tanggal_lahir',
+        'alamat', 'jenis_kelamin', 'kode_poliklinik', 'nama_poliklinik',
         'tanggal_pendaftaran'
     ];
 
@@ -26,6 +26,8 @@ class PendaftaranModel extends Model
     // Validation
     protected $validationRules      = [
         'no_pendaftaran'      => 'required|max_length[50]',
+        'nomor_antrian'       => 'permit_empty|integer|greater_than[0]',
+        'status'              => 'required|in_list[menunggu,dipanggil,selesai,batal]',
         'no_rm'               => 'required|max_length[50]',
         'nama_pasien'         => 'required|max_length[255]',
         'tanggal_lahir'       => 'required|valid_date[Y-m-d]',
@@ -180,5 +182,170 @@ class PendaftaranModel extends Model
                         ->findAll();
         }
         return $this->orderBy('tanggal_pendaftaran', 'DESC')->findAll();
+    }
+
+    // -----------------------------------------------------------------
+    // Nomor Antrian & Status Pendaftaran
+    // -----------------------------------------------------------------
+
+    /**
+     * Alur status yang diizinkan. 'selesai' bersifat terminal.
+     */
+    private const STATUS_TRANSISI = [
+        'menunggu' => ['dipanggil', 'batal'],
+        'dipanggil' => ['selesai', 'batal'],
+        'selesai'  => [],
+        'batal'    => [],
+    ];
+
+    /**
+     * Nomor antrian berikutnya untuk satu poliklinik pada satu tanggal.
+     * Nomor urut per poli per hari, mulai dari 1 setiap hari.
+     *
+     * WAJIB dipanggil di dalam transaksi (lihat Pendaftaran::store):
+     * SELECT ... FOR UPDATE mengunci baris-baris poli hari itu supaya
+     * dua pendaftaran bersamaan tidak mendapat nomor yang sama.
+     */
+    public function nomorAntrianBerikutnya(string $kodePoli, string $tanggal): int
+    {
+        $row = $this->db->query(
+            'SELECT MAX(nomor_antrian) AS maks FROM pendaftaran WHERE kode_poliklinik = ? AND DATE(tanggal_pendaftaran) = ? FOR UPDATE',
+            [$kodePoli, $tanggal]
+        )->getRow();
+
+        return (int) ($row->maks ?? 0) + 1;
+    }
+
+    /**
+     * Daftar antrian satu hari (default: hari ini), diurutkan per poli
+     * lalu nomor antrian. Dipakai halaman pendaftaran dan papan antrian.
+     */
+    public function getAntrianHariIni(string $tanggal, ?string $kodePoli = null, ?string $status = null): array
+    {
+        $builder = $this->where('DATE(tanggal_pendaftaran)', $tanggal);
+        if ($kodePoli) {
+            $builder->where('kode_poliklinik', $kodePoli);
+        }
+        if ($status) {
+            $builder->where('status', $status);
+        }
+
+        return $builder->orderBy('kode_poliklinik', 'ASC')
+            ->orderBy('nomor_antrian', 'ASC')
+            ->orderBy('tanggal_pendaftaran', 'ASC')
+            ->findAll();
+    }
+
+    /**
+     * Ringkasan antrian per poliklinik untuk satu tanggal: jumlah per
+     * status, nomor yang sedang dipanggil, dan nomor antrian berikutnya.
+     */
+    public function getRingkasanAntrian(string $tanggal): array
+    {
+        $polis = $this->db->table($this->table)
+            ->select('kode_poliklinik, nama_poliklinik')
+            ->where('DATE(tanggal_pendaftaran)', $tanggal)
+            ->groupBy('kode_poliklinik, nama_poliklinik')
+            ->orderBy('kode_poliklinik', 'ASC')
+            ->get()->getResultArray();
+
+        $ringkasan = [];
+        foreach ($polis as $poli) {
+            $hitung = $this->db->table($this->table)
+                ->select('status, COUNT(id) AS total')
+                ->where('kode_poliklinik', $poli['kode_poliklinik'])
+                ->where('DATE(tanggal_pendaftaran)', $tanggal)
+                ->groupBy('status')
+                ->get()->getResultArray();
+
+            $jumlah = ['menunggu' => 0, 'dipanggil' => 0, 'selesai' => 0, 'batal' => 0];
+            foreach ($hitung as $baris) {
+                $jumlah[$baris['status']] = (int) $baris['total'];
+            }
+
+            $sedang = $this->where('kode_poliklinik', $poli['kode_poliklinik'])
+                ->where('DATE(tanggal_pendaftaran)', $tanggal)
+                ->where('status', 'dipanggil')
+                ->orderBy('nomor_antrian', 'ASC')
+                ->first();
+
+            $ringkasan[] = [
+                'kode_poliklinik'    => $poli['kode_poliklinik'],
+                'nama_poliklinik'    => $poli['nama_poliklinik'],
+                'menunggu'           => $jumlah['menunggu'],
+                'dipanggil'          => $jumlah['dipanggil'],
+                'selesai'            => $jumlah['selesai'],
+                'batal'              => $jumlah['batal'],
+                'sedang_dipanggil'   => $sedang['nomor_antrian'] ?? null,
+                'nomor_berikutnya'   => $this->nomorAntrianBerikutnyaTanpaKunci($poli['kode_poliklinik'], $tanggal),
+            ];
+        }
+
+        return $ringkasan;
+    }
+
+    /**
+     * Nomor antrian berikutnya tanpa kunci baris (untuk ringkasan/tampilan
+     * saja). Penomoran saat simpan memakai nomorAntrianBerikutnya() di
+     * dalam transaksi.
+     */
+    public function nomorAntrianBerikutnyaTanpaKunci(string $kodePoli, string $tanggal): int
+    {
+        $row = $this->selectMax('nomor_antrian', 'maks')
+            ->where('kode_poliklinik', $kodePoli)
+            ->where('DATE(tanggal_pendaftaran)', $tanggal)
+            ->first();
+
+        return (int) ($row['maks'] ?? 0) + 1;
+    }
+
+    /**
+     * Panggil pasien berikutnya: 'menunggu' dengan nomor terkecil untuk
+     * poli + tanggal itu menjadi 'dipanggil'. Kembalikan barisnya, atau
+     * null kalau tidak ada lagi yang menunggu.
+     */
+    public function panggilBerikutnya(string $kodePoli, string $tanggal): ?array
+    {
+        $row = $this->where('kode_poliklinik', $kodePoli)
+            ->where('DATE(tanggal_pendaftaran)', $tanggal)
+            ->where('status', 'menunggu')
+            ->where('nomor_antrian IS NOT NULL')
+            ->orderBy('nomor_antrian', 'ASC')
+            ->first();
+
+        if (! $row) {
+            return null;
+        }
+
+        $this->update($row['id'], ['status' => 'dipanggil']);
+
+        return $this->find($row['id']);
+    }
+
+    /**
+     * Ubah status pendaftaran dengan menjaga alur yang diizinkan.
+     * Kembalikan ['ok' => bool, 'data' => row] atau ['ok' => false,
+     * 'error' => pesan].
+     */
+    public function updateStatus(int $id, string $statusBaru): array
+    {
+        $row = $this->find($id);
+        if (! $row) {
+            return ['ok' => false, 'error' => 'Pendaftaran tidak ditemukan.'];
+        }
+
+        $statusLama = $row['status'] ?? 'menunggu';
+        if ($statusBaru === $statusLama) {
+            return ['ok' => true, 'data' => $row];
+        }
+
+        $diizinkan = self::STATUS_TRANSISI[$statusLama] ?? [];
+        if (! in_array($statusBaru, $diizinkan, true)) {
+            return ['ok' => false, 'error' => "Status tidak bisa diubah dari '{$statusLama}' ke '{$statusBaru}'."];
+        }
+
+        $this->update($id, ['status' => $statusBaru]);
+
+        return ['ok' => true, 'data' => $this->find($id)];
     }
 }

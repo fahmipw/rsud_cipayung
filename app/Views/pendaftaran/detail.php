@@ -67,6 +67,17 @@
                         </div>
                     </div>
 
+                    <div class="text-center mb-4">
+                        <small class="text-muted text-uppercase fw-semibold">Nomor Antrian</small>
+                        <div class="display-3 fw-bold" style="color: var(--primary-color);"><?= $pendaftaran['nomor_antrian'] ? str_pad($pendaftaran['nomor_antrian'], 3, '0', STR_PAD_LEFT) : '—' ?></div>
+                        <?php
+                        $statusLabel = ['menunggu' => 'Menunggu', 'dipanggil' => 'Dipanggil', 'selesai' => 'Selesai', 'batal' => 'Batal'];
+                        $statusClass = ['menunggu' => 'bg-warning text-dark', 'dipanggil' => 'bg-primary', 'selesai' => 'bg-success', 'batal' => 'bg-secondary'];
+                        $status = $pendaftaran['status'] ?? 'menunggu';
+                        ?>
+                        <span class="badge <?= $statusClass[$status] ?? 'bg-secondary' ?> rounded-pill px-3 py-2"><?= $statusLabel[$status] ?? esc($status) ?></span>
+                    </div>
+
                     <div class="bg-light rounded-4 p-4 mb-4 border">
                         <div class="row g-3">
                             <div class="col-md-6">

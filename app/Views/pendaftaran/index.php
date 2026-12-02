@@ -50,6 +50,33 @@
             background-color: var(--primary-hover);
             color: white;
         }
+
+        .antrian-number {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--primary-color);
+        }
+
+        .badge-status-menunggu {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-status-dipanggil {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-status-selesai {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-status-batal {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
     </style>
 </head>
 
@@ -121,25 +148,52 @@
 
             <!-- List Section -->
             <div class="col-lg-8">
+                <!-- Ringkasan antrian hari ini -->
+                <div id="ringkasanAntrian" class="row g-3 mb-4"></div>
                 <div class="custom-card p-4 h-100">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="fw-bold m-0"><i class="bi bi-list-task text-teal"></i> Daftar Pendaftaran Hari Ini
                         </h5>
+                    </div>
+                    <!-- Filter -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <input type="date" class="form-control" id="filterTanggal">
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="filterPoli">
+                                <option value="">Semua Poliklinik</option>
+                                <option value="POL-001">Poli Mata</option>
+                                <option value="POL-002">Poli Penyakit Dalam</option>
+                                <option value="POL-003">Poli Anak</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="filterStatus">
+                                <option value="">Semua Status</option>
+                                <option value="menunggu">Menunggu</option>
+                                <option value="dipanggil">Dipanggil</option>
+                                <option value="selesai">Selesai</option>
+                                <option value="batal">Batal</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
                             <thead class="table-light">
                                 <tr>
+                                    <th>Antrian</th>
                                     <th>No Pendaftaran</th>
                                     <th>Pasien</th>
                                     <th>Poli</th>
+                                    <th>Status</th>
                                     <th>Waktu Daftar</th>
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="pendaftaranList">
                                 <tr>
-                                    <td colspan="5" class="text-center py-4">Memuat data...</td>
+                                    <td colspan="7" class="text-center py-4">Memuat data...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -193,9 +247,21 @@
                 });
                 let result = await res.json();
                 if (res.ok) {
-                    Swal.fire('Sukses', result.message, 'success');
+                    const nomor = String(result.data.nomor_antrian).padStart(3, '0');
+                    const detailUrl = '<?= base_url("pendaftaran/detail") ?>/' + result.data.id;
+                    Swal.fire({
+                        title: 'Pendaftaran Berhasil',
+                        html: 'Nomor antrian <b style="font-size:1.8rem">' + nomor + '</b><br>' + escapeHtml(result.data.nama_poliklinik),
+                        icon: 'success',
+                        showCancelButton: true,
+                        confirmButtonText: 'Cetak Bukti',
+                        cancelButtonText: 'Tutup'
+                    }).then((r) => {
+                        if (r.isConfirmed) window.open(detailUrl, '_blank');
+                    });
                     e.target.reset();
                     loadData();
+                    loadRingkasan();
                 } else {
                     Swal.fire('Error', JSON.stringify(result.messages), 'error');
                 }
@@ -204,26 +270,127 @@
             }
         });
 
-        async function loadData() {
-            let res = await fetch('<?= base_url("pendaftaran/getData") ?>');
+        // Label dan warna badge untuk tiap status pendaftaran.
+        const STATUS_LABEL = { menunggu: 'Menunggu', dipanggil: 'Dipanggil', selesai: 'Selesai', batal: 'Batal' };
+        function statusBadge(status) {
+            const label = STATUS_LABEL[status] || status;
+            return '<span class="badge badge-status-' + escapeHtml(status) + ' rounded-pill px-3 py-2">' + escapeHtml(label) + '</span>';
+        }
+
+        function nomorAntrian(item) {
+            return item.nomor_antrian ? String(item.nomor_antrian).padStart(3, '0') : '—';
+        }
+
+        function tombolAksi(item) {
+            let html = '<a href="<?= base_url("pendaftaran/detail") ?>/' + item.id + '" class="btn btn-sm btn-outline-primary rounded-pill px-3">Detail</a> ';
+            if (item.status === 'menunggu') {
+                html += '<button class="btn btn-sm btn-teal rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'dipanggil\')">Panggil</button> ';
+                html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button>';
+            } else if (item.status === 'dipanggil') {
+                html += '<button class="btn btn-sm btn-success rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'selesai\')">Selesai</button> ';
+                html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button>';
+            }
+            return html;
+        }
+
+        async function ubahStatus(id, status) {
+            try {
+                let res = await fetch('<?= base_url("pendaftaran/status") ?>/' + id, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+                    body: JSON.stringify({ status: status })
+                });
+                let result = await res.json();
+                if (!res.ok) {
+                    Swal.fire('Error', result.message || JSON.stringify(result.messages), 'error');
+                    return;
+                }
+                loadData();
+                loadRingkasan();
+            } catch (e) {
+                Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+            }
+        }
+
+        async function panggilBerikutnya(kodePoli) {
+            const tanggal = document.getElementById('filterTanggal').value;
+            try {
+                let res = await fetch('<?= base_url("pendaftaran/panggil-berikutnya") ?>/' + kodePoli + '?tanggal=' + tanggal, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': CSRF_TOKEN }
+                });
+                let result = await res.json();
+                Swal.fire(res.ok ? 'Memanggil' : 'Info', result.message, res.ok ? 'success' : 'info');
+                if (res.ok) {
+                    loadData();
+                    loadRingkasan();
+                }
+            } catch (e) {
+                Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+            }
+        }
+
+        // Ringkasan antrian per poliklinik: sedang dipanggil, menunggu, selesai.
+        async function loadRingkasan() {
+            const tanggal = document.getElementById('filterTanggal').value;
+            let res = await fetch('<?= base_url("pendaftaran/antrian") ?>?tanggal=' + tanggal);
             let result = await res.json();
             let html = '';
             if (result.data.length === 0) {
-                html = '<tr><td colspan="5" class="text-center text-muted py-4">Belum ada pendaftaran.</td></tr>';
+                html = '<div class="col-12"><div class="custom-card p-3 text-center text-muted">Belum ada pendaftaran untuk tanggal ini.</div></div>';
+            } else {
+                result.data.forEach(poli => {
+                    const sedang = poli.sedang_dipanggil ? String(poli.sedang_dipanggil).padStart(3, '0') : '—';
+                    html += `
+                        <div class="col-md-4">
+                            <div class="custom-card p-3 h-100">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="small text-muted">${escapeHtml(poli.nama_poliklinik)}</div>
+                                        <div class="small text-muted">Sedang dipanggil</div>
+                                        <div class="antrian-number">${sedang}</div>
+                                    </div>
+                                    <button class="btn btn-sm btn-teal rounded-pill" onclick="panggilBerikutnya('${escapeHtml(poli.kode_poliklinik)}')">Panggil Berikutnya</button>
+                                </div>
+                                <div class="small mt-2">
+                                    <span class="badge badge-status-menunggu rounded-pill">Menunggu: ${poli.menunggu}</span>
+                                    <span class="badge badge-status-selesai rounded-pill">Selesai: ${poli.selesai}</span>
+                                    <span class="badge bg-light text-dark border rounded-pill">Berikutnya: ${String(poli.nomor_berikutnya).padStart(3, '0')}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('ringkasanAntrian').innerHTML = html;
+        }
+
+        async function loadData() {
+            const tanggal = document.getElementById('filterTanggal').value;
+            const kodePoli = document.getElementById('filterPoli').value;
+            const status = document.getElementById('filterStatus').value;
+            const params = new URLSearchParams({ tanggal: tanggal });
+            if (kodePoli) params.set('kode_poliklinik', kodePoli);
+            if (status) params.set('status', status);
+            let res = await fetch('<?= base_url("pendaftaran/getData") ?>?' + params.toString());
+            let result = await res.json();
+            let html = '';
+            if (result.data.length === 0) {
+                html = '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada pendaftaran.</td></tr>';
             } else {
                 result.data.forEach(item => {
                     html += `
                         <tr>
+                            <td><span class="antrian-number">${nomorAntrian(item)}</span></td>
                             <td><span class="badge bg-light text-dark border">${escapeHtml(item.no_pendaftaran)}</span></td>
                             <td>
                                 <div class="fw-semibold">${escapeHtml(item.nama_pasien)}</div>
                                 <div class="small text-muted">RM: ${escapeHtml(item.no_rm)}</div>
                             </td>
                             <td><span class="badge bg-info bg-opacity-10 text-info border border-info-subtle">${escapeHtml(item.nama_poliklinik)}</span></td>
+                            <td>${statusBadge(item.status || 'menunggu')}</td>
                             <td>${new Date(item.tanggal_pendaftaran).toLocaleString('id-ID')}</td>
-                            <td>
-                                <a href="<?= base_url("pendaftaran/detail") ?>/${item.id}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Detail</a>
-                            </td>
+                            <td><div class="d-flex gap-1 flex-wrap">${tombolAksi(item)}</div></td>
                         </tr>
                     `;
                 });
@@ -231,7 +398,13 @@
             document.getElementById('pendaftaranList').innerHTML = html;
         }
 
+        document.getElementById('filterTanggal').valueAsDate = new Date();
+        ['filterTanggal', 'filterPoli', 'filterStatus'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => { loadData(); loadRingkasan(); });
+        });
+
         loadData();
+        loadRingkasan();
     </script>
 </body>
 

@@ -54,10 +54,13 @@ class DemoSeeder extends Seeder
         }
 
         // Pendaftaran demo: satu baris per pasien, No. pendaftaran unik.
+        // Nomor antrian urut per poli dan status dibuat beragam supaya
+        // demo langsung memperlihatkan alur antrian (menunggu/dipanggil/
+        // selesai). Semua pendaftaran demo bertanggal 2026-12-01.
         $registrations = [
-            ['no_pendaftaran' => 'REG-20261201090001', 'no_rm' => 'RM-00001', 'nama_pasien' => 'Andi Pratama', 'tanggal_lahir' => '1990-01-01', 'alamat' => 'Jl. Contoh No. 1, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-001', 'nama_poliklinik' => 'Poli Umum', 'tanggal_pendaftaran' => '2026-12-01 09:00:00'],
-            ['no_pendaftaran' => 'REG-20261201090002', 'no_rm' => 'RM-00002', 'nama_pasien' => 'Siti Rahma',   'tanggal_lahir' => '1992-02-02', 'alamat' => 'Jl. Contoh No. 2, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'P', 'kode_poliklinik' => 'POL-002', 'nama_poliklinik' => 'Poli Gigi',  'tanggal_pendaftaran' => '2026-12-01 09:05:00'],
-            ['no_pendaftaran' => 'REG-20261201090003', 'no_rm' => 'RM-00003', 'nama_pasien' => 'Budi Hartono', 'tanggal_lahir' => '1993-03-03', 'alamat' => 'Jl. Contoh No. 3, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-003', 'nama_poliklinik' => 'Poli Anak',  'tanggal_pendaftaran' => '2026-12-01 09:10:00'],
+            ['no_pendaftaran' => 'REG-20261201090001', 'nomor_antrian' => 1, 'status' => 'dipanggil', 'no_rm' => 'RM-00001', 'nama_pasien' => 'Andi Pratama', 'tanggal_lahir' => '1990-01-01', 'alamat' => 'Jl. Contoh No. 1, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-001', 'nama_poliklinik' => 'Poli Umum', 'tanggal_pendaftaran' => '2026-12-01 09:00:00'],
+            ['no_pendaftaran' => 'REG-20261201090002', 'nomor_antrian' => 1, 'status' => 'menunggu', 'no_rm' => 'RM-00002', 'nama_pasien' => 'Siti Rahma',   'tanggal_lahir' => '1992-02-02', 'alamat' => 'Jl. Contoh No. 2, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'P', 'kode_poliklinik' => 'POL-002', 'nama_poliklinik' => 'Poli Gigi',  'tanggal_pendaftaran' => '2026-12-01 09:05:00'],
+            ['no_pendaftaran' => 'REG-20261201090003', 'nomor_antrian' => 1, 'status' => 'selesai', 'no_rm' => 'RM-00003', 'nama_pasien' => 'Budi Hartono', 'tanggal_lahir' => '1993-03-03', 'alamat' => 'Jl. Contoh No. 3, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-003', 'nama_poliklinik' => 'Poli Anak',  'tanggal_pendaftaran' => '2026-12-01 09:10:00'],
         ];
         foreach ($registrations as $row) {
             $row['created_at'] = $row['tanggal_pendaftaran'];

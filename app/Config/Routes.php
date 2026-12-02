@@ -24,6 +24,9 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Fitur Pendaftaran
     $routes->get('pendaftaran', 'Pendaftaran::index');
     $routes->get('pendaftaran/getData', 'Pendaftaran::getData');
+    $routes->get('pendaftaran/antrian', 'Pendaftaran::antrianHariIni');
+    $routes->post('pendaftaran/status/(:num)', 'Pendaftaran::updateStatus/$1');
+    $routes->post('pendaftaran/panggil-berikutnya/(:segment)', 'Pendaftaran::panggilBerikutnya/$1');
     $routes->get('pendaftaran/laporan', 'Pendaftaran::laporan');
     $routes->get('pendaftaran/laporan-pasien', 'Pendaftaran::laporan_pasien');
     $routes->get('pendaftaran/riwayat', 'Pendaftaran::riwayat');

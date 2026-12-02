@@ -45,7 +45,8 @@ INSERT INTO `migrations` (`id`, `version`, `class`, `group`, `namespace`, `time`
 (1, '2026-05-26-000001', 'App\\Database\\Migrations\\CreatePasienTable', 'default', 'App', 1779776013, 1),
 (2, '2026-06-04-000001', 'App\\Database\\Migrations\\CreatePasienAkunTable', 'default', 'App', 1780548817, 2),
 (3, '2026-07-22-035754', 'App\\Database\\Migrations\\CreatePendaftaranTable', 'default', 'App', 1784692715, 3),
-(4, '2026-12-01-000001', 'App\\Database\\Migrations\\CreateAdminsTable', 'default', 'App', 1764595200, 4);
+(4, '2026-12-01-000001', 'App\\Database\\Migrations\\CreateAdminsTable', 'default', 'App', 1764595200, 4),
+(5, '2026-12-01-000002', 'App\\Database\\Migrations\\AddAntrianToPendaftaran', 'default', 'App', 1764595200, 5);
 
 -- --------------------------------------------------------
 
@@ -106,6 +107,8 @@ CREATE TABLE `pasien_akun` (
 CREATE TABLE `pendaftaran` (
   `id` int UNSIGNED NOT NULL,
   `no_pendaftaran` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
+  `nomor_antrian` int UNSIGNED DEFAULT NULL,
+  `status` enum('menunggu','dipanggil','selesai','batal') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'menunggu',
   `no_rm` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
   `nama_pasien` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
   `tanggal_lahir` date DEFAULT NULL,
@@ -122,10 +125,10 @@ CREATE TABLE `pendaftaran` (
 -- Dumping data for table `pendaftaran`
 --
 
-INSERT INTO `pendaftaran` (`id`, `no_pendaftaran`, `no_rm`, `nama_pasien`, `tanggal_lahir`, `alamat`, `jenis_kelamin`, `kode_poliklinik`, `nama_poliklinik`, `tanggal_pendaftaran`, `created_at`, `updated_at`) VALUES
-(1, 'REG-20261201090001', 'RM-00001', 'Andi Pratama', '1990-01-01', 'Jl. Contoh No. 1, Cipayung, Jakarta Timur', 'L', 'POL-001', 'Poli Umum', '2026-12-01 09:00:00', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
-(2, 'REG-20261201090002', 'RM-00002', 'Siti Rahma', '1992-02-02', 'Jl. Contoh No. 2, Cipayung, Jakarta Timur', 'P', 'POL-002', 'Poli Gigi', '2026-12-01 09:05:00', '2026-12-01 09:05:00', '2026-12-01 09:05:00'),
-(3, 'REG-20261201090003', 'RM-00003', 'Budi Hartono', '1993-03-03', 'Jl. Contoh No. 3, Cipayung, Jakarta Timur', 'L', 'POL-003', 'Poli Anak', '2026-12-01 09:10:00', '2026-12-01 09:10:00', '2026-12-01 09:10:00');
+INSERT INTO `pendaftaran` (`id`, `no_pendaftaran`, `nomor_antrian`, `status`, `no_rm`, `nama_pasien`, `tanggal_lahir`, `alamat`, `jenis_kelamin`, `kode_poliklinik`, `nama_poliklinik`, `tanggal_pendaftaran`, `created_at`, `updated_at`) VALUES
+(1, 'REG-20261201090001', 1, 'dipanggil', 'RM-00001', 'Andi Pratama', '1990-01-01', 'Jl. Contoh No. 1, Cipayung, Jakarta Timur', 'L', 'POL-001', 'Poli Umum', '2026-12-01 09:00:00', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+(2, 'REG-20261201090002', 1, 'menunggu', 'RM-00002', 'Siti Rahma', '1992-02-02', 'Jl. Contoh No. 2, Cipayung, Jakarta Timur', 'P', 'POL-002', 'Poli Gigi', '2026-12-01 09:05:00', '2026-12-01 09:05:00', '2026-12-01 09:05:00'),
+(3, 'REG-20261201090003', 1, 'selesai', 'RM-00003', 'Budi Hartono', '1993-03-03', 'Jl. Contoh No. 3, Cipayung, Jakarta Timur', 'L', 'POL-003', 'Poli Anak', '2026-12-01 09:10:00', '2026-12-01 09:10:00', '2026-12-01 09:10:00');
 
 -- --------------------------------------------------------
 
@@ -173,7 +176,8 @@ ALTER TABLE `pasien_akun`
 --
 ALTER TABLE `pendaftaran`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `no_pendaftaran` (`no_pendaftaran`);
+  ADD UNIQUE KEY `no_pendaftaran` (`no_pendaftaran`),
+  ADD KEY `idx_pendaftaran_antrian` (`kode_poliklinik`, `tanggal_pendaftaran`);
 
 --
 -- Indexes for table `admins`
@@ -190,7 +194,7 @@ ALTER TABLE `admins`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `pasien`

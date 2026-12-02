@@ -11,6 +11,12 @@ tanpa refresh halaman.
 - Dashboard pasien: tambah, edit, hapus, dan cari pasien (live search nama / No. RM)
 - Statistik **Top 5 kunjungan terbanyak** (dihitung dari kunjungan berulang per NIK)
 - Pendaftaran pasien baru ke poliklinik, lengkap dengan bukti pendaftaran yang bisa dicetak
+- **Nomor antrian & status pendaftaran:** setiap pendaftaran otomatis mendapat
+  nomor antrian (urut per poliklinik per hari, mulai dari 1 setiap hari).
+  Status berjalan `menunggu` → `dipanggil` → `selesai` (atau `batal`);
+  petugas bisa memanggil pasien berikutnya per poliklinik dari halaman
+  pendaftaran, dan bukti pendaftaran menampilkan nomor antrian besar beserta
+  statusnya
 - Laporan per poliklinik dan laporan per pasien (filter rentang tanggal)
 - Riwayat kunjungan pasien (cari berdasarkan nama / No. RM)
 - REST API JSON `/api/pasien` (CRUD + top-visits), terlindungi login admin
@@ -34,7 +40,7 @@ tanpa refresh halaman.
 | --- | --- |
 | `pasien` | nama, No. RM, NIK (16 digit), tanggal kunjungan. Satu baris = satu kunjungan |
 | `pasien_akun` | akun portal pasien: username, email, password (hash), terhubung ke `pasien` |
-| `pendaftaran` | No. pendaftaran (unik), No. RM, nama, tanggal lahir, alamat, jenis kelamin, kode & nama poliklinik, tanggal pendaftaran |
+| `pendaftaran` | No. pendaftaran (unik), nomor antrian (urut per poli per hari), status (menunggu/dipanggil/selesai/batal), No. RM, nama, tanggal lahir, alamat, jenis kelamin, kode & nama poliklinik, tanggal pendaftaran |
 | `admins` | akun admin: username (unik), password (hash) |
 
 ## 🛠️ Persyaratan
@@ -101,7 +107,12 @@ Server aktif di 👉 **`http://localhost:8080`**
    menampilkan badge `🔄 Xx Kunjungan (NIK Duplikat)`.
 4. **Pendaftaran:** buka `/pendaftaran`, daftarkan pasien, lalu buka detailnya
    dan cetak bukti pendaftaran.
-5. **Laporan & riwayat:** buka `/pendaftaran/laporan` dan
+5. **Nomor antrian & status:** daftarkan dua pasien ke poli yang sama —
+   nomor antriannya berurutan (001, 002); poli lain mulai lagi dari 001.
+   Klik **Panggil Berikutnya** di kartu poliklinik — pasien pertama berubah
+   jadi `Dipanggil`; klik **Selesai** untuk menandainya selesai.
+   Ubah filter tanggal / poli / status untuk melihat antrian lain.
+6. **Laporan & riwayat:** buka `/pendaftaran/laporan` dan
    `/pendaftaran/riwayat`.
 
 ## ⚠️ Troubleshooting
