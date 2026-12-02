@@ -29,11 +29,125 @@
             border-radius: 16px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
         }
+
+        .print-only {
+            display: none;
+        }
+
+        /* Cetak: bukti pendaftaran dicetak sebagai struk ringkas di bagian
+           atas halaman, bukan 1 halaman penuh. Elemen layar (header,
+           tombol, form edit) disembunyikan; banner poli & badge status
+           dipaksa hitam-putih karena browser tidak mencetak background
+           (teks putih di atas latar berwarna jadi tidak terbaca). */
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+
+            body {
+                background: #fff !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            main.container {
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: none !important;
+            }
+
+            main .row {
+                margin: 0 !important;
+            }
+
+            main .col-lg-8 {
+                flex: 0 0 100% !important;
+                max-width: 560px !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+            }
+
+            .custom-card {
+                box-shadow: none !important;
+                border: 1px solid #000 !important;
+                border-radius: 8px !important;
+                padding: 14px 18px !important;
+            }
+
+            .custom-card .text-center.mb-5 {
+                margin-bottom: 10px !important;
+                padding-bottom: 8px !important;
+            }
+
+            .custom-card h3 {
+                font-size: 16pt !important;
+                margin-top: 0 !important;
+            }
+
+            .custom-card .display-3 {
+                font-size: 40pt !important;
+                line-height: 1 !important;
+                color: #000 !important;
+            }
+
+            .custom-card .badge {
+                background: #fff !important;
+                color: #000 !important;
+                border: 1px solid #000 !important;
+            }
+
+            .custom-card .bg-light {
+                background: #fff !important;
+                border: 1px solid #999 !important;
+                padding: 10px 12px !important;
+                margin-bottom: 10px !important;
+            }
+
+            .custom-card .bg-light .fs-5 {
+                font-size: 11pt !important;
+            }
+
+            .poli-banner {
+                background: #fff !important;
+                color: #000 !important;
+                border: 1px solid #000 !important;
+                padding: 10px !important;
+            }
+
+            .poli-banner h6,
+            .poli-banner h2 {
+                color: #000 !important;
+            }
+
+            .poli-banner h2 {
+                font-size: 16pt !important;
+            }
+
+            .custom-card .border.rounded-4.p-4.mt-4 {
+                padding: 10px 12px !important;
+                margin-top: 10px !important;
+            }
+
+            .text-muted {
+                color: #555 !important;
+            }
+
+            .text-primary {
+                color: #000 !important;
+            }
+        }
     </style>
 </head>
 
 <body>
-    <header class="main-header shadow-sm py-3 sticky-top">
+    <header class="main-header shadow-sm py-3 sticky-top no-print">
         <div class="container d-flex justify-content-between align-items-center">
             <a href="<?= base_url('pendaftaran') ?>"
                 class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2"
@@ -50,7 +164,7 @@
             <div class="col-lg-8">
                 <div class="custom-card p-5">
                     <div class="text-center mb-5 border-bottom pb-4">
-                        <i class="bi bi-file-medical text-teal display-1" style="color: var(--primary-color);"></i>
+                        <i class="bi bi-file-medical text-teal display-1 no-print" style="color: var(--primary-color);"></i>
                         <h3 class="fw-bold mt-3 mb-1">Bukti Pendaftaran Pasien</h3>
                         <p class="text-muted">Fahmi - RS</p>
                     </div>
@@ -109,7 +223,7 @@
                         </div>
                     </div>
 
-                    <div class="border rounded-4 p-4 text-center"
+                    <div class="border rounded-4 p-4 text-center poli-banner"
                         style="background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: white;">
                         <h6 class="text-white-50 text-uppercase letter-spacing-1 mb-1">Tujuan Pemeriksaan</h6>
                         <h2 class="fw-bold mb-0"><?= esc($pendaftaran['nama_poliklinik']) ?></h2>
@@ -127,20 +241,28 @@
                             <p class="text-muted mb-3">Belum ada catatan pemeriksaan.</p>
                         <?php endif; ?>
                         <?php if (($pendaftaran['status'] ?? '') === 'selesai'): ?>
-                            <label class="form-label small mb-1" for="inputDokter">Dokter pemeriksa <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control mb-2" id="inputDokter" maxlength="100" placeholder="Contoh: dr. Sari Wijaya" value="<?= esc($pendaftaran['dokter_pemeriksa'] ?? '') ?>">
-                            <textarea class="form-control mb-2" id="inputCatatan" rows="3" placeholder="Diagnosa / tindakan / obat"><?= esc($pendaftaran['catatan_pemeriksaan'] ?? '') ?></textarea>
-                            <button type="button" class="btn btn-teal btn-sm rounded-pill px-3" id="btnSimpanCatatan" style="background-color: var(--primary-color); color: white;">Simpan Catatan</button>
-                            <span id="catatanMsg" class="small text-muted ms-2"></span>
+                            <div class="catatan-edit no-print">
+                                <label class="form-label small mb-1" for="inputDokter">Dokter pemeriksa <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control mb-2" id="inputDokter" maxlength="100" placeholder="Contoh: dr. Sari Wijaya" value="<?= esc($pendaftaran['dokter_pemeriksa'] ?? '') ?>">
+                                <textarea class="form-control mb-2" id="inputCatatan" rows="3" placeholder="Diagnosa / tindakan / obat"><?= esc($pendaftaran['catatan_pemeriksaan'] ?? '') ?></textarea>
+                                <button type="button" class="btn btn-teal btn-sm rounded-pill px-3" id="btnSimpanCatatan" style="background-color: var(--primary-color); color: white;">Simpan Catatan</button>
+                                <span id="catatanMsg" class="small text-muted ms-2"></span>
+                            </div>
                         <?php else: ?>
-                            <p class="text-muted small mb-0">Catatan bisa diisi setelah status pendaftaran menjadi Selesai.</p>
+                            <p class="text-muted small mb-0 no-print">Catatan bisa diisi setelah status pendaftaran menjadi Selesai.</p>
                         <?php endif; ?>
                     </div>
 
-                    <div class="text-center mt-5">
+                    <div class="text-center mt-5 no-print">
                         <button onclick="window.print()" class="btn btn-primary rounded-pill px-4 shadow-sm">
                             <i class="bi bi-printer me-2"></i> Cetak Bukti Pendaftaran
                         </button>
+                    </div>
+
+                    <!-- Hanya tampil saat mencetak -->
+                    <div class="print-only text-center mt-3 small">
+                        <p class="mb-0">Simpan bukti ini dan tunjukkan saat nomor antrian dipanggil.</p>
+                        <p class="text-muted mb-0">Dicetak: <?= date('d M Y H:i') ?></p>
                     </div>
                 </div>
             </div>

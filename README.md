@@ -181,6 +181,10 @@ Server aktif di 👉 **`http://localhost:8080`**
     kosongkan nama dokternya: status tidak berubah dan muncul pesan
     "Nama dokter pemeriksa wajib diisi." Nama dokter tampil di detail,
     riwayat pasien, dan portal pasien.
+14. **Cetak bukti:** di halaman detail pendaftaran, klik **Cetak Bukti
+    Pendaftaran** — yang tercetak hanya struk ringkas (no pendaftaran,
+    nomor antrian, data pasien, poli, catatan + dokter). Header, tombol,
+    dan form edit tidak ikut tercetak.
 
 ## ⚠️ Troubleshooting
 - **"Database connection failed":** pastikan MySQL di XAMPP aktif dan nama
