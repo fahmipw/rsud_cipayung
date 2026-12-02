@@ -142,7 +142,7 @@
         /* Table Styling */
         .table-responsive-custom {
             border-radius: 12px;
-            overflow: hidden;
+            overflow-x: auto;
             border: 1px solid var(--card-border);
         }
 
@@ -157,12 +157,12 @@
             font-size: 0.85rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            padding: 14px 20px;
+            padding: 14px 12px;
             border: none;
         }
 
         .table-custom td {
-            padding: 14px 20px;
+            padding: 14px 12px;
             font-size: 0.95rem;
             vertical-align: middle;
             border-top: 1px solid var(--card-border);
@@ -195,8 +195,8 @@
         }
 
         .btn-action {
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             border-radius: 8px;
             display: inline-flex;
             align-items: center;
@@ -384,17 +384,21 @@
 <body>
 
     <!-- Main Navigation Bar -->
-    <header class="main-header shadow-sm">
-        <nav class="container py-3">
-            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
-                <a href="#" class="navbar-brand-custom text-decoration-none">
-                    <div class="bg-teal text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
-                        style="width: 38px; height: 38px;">
-                        <i class="bi bi-hospital"></i>
-                    </div>
-                    <span>Fahmi-RS <span class="fw-light text-muted">| Pasien</span></span>
-                </a>
-                <div class="d-flex align-items-center gap-2">
+    <header class="main-header shadow-sm sticky-top">
+        <nav class="navbar navbar-expand-lg container py-2">
+            <a href="#" class="navbar-brand-custom text-decoration-none">
+                <div class="bg-teal text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
+                    style="width: 38px; height: 38px;">
+                    <i class="bi bi-hospital"></i>
+                </div>
+                <span>Fahmi-RS <span class="fw-light text-muted">| Pasien</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
+                aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <div class="navbar-nav ms-auto align-items-lg-center gap-2 py-2 py-lg-0">
                     <span
                         class="badge bg-teal-subtle text-teal rounded-pill px-3 py-2 text-uppercase fs-7 fw-semibold border border-teal-subtle"
                         style="background-color: var(--primary-light); color: var(--primary-color);">
@@ -951,7 +955,7 @@
 
             data.forEach((pasien, index) => {
                 const duplikatBadge = pasien.total_kunjungan > 1
-                    ? `<span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1" style="font-size: 0.72rem; background-color: #fffbeb; color: #d97706; padding: 4px 8px; border-radius: 6px; border: 1px solid #fef3c7 !important; display: inline-flex; align-items: center; gap: 4px;">
+                    ? `<span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1" style="font-size: 0.72rem; background-color: #fffbeb; color: #d97706; padding: 4px 8px; border-radius: 6px; border: 1px solid #fef3c7 !important; display: inline-flex; align-items: center; gap: 4px; white-space: normal; line-height: 1.3; text-align: left;">
                             <i class="bi bi-repeat"></i> ${pasien.total_kunjungan}x Kunjungan (NIK Duplikat)
                        </span>`
                     : '';
@@ -969,7 +973,7 @@
                     </td>
                     <td>${formatDate(pasien.tgl_kunjungan)}</td>
                     <td>
-                        <div class="d-flex justify-content-center gap-2">
+                        <div class="d-flex justify-content-center gap-1">
                             <button class="btn-action btn-action-edit btn-edit" title="Edit Pasien">
                                 <i class="bi bi-pencil-square"></i>
                             </button>

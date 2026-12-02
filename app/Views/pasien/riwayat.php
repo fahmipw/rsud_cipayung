@@ -39,16 +39,22 @@
     </style>
 </head>
 <body>
-    <header class="main-header shadow-sm py-3 sticky-top">
-        <div class="container d-flex justify-content-between align-items-center">
-            <a href="<?= base_url('/') ?>" class="text-decoration-none fw-bold fs-5 d-flex align-items-center gap-2" style="color: var(--primary-color);">
+    <header class="main-header shadow-sm sticky-top">
+        <nav class="navbar navbar-expand-lg container py-2">
+            <a href="<?= base_url('/') ?>" class="navbar-brand text-decoration-none fw-bold fs-5 d-flex align-items-center gap-2" style="color: var(--primary-color);">
                 <i class="bi bi-hospital bg-teal text-white p-2 rounded"></i> Fahmi-RS | Riwayat Pasien
             </a>
-            <div class="d-flex gap-2">
-                <a href="<?= base_url('/') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-people"></i> Daftar Pasien</a>
-                <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-person-plus"></i> Pendaftaran</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
+                aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <div class="navbar-nav ms-auto gap-1 py-2 py-lg-0">
+                    <a href="<?= base_url('/') ?>" class="btn btn-outline-secondary border-0 text-start"><i class="bi bi-people"></i> Daftar Pasien</a>
+                    <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary border-0 text-start"><i class="bi bi-person-plus"></i> Pendaftaran</a>
+                </div>
             </div>
-        </div>
+        </nav>
     </header>
 
     <main class="container my-5">
@@ -114,7 +120,7 @@
                                         <div class="text-muted small">
                                             <i class="bi bi-calendar-event me-1"></i><?= date('d M Y, H:i', strtotime($item['tanggal'])) ?>
                                             <?php if ($item['no_pendaftaran']): ?>
-                                                <span class="ms-2"><i class="bi bi-hash me-1"></i><?= esc($item['no_pendaftaran']) ?></span>
+                                                <span class="ms-2 text-nowrap"><i class="bi bi-hash me-1"></i><?= esc($item['no_pendaftaran']) ?></span>
                                             <?php endif; ?>
                                         </div>
                                         <?php if (!empty($item['catatan_pemeriksaan'])): ?>
@@ -151,5 +157,16 @@
             <?php endif; ?>
         </div>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fallback bila CDN Bootstrap gagal dimuat: menu tetap terlihat
+        // (tombol hamburger tidak akan berfungsi tanpa JS Bootstrap).
+        if (typeof bootstrap === 'undefined') {
+            var menu = document.getElementById('navbarMenu');
+            if (menu) { menu.classList.add('show'); }
+            var toggler = document.querySelector('.navbar-toggler');
+            if (toggler) { toggler.style.display = 'none'; }
+        }
+    </script>
 </body>
 </html>

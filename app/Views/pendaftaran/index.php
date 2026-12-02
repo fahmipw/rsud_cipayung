@@ -96,25 +96,31 @@
 </head>
 
 <body>
-    <header class="main-header shadow-sm py-3 sticky-top">
-        <div class="container d-flex justify-content-between align-items-center">
-            <a href="#" class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2"
+    <header class="main-header shadow-sm sticky-top">
+        <nav class="navbar navbar-expand-lg container py-2">
+            <a href="#" class="navbar-brand text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2"
                 style="color: var(--primary-color);">
                 <i class="bi bi-hospital bg-teal text-white p-2 rounded"></i> Fahmi-RS | Pendaftaran
             </a>
-            <div class="d-flex gap-2 flex-wrap">
-                <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary border-0 active"><i
-                        class="bi bi-person-plus"></i> Pendaftaran</a>
-                <a href="<?= base_url('pendaftaran/laporan') ?>" class="btn btn-outline-secondary border-0"><i
-                        class="bi bi-bar-chart"></i> Lap. Poli</a>
-                <a href="<?= base_url('pendaftaran/laporan-pasien') ?>" class="btn btn-outline-secondary border-0"><i
-                        class="bi bi-people"></i> Lap. Pasien</a>
-                <a href="<?= base_url('pendaftaran/riwayat') ?>" class="btn btn-outline-secondary border-0"><i
-                        class="bi bi-clock-history"></i> Riwayat</a>
-                <a href="<?= base_url('poliklinik') ?>" class="btn btn-outline-secondary border-0"><i
-                        class="bi bi-building"></i> Poliklinik</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
+                aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <div class="navbar-nav ms-auto gap-1 py-2 py-lg-0">
+                    <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary border-0 active text-start"><i
+                            class="bi bi-person-plus"></i> Pendaftaran</a>
+                    <a href="<?= base_url('pendaftaran/laporan') ?>" class="btn btn-outline-secondary border-0 text-start"><i
+                            class="bi bi-bar-chart"></i> Lap. Poli</a>
+                    <a href="<?= base_url('pendaftaran/laporan-pasien') ?>" class="btn btn-outline-secondary border-0 text-start"><i
+                            class="bi bi-people"></i> Lap. Pasien</a>
+                    <a href="<?= base_url('pendaftaran/riwayat') ?>" class="btn btn-outline-secondary border-0 text-start"><i
+                            class="bi bi-clock-history"></i> Riwayat</a>
+                    <a href="<?= base_url('poliklinik') ?>" class="btn btn-outline-secondary border-0 text-start"><i
+                            class="bi bi-building"></i> Poliklinik</a>
+                </div>
             </div>
-        </div>
+        </nav>
     </header>
 
     <main class="container my-5">
@@ -604,7 +610,7 @@
                                         <div class="small text-muted">Sedang dipanggil</div>
                                         <div class="antrian-number">${sedang}</div>
                                     </div>
-                                    <button class="btn btn-sm btn-teal rounded-pill" onclick="panggilBerikutnya('${escapeHtml(poli.kode_poliklinik)}')">Panggil Berikutnya</button>
+                                    <button class="btn btn-sm btn-teal rounded-pill text-nowrap" onclick="panggilBerikutnya('${escapeHtml(poli.kode_poliklinik)}')">Panggil Berikutnya</button>
                                 </div>
                                 <div class="small mt-2">
                                     <span class="badge badge-status-menunggu rounded-pill">Menunggu: ${poli.menunggu}</span>

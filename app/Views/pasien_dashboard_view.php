@@ -165,7 +165,7 @@
         /* Table Styling */
         .table-responsive-custom {
             border-radius: 12px;
-            overflow: hidden;
+            overflow-x: auto;
             border: 1px solid var(--card-border);
         }
 

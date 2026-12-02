@@ -185,6 +185,12 @@ Server aktif di 👉 **`http://localhost:8080`**
     Pendaftaran** — yang tercetak hanya struk ringkas (no pendaftaran,
     nomor antrian, data pasien, poli, catatan + dokter). Header, tombol,
     dan form edit tidak ikut tercetak.
+15. **Responsif (mobile):** buka aplikasi di HP atau perkecil jendela
+    browser ke lebar ponsel — menu atas berubah jadi tombol hamburger
+    (ketuk untuk membuka menu), tabel bisa digeser ke kanan untuk melihat
+    kolom yang tersembunyi (mis. kolom Aksi di daftar pasien), dan
+    tidak ada bagian halaman yang terpotong. Di desktop tampilannya
+    tetap seperti biasa.
 
 ## ⚠️ Troubleshooting
 - **"Database connection failed":** pastikan MySQL di XAMPP aktif dan nama
