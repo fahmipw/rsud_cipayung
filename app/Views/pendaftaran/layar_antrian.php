@@ -15,7 +15,7 @@
         :root {
             --primary-color: #0d9488;
             --primary-hover: #0f766e;
-            --bg-base: #f8fafc;
+            --bg-base: #ffffff;
             --text-main: #1e293b;
             --border: #e2e8f0;
         }
