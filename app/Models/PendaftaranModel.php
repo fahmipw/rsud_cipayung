@@ -355,6 +355,9 @@ class PendaftaranModel extends Model
         }
 
         if ($terakhir !== null) {
+            // Waktu panggil ikut dikirim supaya layar tahu kalau nomor yang
+            // sama dipanggil ulang (nomor sama, waktu berbeda = panggilan baru).
+            $terakhir['dipanggil_pada'] = $terakhir['updated_at'];
             unset($terakhir['updated_at']);
         }
 
@@ -398,6 +401,33 @@ class PendaftaranModel extends Model
         }
 
         $this->update($row['id'], ['status' => 'dipanggil']);
+
+        return $this->find($row['id']);
+    }
+
+    /**
+     * Panggil ulang nomor yang sedang dipanggil di satu poliklinik:
+     * nomor dan antrean tidak berubah, hanya waktu panggilnya diperbarui
+     * supaya layar antrian menampilkannya lagi (berkedip + berbunyi).
+     */
+    public function panggilUlang(string $kodePoli, string $tanggal): ?array
+    {
+        $row = $this->where('kode_poliklinik', $kodePoli)
+            ->where('DATE(tanggal_pendaftaran)', $tanggal)
+            ->where('status', 'dipanggil')
+            // updated_at beresolusi 1 detik: dua panggilan dalam detik yang
+            // sama diurutkan dengan nomor antrian (panggilan berjalan urut
+            // naik, jadi nomor terbesar = yang terakhir dipanggil).
+            ->orderBy('updated_at', 'DESC')
+            ->orderBy('nomor_antrian', 'DESC')
+            ->first();
+
+        if (! $row) {
+            return null;
+        }
+
+        $this->db->table('pendaftaran')->where('id', $row['id'])
+            ->update(['updated_at' => date('Y-m-d H:i:s')]);
 
         return $this->find($row['id']);
     }

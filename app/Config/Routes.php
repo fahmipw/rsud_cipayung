@@ -34,6 +34,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('pendaftaran/catatan/(:num)', 'Pendaftaran::updateCatatan/$1');
     $routes->post('pendaftaran/update/(:num)', 'Pendaftaran::update/$1');
     $routes->post('pendaftaran/panggil-berikutnya/(:segment)', 'Pendaftaran::panggilBerikutnya/$1');
+    $routes->post('pendaftaran/panggil-ulang/(:segment)', 'Pendaftaran::panggilUlang/$1');
     $routes->get('pendaftaran/laporan', 'Pendaftaran::laporan');
     $routes->get('pendaftaran/laporan/export', 'Pendaftaran::exportLaporan');
     $routes->get('pendaftaran/laporan-pasien', 'Pendaftaran::laporan_pasien');

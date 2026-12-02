@@ -251,7 +251,10 @@
 
         function render(data) {
             const terakhir = data.terakhir_dipanggil;
-            const kodeBaru = terakhir ? terakhir.kode_poliklinik + '-' + terakhir.nomor_antrian : null;
+            // Kunci berubah kalau nomor berganti ATAU nomor yang sama
+            // dipanggil ulang (waktu panggil berubah) — keduanya memicu
+            // kedipan + bunyi di layar.
+            const kodeBaru = terakhir ? terakhir.kode_poliklinik + '-' + terakhir.nomor_antrian + '-' + (terakhir.dipanggil_pada || '') : null;
 
             if (terakhir) {
                 heroNomor.textContent = String(terakhir.nomor_antrian).padStart(3, '0');

@@ -592,6 +592,24 @@
             }
         }
 
+        async function panggilUlang(kodePoli) {
+            const tanggal = document.getElementById('filterTanggal').value;
+            try {
+                let res = await fetch('<?= base_url("pendaftaran/panggil-ulang") ?>/' + kodePoli + '?tanggal=' + tanggal, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': CSRF_TOKEN }
+                });
+                let result = await res.json();
+                Swal.fire(res.ok ? 'Memanggil Ulang' : 'Info', result.message, res.ok ? 'success' : 'info');
+                if (res.ok) {
+                    loadData();
+                    loadRingkasan();
+                }
+            } catch (e) {
+                Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+            }
+        }
+
         // Ringkasan antrian per poliklinik: sedang dipanggil, menunggu, selesai.
         async function loadRingkasan() {
             const tanggal = document.getElementById('filterTanggal').value;
@@ -612,7 +630,10 @@
                                         <div class="small text-muted">Sedang dipanggil</div>
                                         <div class="antrian-number">${sedang}</div>
                                     </div>
-                                    <button class="btn btn-sm btn-teal rounded-pill text-nowrap" onclick="panggilBerikutnya('${escapeHtml(poli.kode_poliklinik)}')">Panggil Berikutnya</button>
+                                    <div class="d-flex flex-column gap-2">
+                                        <button class="btn btn-sm btn-teal rounded-pill text-nowrap" onclick="panggilBerikutnya('${escapeHtml(poli.kode_poliklinik)}')">Panggil Berikutnya</button>
+                                        <button class="btn btn-sm btn-outline-secondary rounded-pill text-nowrap" onclick="panggilUlang('${escapeHtml(poli.kode_poliklinik)}')">Panggil Ulang</button>
+                                    </div>
                                 </div>
                                 <div class="small mt-2">
                                     <span class="badge badge-status-menunggu rounded-pill">Menunggu: ${poli.menunggu}</span>

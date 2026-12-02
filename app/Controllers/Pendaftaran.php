@@ -222,6 +222,29 @@ class Pendaftaran extends ResourceController
     }
 
     /**
+     * Panggil ulang nomor yang sedang dipanggil di satu poliklinik
+     * (mis. pasien kelewat saat dipanggil pertama kali).
+     */
+    public function panggilUlang($kodePoli = null)
+    {
+        $tanggal = $this->request->getGet('tanggal') ?: date('Y-m-d');
+        $row     = $this->model->panggilUlang($kodePoli, $tanggal);
+
+        if (! $row) {
+            return $this->respond([
+                'status'  => 404,
+                'message' => 'Belum ada nomor yang dipanggil di poliklinik ini.',
+            ], 404);
+        }
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Memanggil ulang nomor antrian ' . str_pad((string) $row['nomor_antrian'], 3, '0', STR_PAD_LEFT) . ' — ' . $row['nama_pasien'] . '.',
+            'data'    => $row,
+        ]);
+    }
+
+    /**
      * Halaman Laporan Berdasarkan Poliklinik
      */
     public function laporan()

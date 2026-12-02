@@ -15,7 +15,8 @@ tanpa refresh halaman.
   Status berjalan `menunggu` → `dipanggil` → `selesai` (atau `batal`);
   petugas bisa memanggil pasien berikutnya per poliklinik dari halaman
   pendaftaran, dan bukti pendaftaran menampilkan nomor antrian besar beserta
-  statusnya
+  statusnya. Kalau pasien kelewat saat dipanggil, tombol **Panggil Ulang**
+  memanggil lagi nomor yang sama tanpa mengubah urutan antrian
 - **Layar antrian ruang tunggu:** halaman publik `/layar-antrian` untuk TV /
   monitor — nomor yang sedang dipanggil ditampilkan besar, lengkap dengan
   daftar tunggu per poliklinik; diperbarui otomatis tiap 5 detik, tanpa perlu
@@ -204,6 +205,11 @@ Server aktif di 👉 **`http://localhost:8080`**
     tapi kosongkan kolom No. RM — pendaftaran memakai No. RM lama pasien
     tersebut, bukan membuat No. RM baru. (Pasien yang benar-benar baru
     tetap mendapat No. RM baru otomatis.)
+18. **Panggil ulang:** setelah memanggil satu nomor, klik **Panggil Ulang**
+    di kartu poliklinik yang sama — nomor yang sama dipanggil lagi (layar
+    antrian berkedip dan berbunyi lagi), urutan antrian tidak berubah.
+    Kalau belum ada nomor yang dipanggil di poli itu, tampil pesan
+    "Belum ada nomor yang dipanggil di poliklinik ini."
 
 ## ⚠️ Troubleshooting
 - **"Database connection failed":** pastikan MySQL di XAMPP aktif dan nama
