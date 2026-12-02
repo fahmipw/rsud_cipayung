@@ -194,6 +194,11 @@
             transform: translateY(0);
         }
 
+        /* Tombol dialog konfirmasi (SweetAlert2): tinggi sama, jarak antar tombol rata */
+        .swal2-actions { gap: 10px !important; }
+        .swal2-actions .swal2-confirm,
+        .swal2-actions .swal2-cancel { min-height: 44px; }
+
         .btn-action {
             width: 32px;
             height: 32px;
@@ -759,6 +764,24 @@
             }
         }
 
+        // Warna badge per poliklinik: tiap poli beda warna, stabil per kode.
+        // POL-001 -> teal, POL-002 -> biru, POL-003 -> kuning, dst (berulang tiap 6).
+        const POLI_WARNA = [
+            { bg: '#f0fdfa', fg: '#0f766e', border: '#ccfbf1' },
+            { bg: '#eff6ff', fg: '#1d4ed8', border: '#dbeafe' },
+            { bg: '#fffbeb', fg: '#b45309', border: '#fde68a' },
+            { bg: '#f5f3ff', fg: '#6d28d9', border: '#ddd6fe' },
+            { bg: '#fff1f2', fg: '#be123c', border: '#fecdd3' },
+            { bg: '#f1f5f9', fg: '#334155', border: '#e2e8f0' },
+        ];
+        function poliWarna(kode) {
+            const m = String(kode || '').match(/(\d+)$/);
+            let i;
+            if (m) { i = (parseInt(m[1], 10) - 1) % POLI_WARNA.length; }
+            else { let h = 0; for (const c of String(kode || '')) h += c.charCodeAt(0); i = h % POLI_WARNA.length; }
+            return POLI_WARNA[i];
+        }
+
         // Fetch statistik dashboard (kartu ringkasan + grafik 7 hari)
         let grafikKunjungan = null;
         async function fetchStatistik() {
@@ -790,9 +813,10 @@
 
             const rincian = document.getElementById('rincian-poli');
             if (rincian) {
-                rincian.innerHTML = (d.per_poli || []).map(p =>
-                    `<span class="badge rounded-pill px-3 py-2" style="background-color: #f0fdfa; color: #0d9488; border: 1px solid #ccfbf1; font-size: 0.8rem;">${escapeHtml(p.nama_poliklinik)}: ${p.total}</span>`
-                ).join('');
+                rincian.innerHTML = (d.per_poli || []).map(p => {
+                    const w = poliWarna(p.kode_poliklinik);
+                    return `<span class="badge rounded-pill px-3 py-2" style="background-color: ${w.bg}; color: ${w.fg}; border: 1px solid ${w.border}; font-size: 0.8rem;">${escapeHtml(p.nama_poliklinik)}: ${p.total}</span>`;
+                }).join('');
             }
 
             const canvas = document.getElementById('grafik-kunjungan');
@@ -1093,14 +1117,12 @@
                 html: 'Apakah Anda yakin ingin menghapus data pasien bernama <strong>' + escapeHtml(name) + '</strong>?',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#dc2626',
-                cancelButtonColor: '#64748b',
                 confirmButtonText: '<i class="bi bi-trash me-1"></i> Ya, Hapus!',
                 cancelButtonText: 'Batal',
                 reverseButtons: true,
                 customClass: {
-                    confirmButton: 'btn btn-danger px-4 py-2 rounded-3',
-                    cancelButton: 'btn btn-secondary px-4 py-2 rounded-3 ms-2'
+                    confirmButton: 'btn btn-danger px-4 py-2 rounded-3 d-inline-flex align-items-center',
+                    cancelButton: 'btn btn-secondary px-4 py-2 rounded-3 d-inline-flex align-items-center'
                 },
                 buttonsStyling: false
             }).then(async (result) => {

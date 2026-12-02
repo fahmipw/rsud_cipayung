@@ -1,3 +1,26 @@
+<?php
+// Warna badge per poliklinik: tiap poli beda warna, stabil per kode.
+// POL-001 -> teal, POL-002 -> biru, POL-003 -> kuning, dst (berulang tiap 6).
+// (Versi PHP dari poliWarna() di pendaftaran/index.php & pasien_view.php)
+function poliWarna($kode) {
+    $palet = [
+        ['#f0fdfa', '#0f766e', '#ccfbf1'],
+        ['#eff6ff', '#1d4ed8', '#dbeafe'],
+        ['#fffbeb', '#b45309', '#fde68a'],
+        ['#f5f3ff', '#6d28d9', '#ddd6fe'],
+        ['#fff1f2', '#be123c', '#fecdd3'],
+        ['#f1f5f9', '#334155', '#e2e8f0'],
+    ];
+    if (preg_match('/(\d+)$/', (string) $kode, $m)) {
+        $i = (intval($m[1]) - 1) % count($palet);
+    } else {
+        $h = 0;
+        foreach (str_split((string) $kode) as $c) $h += ord($c);
+        $i = $h % count($palet);
+    }
+    return $palet[$i];
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -70,7 +93,7 @@
                                     <td class="fw-semibold text-teal"><i class="bi bi-calendar-check me-2"></i><?= date('d M Y, H:i', strtotime($row['tanggal_pendaftaran'])) ?></td>
                                     <td><span class="badge bg-light text-dark border"><?= esc($row['no_rm']) ?></span></td>
                                     <td class="fw-bold"><?= esc($row['nama_pasien']) ?></td>
-                                    <td><span class="badge" style="background-color: #0f766e;"><?= esc($row['nama_poliklinik']) ?></span></td>
+                                    <td><?php $w = poliWarna($row['kode_poliklinik']); ?><span class="badge" style="background-color: <?= $w[0] ?>; color: <?= $w[1] ?>; border: 1px solid <?= $w[2] ?>;"><?= esc($row['nama_poliklinik']) ?></span></td>
                                     <td class="text-center">
                                         <a href="<?= base_url('pendaftaran/detail/'.$row['id']) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">Bukti Daftar</a>
                                     </td>

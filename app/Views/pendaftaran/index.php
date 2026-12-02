@@ -450,6 +450,28 @@
 
         // Label dan warna badge untuk tiap status pendaftaran.
         const STATUS_LABEL = { menunggu: 'Menunggu', dipanggil: 'Dipanggil', selesai: 'Selesai', batal: 'Batal' };
+        // Warna badge per poliklinik: tiap poli beda warna, stabil per kode.
+        // POL-001 -> teal, POL-002 -> biru, POL-003 -> kuning, dst (berulang tiap 6).
+        const POLI_WARNA = [
+            { bg: '#f0fdfa', fg: '#0f766e', border: '#ccfbf1' },
+            { bg: '#eff6ff', fg: '#1d4ed8', border: '#dbeafe' },
+            { bg: '#fffbeb', fg: '#b45309', border: '#fde68a' },
+            { bg: '#f5f3ff', fg: '#6d28d9', border: '#ddd6fe' },
+            { bg: '#fff1f2', fg: '#be123c', border: '#fecdd3' },
+            { bg: '#f1f5f9', fg: '#334155', border: '#e2e8f0' },
+        ];
+        function poliWarna(kode) {
+            const m = String(kode || '').match(/(\d+)$/);
+            let i;
+            if (m) { i = (parseInt(m[1], 10) - 1) % POLI_WARNA.length; }
+            else { let h = 0; for (const c of String(kode || '')) h += c.charCodeAt(0); i = h % POLI_WARNA.length; }
+            return POLI_WARNA[i];
+        }
+        function poliBadge(kode, nama) {
+            const w = poliWarna(kode);
+            return '<span class="badge" style="background-color: ' + w.bg + '; color: ' + w.fg + '; border: 1px solid ' + w.border + ';">' + escapeHtml(nama) + '</span>';
+        }
+
         function statusBadge(status) {
             const label = STATUS_LABEL[status] || status;
             return '<span class="badge badge-status-' + escapeHtml(status) + ' rounded-pill px-3 py-2">' + escapeHtml(label) + '</span>';
@@ -670,7 +692,7 @@
                                 <div class="fw-semibold">${escapeHtml(item.nama_pasien)}</div>
                                 <div class="small text-muted">RM: ${escapeHtml(item.no_rm)}</div>
                             </td>
-                            <td><span class="badge bg-info bg-opacity-10 text-info border border-info-subtle">${escapeHtml(item.nama_poliklinik)}</span></td>
+                            <td>${poliBadge(item.kode_poliklinik, item.nama_poliklinik)}</td>
                             <td>${statusBadge(item.status || 'menunggu')}</td>
                             <td>${new Date(item.tanggal_pendaftaran).toLocaleString('id-ID')}</td>
                             <td><div class="d-flex gap-1 flex-wrap">${tombolAksi(item)}</div></td>

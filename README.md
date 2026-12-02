@@ -7,6 +7,13 @@ tanpa refresh halaman.
 
 ## ✨ Fitur
 
+- **Badge poliklinik beda warna tiap poli** (Umum teal, Gigi biru, Anak
+  kuning, dst — warna stabil per kode poli, poli baru ikut kebagian warna
+  berikutnya) di tabel pendaftaran, laporan, riwayat, dan chip dashboard
+- **Tombol dialog konfirmasi hapus pasien** dibuat sama tinggi dan sejajar
+  (ikon tempat sampah tidak lagi membuat tombol "Ya, Hapus!" lebih tinggi
+  dari "Batal")
+
 **Admin (petugas / loket)**
 - Dashboard pasien: tambah, edit, hapus, dan cari pasien (live search nama / No. RM)
 - Pendaftaran pasien baru ke poliklinik, lengkap dengan bukti pendaftaran yang bisa dicetak
