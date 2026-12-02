@@ -504,4 +504,20 @@ class PendaftaranModel extends Model
             ->orderBy('tanggal_pendaftaran', 'DESC')
             ->findAll();
     }
+
+    /**
+     * Riwayat pemeriksaan satu pasien: pendaftaran yang sudah selesai
+     * dan punya catatan pemeriksaan, terbaru dulu.
+     * Dipakai portal pasien ("Riwayat Pemeriksaan Saya") dan halaman
+     * riwayat pasien admin.
+     */
+    public function getRiwayatPemeriksaanByNik(string $nik): array
+    {
+        return $this->where('nik', $nik)
+            ->where('status', 'selesai')
+            ->where('catatan_pemeriksaan IS NOT NULL')
+            ->where('catatan_pemeriksaan !=', '')
+            ->orderBy('tanggal_pendaftaran', 'DESC')
+            ->findAll();
+    }
 }

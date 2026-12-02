@@ -168,4 +168,149 @@ class Pasien extends ResourceController
             'data' => $data
         ], 200);
     }
+
+    /**
+     * Statistik ringkas untuk dashboard (GET /api/statistik):
+     * total pasien, kunjungan hari ini, antrian hari ini per status,
+     * poli tersibuk hari ini, kunjungan 7 hari terakhir, dan
+     * rincian per poli hari ini.
+     */
+    public function statistik()
+    {
+        $hariIni = date('Y-m-d');
+        $db = \Config\Database::connect();
+
+        $totalPasien = (int) ($db->table('pasien')
+            ->select('COUNT(DISTINCT nik) AS total')->get()->getRow()->total ?? 0);
+        $kunjunganHariIni = (int) $db->table('pasien')
+            ->where('tgl_kunjungan', $hariIni)->countAllResults();
+
+        $perStatus = $db->table('pendaftaran')
+            ->select('status, COUNT(id) AS total')
+            ->where('DATE(tanggal_pendaftaran)', $hariIni)
+            ->groupBy('status')->get()->getResultArray();
+        $jumlahStatus = ['menunggu' => 0, 'dipanggil' => 0, 'selesai' => 0, 'batal' => 0];
+        foreach ($perStatus as $baris) {
+            if (isset($jumlahStatus[$baris['status']])) {
+                $jumlahStatus[$baris['status']] = (int) $baris['total'];
+            }
+        }
+
+        $perPoli = $db->table('pendaftaran')
+            ->select('kode_poliklinik, nama_poliklinik, COUNT(id) AS total')
+            ->where('DATE(tanggal_pendaftaran)', $hariIni)
+            ->groupBy('kode_poliklinik, nama_poliklinik')
+            ->orderBy('total', 'DESC')->get()->getResultArray();
+        $poliTersibuk = $perPoli[0] ?? null;
+
+        $grafik = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $tgl = date('Y-m-d', strtotime("-{$i} days"));
+            $grafik[] = [
+                'tanggal' => $tgl,
+                'label'   => date('d M', strtotime($tgl)),
+                'total'   => (int) $db->table('pasien')
+                    ->where('tgl_kunjungan', $tgl)->countAllResults(),
+            ];
+        }
+
+        return $this->respond([
+            'status' => 200,
+            'error'  => null,
+            'message' => 'Statistik dashboard berhasil dimuat.',
+            'data' => [
+                'tanggal'           => $hariIni,
+                'total_pasien'      => $totalPasien,
+                'kunjungan_hari_ini' => $kunjunganHariIni,
+                'menunggu'          => $jumlahStatus['menunggu'],
+                'dipanggil'         => $jumlahStatus['dipanggil'],
+                'selesai'           => $jumlahStatus['selesai'],
+                'batal'             => $jumlahStatus['batal'],
+                'poli_tersibuk'     => $poliTersibuk,
+                'per_poli'          => $perPoli,
+                'grafik_7_hari'     => $grafik,
+            ],
+        ], 200);
+    }
+
+    /**
+     * Halaman riwayat pemeriksaan satu pasien (GET /pasien/riwayat/{nik}).
+     *
+     * Timeline gabungan, terbaru dulu: baris kunjungan di tabel `pasien`
+     * dipasangkan dengan pendaftarannya lewat `kunjungan_id` (poli, nomor
+     * antrian, status, catatan pemeriksaan). Kunjungan yang tidak punya
+     * pendaftaran (data lama / input manual) tetap tampil sebagai
+     * kunjungan tanpa pendaftaran; pendaftaran yang kunjungan_id-nya
+     * kosong juga ikut tampil supaya tidak ada data yang hilang.
+     */
+    public function riwayat($nik = null)
+    {
+        $nik = trim((string) $nik);
+        if (strlen($nik) !== 16 || ! is_numeric($nik)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        $pendaftaranModel = new \App\Models\PendaftaranModel();
+
+        $kunjungan = $this->model->where('nik', $nik)
+            ->orderBy('tgl_kunjungan', 'DESC')->findAll();
+        if (empty($kunjungan)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        $pendaftaran = $pendaftaranModel->getPendaftaranByNik($nik);
+        $byKunjungan = [];
+        foreach ($pendaftaran as $p) {
+            if (! empty($p['kunjungan_id'])) {
+                $byKunjungan[(int) $p['kunjungan_id']] = $p;
+            }
+        }
+
+        $timeline = [];
+        foreach ($kunjungan as $k) {
+            $p = $byKunjungan[(int) $k['id']] ?? null;
+            $timeline[] = [
+                'tanggal'             => $p['tanggal_pendaftaran'] ?? $k['tgl_kunjungan'],
+                'tgl_kunjungan'       => $k['tgl_kunjungan'],
+                'nama_poliklinik'     => $p['nama_poliklinik'] ?? null,
+                'kode_poliklinik'     => $p['kode_poliklinik'] ?? null,
+                'nomor_antrian'       => $p['nomor_antrian'] ?? null,
+                'status'              => $p['status'] ?? null,
+                'catatan_pemeriksaan' => $p['catatan_pemeriksaan'] ?? null,
+                'no_pendaftaran'      => $p['no_pendaftaran'] ?? null,
+                'pendaftaran_id'      => $p['id'] ?? null,
+            ];
+        }
+        foreach ($pendaftaran as $p) {
+            if (empty($p['kunjungan_id'])) {
+                $timeline[] = [
+                    'tanggal'             => $p['tanggal_pendaftaran'],
+                    'tgl_kunjungan'       => substr($p['tanggal_pendaftaran'], 0, 10),
+                    'nama_poliklinik'     => $p['nama_poliklinik'],
+                    'kode_poliklinik'     => $p['kode_poliklinik'],
+                    'nomor_antrian'       => $p['nomor_antrian'],
+                    'status'              => $p['status'],
+                    'catatan_pemeriksaan' => $p['catatan_pemeriksaan'],
+                    'no_pendaftaran'      => $p['no_pendaftaran'],
+                    'pendaftaran_id'      => $p['id'],
+                ];
+            }
+        }
+        usort($timeline, static fn ($a, $b) => strcmp($b['tanggal'], $a['tanggal']));
+
+        $totalPemeriksaan = 0;
+        foreach ($pendaftaran as $p) {
+            if (($p['status'] ?? '') === 'selesai' && ! empty($p['catatan_pemeriksaan'])) {
+                $totalPemeriksaan++;
+            }
+        }
+
+        return view('pasien/riwayat', [
+            'pasien'            => $kunjungan[0],
+            'timeline'          => $timeline,
+            'total_kunjungan'   => count($kunjungan),
+            'total_pemeriksaan' => $totalPemeriksaan,
+            'kunjungan_terakhir' => $kunjungan[0]['tgl_kunjungan'],
+        ]);
+    }
 }

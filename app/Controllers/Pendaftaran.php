@@ -236,6 +236,78 @@ class Pendaftaran extends ResourceController
     }
 
     /**
+     * Export laporan per poliklinik ke CSV.
+     * GET /pendaftaran/laporan/export — filter sama dengan halaman
+     * laporan (?start_date, ?end_date, ?kode_poliklinik). File memakai
+     * pemisah ';' dan BOM UTF-8 supaya langsung terbuka rapi di Excel
+     * Indonesia.
+     */
+    public function exportLaporan()
+    {
+        $start_date = $this->request->getGet('start_date');
+        $end_date = $this->request->getGet('end_date');
+        $kode_poliklinik = $this->request->getGet('kode_poliklinik');
+
+        $data = $this->model->getLaporanPoliklinik($kode_poliklinik, $start_date, $end_date);
+
+        return $this->unduhCsv('laporan-poliklinik-' . date('Y-m-d'), $data['data_tabel']);
+    }
+
+    /**
+     * Export laporan per pasien ke CSV.
+     * GET /pendaftaran/laporan-pasien/export — filter sama dengan halaman
+     * laporan pasien (?start_date, ?end_date).
+     */
+    public function exportLaporanPasien()
+    {
+        $start_date = $this->request->getGet('start_date');
+        $end_date = $this->request->getGet('end_date');
+
+        $statistik = $this->model->getStatistikPasien($start_date, $end_date);
+
+        return $this->unduhCsv('laporan-pasien-' . date('Y-m-d'), $statistik['data_tabel']);
+    }
+
+    /**
+     * Bangun file CSV dari baris-baris pendaftaran dan kembalikan sebagai
+     * unduhan. Dibangun di memori (php://temp) supaya header HTTP tetap
+     * terkirim dengan benar lewat Response CodeIgniter.
+     */
+    private function unduhCsv(string $namaFile, array $rows)
+    {
+        $tmp = fopen('php://temp', 'r+');
+        fwrite($tmp, "\xEF\xBB\xBF"); // BOM UTF-8 untuk Excel
+        fputcsv($tmp, [
+            'No Pendaftaran', 'Tanggal Daftar', 'Nama Pasien', 'No RM', 'NIK',
+            'Jenis Kelamin', 'Poliklinik', 'No Antrian', 'Status',
+            'Catatan Pemeriksaan',
+        ], ';');
+        foreach ($rows as $r) {
+            fputcsv($tmp, [
+                $r['no_pendaftaran'] ?? '',
+                $r['tanggal_pendaftaran'] ?? '',
+                $r['nama_pasien'] ?? '',
+                $r['no_rm'] ?? '',
+                $r['nik'] ?? '',
+                ($r['jenis_kelamin'] ?? '') === 'L' ? 'Laki-Laki' : 'Perempuan',
+                $r['nama_poliklinik'] ?? '',
+                $r['nomor_antrian'] ?? '',
+                $r['status'] ?? '',
+                $r['catatan_pemeriksaan'] ?? '',
+            ], ';');
+        }
+        rewind($tmp);
+        $csv = stream_get_contents($tmp);
+        fclose($tmp);
+
+        return $this->response
+            ->setHeader('Content-Type', 'text/csv; charset=utf-8')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $namaFile . '.csv"')
+            ->setHeader('Cache-Control', 'no-store')
+            ->setBody($csv);
+    }
+
+    /**
      * Halaman Detail Pasien Terdaftar
      */
     public function detail($id = null)

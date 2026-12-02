@@ -92,9 +92,12 @@
                 <div class="col-12">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h6 class="fw-bold m-0"><i class="bi bi-table text-teal"></i> Detail Data Pendaftaran Poli</h6>
-                        <span class="badge bg-light text-dark border">
-                            Periode: <?= $start_date ? date('d/m/Y', strtotime($start_date)) : 'Semua Waktu' ?> - <?= $end_date ? date('d/m/Y', strtotime($end_date)) : 'Semua Waktu' ?>
-                        </span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-light text-dark border">
+                                Periode: <?= $start_date ? date('d/m/Y', strtotime($start_date)) : 'Semua Waktu' ?> - <?= $end_date ? date('d/m/Y', strtotime($end_date)) : 'Semua Waktu' ?>
+                            </span>
+                            <a href="<?= base_url('pendaftaran/laporan/export') ?>?<?= http_build_query(array_filter(['start_date' => $start_date, 'end_date' => $end_date, 'kode_poliklinik' => $kode_poliklinik])) ?>" class="btn btn-sm text-white" style="background-color: var(--primary-color);"><i class="bi bi-file-earmark-spreadsheet"></i> Export CSV</a>
+                        </div>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle border">

@@ -36,7 +36,16 @@ tanpa refresh halaman.
   (tambah poli, aktif/nonaktif) — form pendaftaran, filter, ringkasan
   antrian, dan laporan semuanya membaca dari satu sumber yang sama
 - Laporan per poliklinik dan laporan per pasien (filter rentang tanggal)
+- **Export laporan ke CSV:** kedua halaman laporan punya tombol Export CSV —
+  filenya mengikuti filter yang sedang aktif dan langsung terbuka rapi di
+  Excel (pemisah ';' + BOM UTF-8)
 - Riwayat kunjungan pasien (cari berdasarkan nama / No. RM)
+- **Riwayat pemeriksaan pasien:** klik tombol jam di tiap baris tabel pasien
+  (atau klik nama di Top 5) untuk melihat satu halaman timeline pasien itu —
+  semua kunjungan + pendaftaran + catatan pemeriksaannya, terbaru dulu
+- **Statistik dashboard:** kartu ringkasan (total pasien, kunjungan hari ini,
+  menunggu, selesai hari ini) dan grafik kunjungan 7 hari terakhir beserta
+  rincian per poli hari ini
 - REST API JSON `/api/pasien` (CRUD + top-visits), terlindungi login admin
 
 **Pasien**
@@ -44,6 +53,8 @@ tanpa refresh halaman.
 - Login portal pasien, lalu melihat profil, riwayat kunjungannya sendiri,
   **dan pendaftaran & antriannya sendiri** (nomor antrian, poliklinik,
   status, catatan pemeriksaan)
+- **Riwayat pemeriksaan sendiri:** semua diagnosa / tindakan dari
+  pemeriksaan yang sudah selesai, dalam satu daftar kronologis
 
 **Keamanan**
 - Login admin memakai akun di database (`admins`) dengan password hash bcrypt —
@@ -151,6 +162,16 @@ Server aktif di 👉 **`http://localhost:8080`**
    Poli Kulit), dan poli itu langsung muncul di form pendaftaran.
 9. **Laporan & riwayat:** buka `/pendaftaran/laporan` dan
    `/pendaftaran/riwayat`.
+10. **Statistik dashboard:** di halaman utama, kartu ringkasan menampilkan
+    total pasien, kunjungan hari ini, dan status antrian hari ini; grafik
+    batang menunjukkan kunjungan 7 hari terakhir.
+11. **Riwayat pemeriksaan:** di tabel pasien, klik tombol jam di baris Andi
+    Pratama — halaman timeline menampilkan kunjungannya (20 Nov 2026:
+    selesai + catatan batuk ringan; 1 Des 2026: dipanggil). Login portal
+    sebagai `andi_pratama` — kartu "Riwayat Pemeriksaan Saya" menampilkan
+    catatan pemeriksaannya.
+12. **Export CSV:** di `/pendaftaran/laporan`, atur filter tanggal lalu klik
+    **Export CSV** — file `.csv` terunduh dan terbuka rapi di Excel.
 
 ## ⚠️ Troubleshooting
 - **"Database connection failed":** pastikan MySQL di XAMPP aktif dan nama

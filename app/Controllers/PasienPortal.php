@@ -47,10 +47,14 @@ class PasienPortal extends BaseController
         // mencakupnya; daftar ini menambahkan nomor antrian + status.
         $pendaftaran = (new PendaftaranModel())->getPendaftaranByNik($nik);
 
+        // Riwayat pemeriksaan: pendaftaran selesai yang punya catatan.
+        $riwayatPemeriksaan = (new PendaftaranModel())->getRiwayatPemeriksaanByNik($nik);
+
         $data = [
             'pasien' => $pasien,
             'visits' => $visits,
             'pendaftaran' => $pendaftaran,
+            'riwayat_pemeriksaan' => $riwayatPemeriksaan,
             'username' => session()->get('patientUsername'),
             'email' => session()->get('patientEmail')
         ];

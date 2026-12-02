@@ -548,6 +548,43 @@
                         <?php endif; ?>
                     </div>
                 </div>
+
+                <!-- Riwayat Pemeriksaan Saya -->
+                <div class="card custom-card mt-4">
+                    <div class="card-header-custom d-flex justify-content-between align-items-center">
+                        <h5 class="card-title-custom">
+                            <i class="bi bi-clipboard2-pulse text-teal" style="color: var(--primary-color);"></i>
+                            Riwayat Pemeriksaan Saya
+                        </h5>
+                        <span class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill"
+                            style="font-size: 0.8rem;">
+                            Selesai
+                        </span>
+                    </div>
+                    <div class="card-body p-4">
+                        <?php if (empty($riwayat_pemeriksaan)): ?>
+                            <div class="empty-state">
+                                <i class="bi bi-clipboard2-pulse empty-state-icon"></i>
+                                <h6 class="empty-state-title">Belum Ada Pemeriksaan Selesai</h6>
+                                <p class="empty-state-desc">Setelah pemeriksaan Anda selesai, diagnosa dan tindakan dari petugas akan tampil di sini.</p>
+                            </div>
+                        <?php else: ?>
+                            <?php foreach ($riwayat_pemeriksaan as $periksa): ?>
+                                <div class="border rounded-4 p-3 mb-3">
+                                    <div class="fw-bold" style="font-size: 1.05rem;"><?= esc($periksa['nama_poliklinik']) ?></div>
+                                    <div class="text-muted small">
+                                        <i class="bi bi-calendar-event me-1"></i><?= date('d-m-Y H:i', strtotime($periksa['tanggal_pendaftaran'])) ?>
+                                        <span class="ms-2"><i class="bi bi-hash me-1"></i><?= esc($periksa['no_pendaftaran']) ?></span>
+                                    </div>
+                                    <div class="small mt-2 p-2 rounded-3" style="background-color: #f0fdfa;">
+                                        <i class="bi bi-clipboard2-pulse me-1"></i><strong>Catatan pemeriksaan:</strong>
+                                        <?= nl2br(esc($periksa['catatan_pemeriksaan'])) ?>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
             </div>
 
         </div>

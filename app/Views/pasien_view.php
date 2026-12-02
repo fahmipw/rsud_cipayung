@@ -17,6 +17,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Chart.js (grafik kunjungan dashboard) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 
     <!-- Custom Modern Style -->
     <style>
@@ -226,6 +228,40 @@
             transform: scale(1.05);
         }
 
+        .btn-action-riwayat {
+            background-color: #f0fdfa;
+            color: #0d9488;
+            text-decoration: none;
+        }
+
+        .btn-action-riwayat:hover {
+            background-color: #ccfbf1;
+            color: #0f766e;
+            transform: scale(1.05);
+        }
+
+        .stat-card .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .stat-card .stat-number {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
         .badge-rm {
             background-color: #e0f2fe;
             color: #0369a1;
@@ -409,6 +445,70 @@
             </div>
         </div>
 
+        <!-- Statistik Ringkas -->
+        <div class="row g-3 mb-4" id="statistik-strip">
+            <div class="col-6 col-lg-3">
+                <div class="card custom-card stat-card">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <span class="stat-icon" style="background-color: #f0fdfa; color: var(--primary-color);"><i class="bi bi-people"></i></span>
+                        <div>
+                            <div class="stat-number" id="stat-total-pasien">–</div>
+                            <div class="stat-label">Total Pasien</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card custom-card stat-card">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <span class="stat-icon" style="background-color: #eff6ff; color: #2563eb;"><i class="bi bi-calendar-check"></i></span>
+                        <div>
+                            <div class="stat-number" id="stat-kunjungan-hari-ini">–</div>
+                            <div class="stat-label">Kunjungan Hari Ini</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card custom-card stat-card">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <span class="stat-icon" style="background-color: #fef3c7; color: #d97706;"><i class="bi bi-hourglass-split"></i></span>
+                        <div>
+                            <div class="stat-number" id="stat-menunggu">–</div>
+                            <div class="stat-label">Menunggu Dipanggil</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card custom-card stat-card">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <span class="stat-icon" style="background-color: #d1fae5; color: #059669;"><i class="bi bi-check-circle"></i></span>
+                        <div>
+                            <div class="stat-number" id="stat-selesai">–</div>
+                            <div class="stat-label">Selesai Hari Ini</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafik Kunjungan 7 Hari Terakhir -->
+        <div class="card custom-card mb-4">
+            <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h5 class="card-title-custom mb-0">
+                    <i class="bi bi-bar-chart text-teal"></i>
+                    Kunjungan 7 Hari Terakhir
+                </h5>
+                <span class="text-muted small" id="stat-poli-tersibuk">Memuat…</span>
+            </div>
+            <div class="card-body p-4">
+                <div style="height: 260px;"><canvas id="grafik-kunjungan"></canvas></div>
+                <div id="grafik-fallback" class="text-center text-muted py-4 d-none">Grafik tidak bisa dimuat (Chart.js gagal dimuat dari CDN).</div>
+                <div id="rincian-poli" class="d-flex flex-wrap gap-2 mt-3"></div>
+            </div>
+        </div>
+
         <div class="row g-4">
 
             <!-- Left Side: Patient Form Card -->
@@ -580,6 +680,8 @@
         const API_URL = '<?= base_url("api/pasien") ?>';
         const CSRF_TOKEN = '<?= csrf_hash() ?>';
         const TOP_VISITS_URL = '<?= base_url("api/pasien/top-visits") ?>';
+        const STATISTIK_URL = '<?= base_url("api/statistik") ?>';
+        const RIWAYAT_URL = '<?= base_url("pasien/riwayat") ?>';
 
         // DOM elements
         const formCard = document.getElementById('form-card');
@@ -633,6 +735,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             fetchPatients();
             fetchTopVisits();
+            fetchStatistik();
         });
 
         // Helper: Format Date from YYYY-MM-DD to DD-MM-YYYY
@@ -713,6 +816,75 @@
             }
         }
 
+        // Fetch statistik dashboard (kartu ringkasan + grafik 7 hari)
+        let grafikKunjungan = null;
+        async function fetchStatistik() {
+            try {
+                const response = await fetch(STATISTIK_URL);
+                const result = await response.json();
+
+                if (checkAuthError(response, result)) return;
+
+                if (response.ok && result.data) renderStatistik(result.data);
+            } catch (error) {
+                console.error('Error fetching statistik:', error);
+            }
+        }
+
+        function renderStatistik(d) {
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText('stat-total-pasien', d.total_pasien);
+            setText('stat-kunjungan-hari-ini', d.kunjungan_hari_ini);
+            setText('stat-menunggu', d.menunggu);
+            setText('stat-selesai', d.selesai);
+
+            const tersibuk = document.getElementById('stat-poli-tersibuk');
+            if (tersibuk) {
+                tersibuk.textContent = d.poli_tersibuk
+                    ? `Poli tersibuk hari ini: ${d.poli_tersibuk.nama_poliklinik} (${d.poli_tersibuk.total})`
+                    : 'Belum ada kunjungan hari ini';
+            }
+
+            const rincian = document.getElementById('rincian-poli');
+            if (rincian) {
+                rincian.innerHTML = (d.per_poli || []).map(p =>
+                    `<span class="badge rounded-pill px-3 py-2" style="background-color: #f0fdfa; color: #0d9488; border: 1px solid #ccfbf1; font-size: 0.8rem;">${escapeHtml(p.nama_poliklinik)}: ${p.total}</span>`
+                ).join('');
+            }
+
+            const canvas = document.getElementById('grafik-kunjungan');
+            const fallback = document.getElementById('grafik-fallback');
+            if (typeof Chart === 'undefined') {
+                if (canvas) canvas.style.display = 'none';
+                if (fallback) fallback.classList.remove('d-none');
+                return;
+            }
+            if (!canvas) return;
+            if (grafikKunjungan) grafikKunjungan.destroy();
+            grafikKunjungan = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: (d.grafik_7_hari || []).map(h => h.label),
+                    datasets: [{
+                        label: 'Kunjungan',
+                        data: (d.grafik_7_hari || []).map(h => h.total),
+                        backgroundColor: '#0d9488',
+                        borderRadius: 6,
+                        maxBarThickness: 48,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } },
+                        x: { grid: { display: false } },
+                    },
+                },
+            });
+        }
+
         // Render top visits list
         function renderTopVisits(data) {
             topVisitsList.innerHTML = '';
@@ -742,7 +914,7 @@
                             ${index + 1}
                         </span>
                         <div>
-                            <h6 class="mb-0 fw-semibold text-dark">${escapeHtml(pasien.nama_pasien)}</h6>
+                            <h6 class="mb-0 fw-semibold"><a href="${RIWAYAT_URL}/${pasien.nik}" class="text-decoration-none text-dark">${escapeHtml(pasien.nama_pasien)}</a></h6>
                             <small class="text-muted d-block" style="font-size: 0.8rem;">NIK: ${escapeHtml(pasien.nik)}</small>
                             <small class="text-muted d-block" style="font-size: 0.75rem;"><i class="bi bi-clock-history me-1"></i> Terakhir: ${formatDate(pasien.tgl_kunjungan_terakhir)}</small>
                         </div>
@@ -801,6 +973,9 @@
                             <button class="btn-action btn-action-edit btn-edit" title="Edit Pasien">
                                 <i class="bi bi-pencil-square"></i>
                             </button>
+                            <a class="btn-action btn-action-riwayat" title="Riwayat Pemeriksaan" href="${RIWAYAT_URL}/${pasien.nik}">
+                                <i class="bi bi-clock-history"></i>
+                            </a>
                             <button class="btn-action btn-action-delete btn-delete" title="Hapus Pasien">
                                 <i class="bi bi-trash"></i>
                             </button>

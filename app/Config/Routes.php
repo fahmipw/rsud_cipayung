@@ -32,10 +32,16 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('pendaftaran/update/(:num)', 'Pendaftaran::update/$1');
     $routes->post('pendaftaran/panggil-berikutnya/(:segment)', 'Pendaftaran::panggilBerikutnya/$1');
     $routes->get('pendaftaran/laporan', 'Pendaftaran::laporan');
+    $routes->get('pendaftaran/laporan/export', 'Pendaftaran::exportLaporan');
     $routes->get('pendaftaran/laporan-pasien', 'Pendaftaran::laporan_pasien');
+    $routes->get('pendaftaran/laporan-pasien/export', 'Pendaftaran::exportLaporanPasien');
     $routes->get('pendaftaran/riwayat', 'Pendaftaran::riwayat');
     $routes->get('pendaftaran/detail/(:num)', 'Pendaftaran::detail/$1');
     $routes->post('pendaftaran/store', 'Pendaftaran::store');
+
+    // Statistik dashboard + riwayat pemeriksaan per pasien
+    $routes->get('api/statistik', 'Pasien::statistik');
+    $routes->get('pasien/riwayat/(:num)', 'Pasien::riwayat/$1');
 
     // Master Data Poliklinik
     $routes->get('poliklinik', 'Poliklinik::index');

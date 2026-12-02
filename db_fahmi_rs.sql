@@ -136,7 +136,8 @@ CREATE TABLE `pendaftaran` (
 INSERT INTO `pendaftaran` (`id`, `no_pendaftaran`, `nomor_antrian`, `status`, `no_rm`, `nik`, `kunjungan_id`, `nama_pasien`, `tanggal_lahir`, `alamat`, `jenis_kelamin`, `kode_poliklinik`, `nama_poliklinik`, `catatan_pemeriksaan`, `tanggal_pendaftaran`, `created_at`, `updated_at`) VALUES
 (1, 'REG-20261201090001', 1, 'dipanggil', 'RM-00001', '3171010101900001', 2, 'Andi Pratama', '1990-01-01', 'Jl. Contoh No. 1, Cipayung, Jakarta Timur', 'L', 'POL-001', 'Poli Umum', NULL, '2026-12-01 09:00:00', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
 (2, 'REG-20261201090002', 1, 'menunggu', 'RM-00002', '3171010202920002', 7, 'Siti Rahma', '1992-02-02', 'Jl. Contoh No. 2, Cipayung, Jakarta Timur', 'P', 'POL-002', 'Poli Gigi', NULL, '2026-12-01 09:05:00', '2026-12-01 09:05:00', '2026-12-01 09:05:00'),
-(3, 'REG-20261201090003', 1, 'selesai', 'RM-00003', '3171010303930003', 8, 'Budi Hartono', '1993-03-03', 'Jl. Contoh No. 3, Cipayung, Jakarta Timur', 'L', 'POL-003', 'Poli Anak', 'Diagnosa: ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk.', '2026-12-01 09:10:00', '2026-12-01 09:10:00', '2026-12-01 09:10:00');
+(3, 'REG-20261201090003', 1, 'selesai', 'RM-00003', '3171010303930003', 8, 'Budi Hartono', '1993-03-03', 'Jl. Contoh No. 3, Cipayung, Jakarta Timur', 'L', 'POL-003', 'Poli Anak', 'Diagnosa: ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk.', '2026-12-01 09:10:00', '2026-12-01 09:10:00', '2026-12-01 09:10:00'),
+(4, 'REG-20261120090001', 1, 'selesai', 'RM-00001', '3171010101900001', 1, 'Andi Pratama', '1990-01-01', 'Jl. Contoh No. 1, Cipayung, Jakarta Timur', 'L', 'POL-001', 'Poli Umum', 'Diagnosa: batuk ringan. Tindakan: pemeriksaan umum, resep obat batuk.', '2026-11-20 09:00:00', '2026-11-20 09:00:00', '2026-11-20 09:00:00');
 
 -- --------------------------------------------------------
 
@@ -252,7 +253,7 @@ ALTER TABLE `pasien_akun`
 -- AUTO_INCREMENT for table `pendaftaran`
 --
 ALTER TABLE `pendaftaran`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `poliklinik`
