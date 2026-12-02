@@ -200,6 +200,10 @@ Server aktif di 👉 **`http://localhost:8080`**
     lalu panggil lewat tombol **Panggil Berikutnya** di `/pendaftaran` —
     layar ikut berubah dalam 5 detik. Tombol **Suara** membunyikan nada
     saat nomor baru dipanggil; tombol **Layar Penuh** untuk TV.
+17. **No. RM tidak ganda:** daftarkan pasien yang NIK-nya sudah terdaftar,
+    tapi kosongkan kolom No. RM — pendaftaran memakai No. RM lama pasien
+    tersebut, bukan membuat No. RM baru. (Pasien yang benar-benar baru
+    tetap mendapat No. RM baru otomatis.)
 
 ## ⚠️ Troubleshooting
 - **"Database connection failed":** pastikan MySQL di XAMPP aktif dan nama

@@ -390,11 +390,14 @@ class Pendaftaran extends ResourceController
         }
         $input['nama_poliklinik'] = $poli['nama'];
 
-        // No. RM: kosong -> generate; diisi -> pastikan bukan milik NIK lain.
+        // No. RM: kosong -> pakai RM lama kalau NIK sudah terdaftar,
+        // baru generate kalau NIK benar-benar baru. Diisi -> pastikan
+        // bukan milik NIK lain.
         $noRm = trim($input['no_rm'] ?? '');
         $pasienModel = new PasienModel();
         if ($noRm === '') {
-            $noRm = $this->generateUniqueNoRm($pasienModel);
+            $lama = $pasienModel->where('nik', $nik)->first();
+            $noRm = $lama ? $lama['no_rm'] : $this->generateUniqueNoRm($pasienModel);
         } else {
             $pemilik = $pasienModel->where('no_rm', $noRm)->first();
             if ($pemilik && $pemilik['nik'] !== $nik) {
