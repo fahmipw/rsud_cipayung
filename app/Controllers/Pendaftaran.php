@@ -101,7 +101,7 @@ class Pendaftaran extends ResourceController
             return $this->failValidationErrors(['status' => 'Status tidak valid.']);
         }
 
-        $hasil = $this->model->updateStatus((int) $id, $status, $input['catatan_pemeriksaan'] ?? null);
+        $hasil = $this->model->updateStatus((int) $id, $status, $input['catatan_pemeriksaan'] ?? null, $input['dokter_pemeriksa'] ?? null);
         if (! $hasil['ok']) {
             return $this->respond(['status' => 422, 'message' => $hasil['error']], 422);
         }
@@ -120,7 +120,7 @@ class Pendaftaran extends ResourceController
     {
         $input = $this->request->getJSON(true) ?? $this->request->getPost();
 
-        $hasil = $this->model->updateCatatan((int) $id, (string) ($input['catatan_pemeriksaan'] ?? ''));
+        $hasil = $this->model->updateCatatan((int) $id, (string) ($input['catatan_pemeriksaan'] ?? ''), $input['dokter_pemeriksa'] ?? null);
         if (! $hasil['ok']) {
             return $this->respond(['status' => 422, 'message' => $hasil['error']], 422);
         }
@@ -280,7 +280,7 @@ class Pendaftaran extends ResourceController
         fputcsv($tmp, [
             'No Pendaftaran', 'Tanggal Daftar', 'Nama Pasien', 'No RM', 'NIK',
             'Jenis Kelamin', 'Poliklinik', 'No Antrian', 'Status',
-            'Catatan Pemeriksaan',
+            'Dokter Pemeriksa', 'Catatan Pemeriksaan',
         ], ';');
         foreach ($rows as $r) {
             fputcsv($tmp, [
@@ -293,6 +293,7 @@ class Pendaftaran extends ResourceController
                 $r['nama_poliklinik'] ?? '',
                 $r['nomor_antrian'] ?? '',
                 $r['status'] ?? '',
+                $r['dokter_pemeriksa'] ?? '',
                 $r['catatan_pemeriksaan'] ?? '',
             ], ';');
         }

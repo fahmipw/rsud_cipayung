@@ -118,12 +118,17 @@
                     <!-- Catatan pemeriksaan: terisi saat status menjadi Selesai -->
                     <div class="border rounded-4 p-4 mt-4 text-start">
                         <h6 class="fw-bold mb-3"><i class="bi bi-clipboard2-pulse"></i> Catatan Pemeriksaan</h6>
+                        <?php if (!empty($pendaftaran['dokter_pemeriksa'])): ?>
+                            <p class="mb-2"><i class="bi bi-person-badge me-1"></i>Diperiksa oleh: <strong><?= esc($pendaftaran['dokter_pemeriksa']) ?></strong></p>
+                        <?php endif; ?>
                         <?php if (!empty($pendaftaran['catatan_pemeriksaan'])): ?>
                             <p class="mb-3"><?= nl2br(esc($pendaftaran['catatan_pemeriksaan'])) ?></p>
                         <?php else: ?>
                             <p class="text-muted mb-3">Belum ada catatan pemeriksaan.</p>
                         <?php endif; ?>
                         <?php if (($pendaftaran['status'] ?? '') === 'selesai'): ?>
+                            <label class="form-label small mb-1" for="inputDokter">Dokter pemeriksa <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control mb-2" id="inputDokter" maxlength="100" placeholder="Contoh: dr. Sari Wijaya" value="<?= esc($pendaftaran['dokter_pemeriksa'] ?? '') ?>">
                             <textarea class="form-control mb-2" id="inputCatatan" rows="3" placeholder="Diagnosa / tindakan / obat"><?= esc($pendaftaran['catatan_pemeriksaan'] ?? '') ?></textarea>
                             <button type="button" class="btn btn-teal btn-sm rounded-pill px-3" id="btnSimpanCatatan" style="background-color: var(--primary-color); color: white;">Simpan Catatan</button>
                             <span id="catatanMsg" class="small text-muted ms-2"></span>
@@ -152,7 +157,10 @@
                     let res = await fetch('<?= base_url("pendaftaran/catatan") ?>/<?= $pendaftaran['id'] ?>', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
-                        body: JSON.stringify({ catatan_pemeriksaan: document.getElementById('inputCatatan').value })
+                        body: JSON.stringify({
+                            catatan_pemeriksaan: document.getElementById('inputCatatan').value,
+                            dokter_pemeriksa: document.getElementById('inputDokter').value
+                        })
                     });
                     let result = await res.json();
                     if (!res.ok) {

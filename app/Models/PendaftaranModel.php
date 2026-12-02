@@ -16,7 +16,7 @@ class PendaftaranModel extends Model
         'no_pendaftaran', 'nomor_antrian', 'status', 'no_rm', 'nik', 'kunjungan_id',
         'nama_pasien', 'tanggal_lahir',
         'alamat', 'jenis_kelamin', 'kode_poliklinik', 'nama_poliklinik',
-        'catatan_pemeriksaan',
+        'catatan_pemeriksaan', 'dokter_pemeriksa',
         'tanggal_pendaftaran'
     ];
 
@@ -40,6 +40,7 @@ class PendaftaranModel extends Model
         'kode_poliklinik'     => 'required|max_length[50]',
         'nama_poliklinik'     => 'required|max_length[100]',
         'catatan_pemeriksaan' => 'permit_empty',
+        'dokter_pemeriksa'    => 'permit_empty|max_length[100]',
         'tanggal_pendaftaran' => 'required|valid_date[Y-m-d H:i:s]',
     ];
     protected $validationMessages   = [
@@ -333,7 +334,8 @@ class PendaftaranModel extends Model
     /**
      * Ubah status pendaftaran dengan menjaga alur yang diizinkan.
      * - Saat menjadi 'selesai', catatan pemeriksaan (kalau diisi) ikut
-     *   disimpan.
+     *   disimpan — dan nama dokter pemeriksa WAJIB dicatat, karena
+     *   catatan itu sumbernya dari dokter, bukan dari petugas loket.
      * - Saat menjadi 'batal', baris kunjungan di tabel `pasien` yang
      *   dibuat oleh pendaftaran ini ikut dihapus — pendaftaran yang
      *   dibatalkan bukan kunjungan, jadi tidak boleh muncul di riwayat.
@@ -342,7 +344,7 @@ class PendaftaranModel extends Model
      * Kembalikan ['ok' => bool, 'data' => row] atau ['ok' => false,
      * 'error' => pesan].
      */
-    public function updateStatus(int $id, string $statusBaru, ?string $catatan = null): array
+    public function updateStatus(int $id, string $statusBaru, ?string $catatan = null, ?string $dokterPemeriksa = null): array
     {
         $row = $this->find($id);
         if (! $row) {
@@ -360,8 +362,15 @@ class PendaftaranModel extends Model
         }
 
         $update = ['status' => $statusBaru];
-        if ($statusBaru === 'selesai' && $catatan !== null) {
-            $update['catatan_pemeriksaan'] = $catatan;
+        if ($statusBaru === 'selesai') {
+            $dokter = trim((string) $dokterPemeriksa);
+            if ($dokter === '') {
+                return ['ok' => false, 'error' => 'Nama dokter pemeriksa wajib diisi.'];
+            }
+            $update['dokter_pemeriksa'] = $dokter;
+            if ($catatan !== null) {
+                $update['catatan_pemeriksaan'] = $catatan;
+            }
         }
         if ($statusBaru === 'batal' && ! empty($row['kunjungan_id'])) {
             $this->db->table('pasien')->where('id', $row['kunjungan_id'])->delete();
@@ -374,9 +383,11 @@ class PendaftaranModel extends Model
     }
 
     /**
-     * Ubah catatan pemeriksaan. Hanya boleh saat status sudah 'selesai'.
+     * Ubah catatan pemeriksaan (dan nama dokter pemeriksanya). Hanya
+     * boleh saat status sudah 'selesai'. Nama dokter boleh dikosongkan
+     * di form edit — kalau dikirim kosong, nilainya dihapus (NULL).
      */
-    public function updateCatatan(int $id, string $catatan): array
+    public function updateCatatan(int $id, string $catatan, ?string $dokterPemeriksa = null): array
     {
         $row = $this->find($id);
         if (! $row) {
@@ -386,7 +397,13 @@ class PendaftaranModel extends Model
             return ['ok' => false, 'error' => 'Catatan pemeriksaan hanya bisa diisi setelah status Selesai.'];
         }
 
-        $this->update($id, ['catatan_pemeriksaan' => $catatan]);
+        $update = ['catatan_pemeriksaan' => $catatan];
+        if ($dokterPemeriksa !== null) {
+            $dokter = trim($dokterPemeriksa);
+            $update['dokter_pemeriksa'] = $dokter !== '' ? $dokter : null;
+        }
+
+        $this->update($id, $update);
 
         return ['ok' => true, 'data' => $this->find($id)];
     }

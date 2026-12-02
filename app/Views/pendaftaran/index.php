@@ -466,19 +466,36 @@
 
         async function ubahStatus(id, status) {
             let body = { status: status };
-            // Saat selesai, tanyakan catatan pemeriksaan (boleh kosong).
+            // Saat selesai, tanyakan nama dokter pemeriksa (wajib — catatan
+            // itu sumbernya dari dokter, bukan dari petugas loket) dan
+            // catatan pemeriksaan (boleh kosong).
             if (status === 'selesai' && typeof Swal !== 'undefined' && Swal.fire) {
                 const r = await Swal.fire({
-                    title: 'Catatan Pemeriksaan',
-                    input: 'textarea',
-                    inputLabel: 'Diagnosa / tindakan / obat (boleh dikosongkan)',
-                    inputPlaceholder: 'Contoh: Diagnosa ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk.',
+                    title: 'Selesai & Catatan Pemeriksaan',
+                    html:
+                        '<label class="form-label text-start d-block mb-1" for="swal-dokter">Dokter pemeriksa <span class="text-danger">*</span></label>' +
+                        '<input id="swal-dokter" class="swal2-input" placeholder="Contoh: dr. Sari Wijaya / drg. Budi Santoso">' +
+                        '<label class="form-label text-start d-block mb-1 mt-2" for="swal-catatan">Diagnosa / tindakan / obat</label>' +
+                        '<textarea id="swal-catatan" class="swal2-textarea" placeholder="Contoh: Diagnosa ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk."></textarea>',
                     showCancelButton: true,
                     confirmButtonText: 'Simpan & Selesai',
-                    cancelButtonText: 'Batal'
+                    cancelButtonText: 'Batal',
+                    focusConfirm: false,
+                    preConfirm: () => {
+                        const dokter = document.getElementById('swal-dokter').value.trim();
+                        if (!dokter) {
+                            Swal.showValidationMessage('Nama dokter pemeriksa wajib diisi.');
+                            return false;
+                        }
+                        return {
+                            dokter_pemeriksa: dokter,
+                            catatan_pemeriksaan: document.getElementById('swal-catatan').value.trim()
+                        };
+                    }
                 });
                 if (!r.isConfirmed) return;
-                body.catatan_pemeriksaan = r.value || '';
+                body.catatan_pemeriksaan = r.value.catatan_pemeriksaan || '';
+                body.dokter_pemeriksa = r.value.dokter_pemeriksa;
             }
             try {
                 let res = await fetch('<?= base_url("pendaftaran/status") ?>/' + id, {

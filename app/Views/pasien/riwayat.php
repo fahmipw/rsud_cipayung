@@ -121,6 +121,9 @@
                                             <div class="small mt-2 p-2 rounded-3" style="background-color: #f0fdfa;">
                                                 <i class="bi bi-clipboard2-pulse me-1"></i><strong>Catatan pemeriksaan:</strong>
                                                 <?= nl2br(esc($item['catatan_pemeriksaan'])) ?>
+                                                <?php if (!empty($item['dokter_pemeriksa'])): ?>
+                                                    <div class="text-muted mt-1"><i class="bi bi-person-badge me-1"></i>Diperiksa oleh: <?= esc($item['dokter_pemeriksa']) ?></div>
+                                                <?php endif; ?>
                                             </div>
                                         <?php endif; ?>
                                     </div>

@@ -277,6 +277,7 @@ class Pasien extends ResourceController
                 'nomor_antrian'       => $p['nomor_antrian'] ?? null,
                 'status'              => $p['status'] ?? null,
                 'catatan_pemeriksaan' => $p['catatan_pemeriksaan'] ?? null,
+                'dokter_pemeriksa'    => $p['dokter_pemeriksa'] ?? null,
                 'no_pendaftaran'      => $p['no_pendaftaran'] ?? null,
                 'pendaftaran_id'      => $p['id'] ?? null,
             ];
@@ -291,6 +292,7 @@ class Pasien extends ResourceController
                     'nomor_antrian'       => $p['nomor_antrian'],
                     'status'              => $p['status'],
                     'catatan_pemeriksaan' => $p['catatan_pemeriksaan'],
+                    'dokter_pemeriksa'    => $p['dokter_pemeriksa'] ?? null,
                     'no_pendaftaran'      => $p['no_pendaftaran'],
                     'pendaftaran_id'      => $p['id'],
                 ];

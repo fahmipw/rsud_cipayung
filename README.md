@@ -30,7 +30,11 @@ tanpa refresh halaman.
   dibuatnya (batal bukan kunjungan)
 - **Catatan pemeriksaan:** saat status menjadi `selesai`, petugas bisa
   menuliskan diagnosa / tindakan / obat. Catatan tampil di bukti pendaftaran
-  dan di portal pasien, dan bisa diubah dari halaman detail
+  dan di portal pasien, dan bisa diubah dari halaman detail.
+  **Nama dokter pemeriksa wajib dicatat** saat menyelesaikan pendaftaran —
+  karena catatan itu sumbernya dari dokter yang memeriksa, bukan dari
+  petugas loket. Nama dokter tampil di detail, riwayat pasien, portal
+  pasien, dan export CSV
 - **Master data poliklinik:** daftar poli (Poli Umum, Poli Gigi, Poli Anak)
   disimpan di tabel `poliklinik` dan dikelola dari halaman **Poliklinik**
   (tambah poli, aktif/nonaktif) — form pendaftaran, filter, ringkasan
@@ -172,6 +176,11 @@ Server aktif di 👉 **`http://localhost:8080`**
     catatan pemeriksaannya.
 12. **Export CSV:** di `/pendaftaran/laporan`, atur filter tanggal lalu klik
     **Export CSV** — file `.csv` terunduh dan terbuka rapi di Excel.
+13. **Nama dokter pemeriksa:** selesaikan satu pendaftaran yang masih
+    `Dipanggil` — form meminta nama dokter (wajib) dan catatan. Coba
+    kosongkan nama dokternya: status tidak berubah dan muncul pesan
+    "Nama dokter pemeriksa wajib diisi." Nama dokter tampil di detail,
+    riwayat pasien, dan portal pasien.
 
 ## ⚠️ Troubleshooting
 - **"Database connection failed":** pastikan MySQL di XAMPP aktif dan nama
