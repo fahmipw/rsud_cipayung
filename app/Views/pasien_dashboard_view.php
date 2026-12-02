@@ -20,9 +20,9 @@
 
     <style>
         :root {
-            --primary-color: #0d9488;
-            --primary-hover: #0f766e;
-            --primary-light: #f0fdfa;
+            --primary-color: #0f172a;
+            --primary-hover: #1e293b;
+            --primary-light: #f1f5f9;
             --bg-base: #f8fafc;
             --card-border: #e2e8f0;
             --text-main: #1e293b;
@@ -60,7 +60,7 @@
 
         /* Medical Digital Card */
         .medical-card {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            background: #0f172a;
             border-radius: 20px;
             color: white;
             padding: 30px;
@@ -76,7 +76,7 @@
             width: 250px;
             height: 250px;
             border-radius: 50%;
-            background: rgba(13, 148, 136, 0.15);
+            background: rgba(15, 23, 42, 0.09);
             top: -50px;
             right: -50px;
             filter: blur(40px);
@@ -127,7 +127,7 @@
         .chip-icon {
             width: 40px;
             height: 30px;
-            background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+            background: #eab308;
             border-radius: 6px;
             margin-bottom: 15px;
             opacity: 0.85;
@@ -193,12 +193,12 @@
         }
 
         .table-custom tr:hover td {
-            background-color: rgba(240, 253, 250, 0.4);
+            background-color: rgba(241, 245, 249, 0.6);
         }
 
         .badge-rm {
-            background-color: #e0f2fe;
-            color: #0369a1;
+            background-color: #f1f5f9;
+            color: #0f172a;
             font-weight: 600;
             font-size: 0.8rem;
             padding: 5px 10px;
@@ -286,7 +286,7 @@
         <nav class="container py-3">
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
                 <a href="#" class="navbar-brand-custom text-decoration-none">
-                    <div class="bg-teal text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
+                    <div class="bg-dark text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
                         style="width: 38px; height: 38px; background-color: var(--primary-color);">
                         <i class="bi bi-heart-pulse"></i>
                     </div>
@@ -294,7 +294,7 @@
                 </a>
                 <div class="d-flex align-items-center gap-2">
                     <span
-                        class="badge bg-teal-subtle text-teal rounded-pill px-3 py-2 text-uppercase fs-7 fw-semibold border border-teal-subtle"
+                        class="badge bg-light text-dark rounded-pill px-3 py-2 text-uppercase fs-7 fw-semibold border border"
                         style="background-color: var(--primary-light); color: var(--primary-color);">
                         <i class="bi bi-person-circle me-1"></i> <?= esc($pasien['nama_pasien']) ?>
                     </span>
@@ -315,7 +315,7 @@
         <div class="row mb-4">
             <div class="col-12">
                 <div class="p-4 rounded-4 shadow-sm border-0 d-flex justify-content-between align-items-center"
-                    style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: white;">
+                    style="background: #0f172a; color: white;">
                     <div class="d-flex align-items-center gap-3">
                         <div class="d-flex align-items-center justify-content-center"
                             style="width: 40px; height: 40px;">
@@ -345,7 +345,7 @@
                 <div class="medical-card mb-4 shadow-lg">
                     <div class="d-flex justify-content-between align-items-start">
                         <div class="medical-card-logo">
-                            <i class="bi bi-heart-pulse fs-3 text-teal" style="color: var(--primary-color);"></i>
+                            <i class="bi bi-heart-pulse fs-3 text-dark" style="color: var(--primary-color);"></i>
                             <div>
                                 <h6 class="mb-0 fw-bold" style="font-size: 0.9rem; letter-spacing: 0.5px;">FAHMI-KLINIK
                                 </h6>
@@ -373,8 +373,8 @@
                             </div>
                         </div>
                         <div class="text-end">
-                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fw-bold"
-                                style="font-size: 0.72rem; background-color: rgba(20, 184, 166, 0.15); color: #2dd4bf !important;">
+                            <span class="badge bg-light text-dark border rounded-pill px-3 py-1 fw-bold"
+                                style="font-size: 0.72rem; background-color: rgba(15, 23, 42, 0.09); color: #0f172a !important;">
                                 <i class="bi bi-shield-check me-1"></i> Kartu Aktif
                             </span>
                         </div>
@@ -385,7 +385,7 @@
                 <div class="card custom-card">
                     <div class="card-header-custom">
                         <h5 class="card-title-custom">
-                            <i class="bi bi-person-gear text-teal" style="color: var(--primary-color);"></i>
+                            <i class="bi bi-person-gear text-dark" style="color: var(--primary-color);"></i>
                             <span>Informasi Akun Portal</span>
                         </h5>
                     </div>
@@ -415,7 +415,7 @@
                         </div>
                         <div>
                             <small class="text-muted d-block" style="font-size: 0.75rem;">Total Rekam Kunjungan</small>
-                            <span class="badge bg-teal-subtle text-teal rounded-pill px-3 py-1 fw-bold mt-1"
+                            <span class="badge bg-light text-dark rounded-pill px-3 py-1 fw-bold mt-1"
                                 style="background-color: var(--primary-light); color: var(--primary-color);">
                                 <?= count($visits) ?> Kali Kunjungan
                             </span>
@@ -429,7 +429,7 @@
                 <div class="card custom-card">
                     <div class="card-header-custom d-flex justify-content-between align-items-center">
                         <h5 class="card-title-custom">
-                            <i class="bi bi-calendar-check text-teal" style="color: var(--primary-color);"></i>
+                            <i class="bi bi-calendar-check text-dark" style="color: var(--primary-color);"></i>
                             Riwayat Kunjungan Berobat
                         </h5>
                         <span class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill"
@@ -463,15 +463,15 @@
                                         <?php foreach ($visits as $index => $visit): ?>
                                             <tr>
                                                 <td><?= $index + 1 ?></td>
-                                                <td class="fw-semibold text-teal-hover">
+                                                <td class="fw-semibold text-dark">
                                                     <i class="bi bi-calendar-event me-2 text-muted"></i>
                                                     <?= date('d-m-Y', strtotime($visit['tgl_kunjungan'])) ?>
                                                 </td>
                                                 <td><span class="badge-rm"><?= esc($visit['no_rm']) ?></span></td>
                                                 <td style="text-align: center;">
                                                     <span
-                                                        class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fw-medium"
-                                                        style="background-color: #ecfdf5; color: #059669; font-size: 0.78rem;">
+                                                        class="badge rounded-pill px-3 py-1 fw-medium border"
+                                                        style="background-color: #ffffff; color: #0f172a; font-size: 0.78rem;">
                                                         Selesai
                                                     </span>
                                                 </td>
@@ -488,7 +488,7 @@
                 <div class="card custom-card mt-4">
                     <div class="card-header-custom d-flex justify-content-between align-items-center">
                         <h5 class="card-title-custom">
-                            <i class="bi bi-ticket-detailed text-teal" style="color: var(--primary-color);"></i>
+                            <i class="bi bi-ticket-detailed text-dark" style="color: var(--primary-color);"></i>
                             Pendaftaran &amp; Antrian Saya
                         </h5>
                         <span class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill"
@@ -506,10 +506,10 @@
                         <?php else: ?>
                             <?php
                             $statusWarna = [
-                                'menunggu' => ['bg' => '#fef3c7', 'fg' => '#92400e', 'label' => 'Menunggu'],
-                                'dipanggil' => ['bg' => '#dbeafe', 'fg' => '#1e40af', 'label' => 'Dipanggil'],
-                                'selesai'  => ['bg' => '#d1fae5', 'fg' => '#065f46', 'label' => 'Selesai'],
-                                'batal'    => ['bg' => '#e2e8f0', 'fg' => '#475569', 'label' => 'Batal'],
+                                'menunggu' => ['bg' => '#f1f5f9', 'fg' => '#334155', 'label' => 'Menunggu'],
+                                'dipanggil' => ['bg' => '#0f172a', 'fg' => '#ffffff', 'label' => 'Dipanggil'],
+                                'selesai'  => ['bg' => '#ffffff', 'fg' => '#0f172a', 'label' => 'Selesai'],
+                                'batal'    => ['bg' => '#f8fafc', 'fg' => '#94a3b8', 'label' => 'Batal'],
                             ];
                             ?>
                             <?php foreach ($pendaftaran as $daftar): ?>
@@ -523,7 +523,7 @@
                                                 <span class="ms-2"><i class="bi bi-hash me-1"></i><?= esc($daftar['no_pendaftaran']) ?></span>
                                             </div>
                                             <?php if (!empty($daftar['catatan_pemeriksaan'])): ?>
-                                                <div class="small mt-2 p-2 rounded-3" style="background-color: #f0fdfa;">
+                                                <div class="small mt-2 p-2 rounded-3" style="background-color: #f1f5f9;">
                                                     <i class="bi bi-clipboard2-pulse me-1"></i><strong>Catatan pemeriksaan:</strong>
                                                     <?= nl2br(esc($daftar['catatan_pemeriksaan'])) ?>
                                                     <?php if (!empty($daftar['dokter_pemeriksa'])): ?>
@@ -538,7 +538,7 @@
                                                 <?= $daftar['nomor_antrian'] ? str_pad($daftar['nomor_antrian'], 3, '0', STR_PAD_LEFT) : '—' ?>
                                             </div>
                                             <span class="badge rounded-pill px-3 py-1 fw-medium mt-1"
-                                                style="background-color: <?= $st['bg'] ?>; color: <?= $st['fg'] ?>; font-size: 0.78rem;">
+                                                style="background-color: <?= $st['bg'] ?>; color: <?= $st['fg'] ?>; font-size: 0.78rem; border: 1px solid #e2e8f0;">
                                                 <?= $st['label'] ?>
                                             </span>
                                         </div>
@@ -553,7 +553,7 @@
                 <div class="card custom-card mt-4">
                     <div class="card-header-custom d-flex justify-content-between align-items-center">
                         <h5 class="card-title-custom">
-                            <i class="bi bi-clipboard2-pulse text-teal" style="color: var(--primary-color);"></i>
+                            <i class="bi bi-clipboard2-pulse text-dark" style="color: var(--primary-color);"></i>
                             Riwayat Pemeriksaan Saya
                         </h5>
                         <span class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill"
@@ -576,7 +576,7 @@
                                         <i class="bi bi-calendar-event me-1"></i><?= date('d-m-Y H:i', strtotime($periksa['tanggal_pendaftaran'])) ?>
                                         <span class="ms-2"><i class="bi bi-hash me-1"></i><?= esc($periksa['no_pendaftaran']) ?></span>
                                     </div>
-                                    <div class="small mt-2 p-2 rounded-3" style="background-color: #f0fdfa;">
+                                    <div class="small mt-2 p-2 rounded-3" style="background-color: #f1f5f9;">
                                         <i class="bi bi-clipboard2-pulse me-1"></i><strong>Catatan pemeriksaan:</strong>
                                         <?= nl2br(esc($periksa['catatan_pemeriksaan'])) ?>
                                         <?php if (!empty($periksa['dokter_pemeriksa'])): ?>

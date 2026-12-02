@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
-        :root { --primary-color: #0d9488; --bg-base: #f8fafc; }
+        :root { --primary-color: #0f172a; --bg-base: #f8fafc; }
         body { font-family: 'Outfit', sans-serif; background-color: var(--bg-base); }
         .main-header { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); }
         .custom-card { background: #ffffff; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
@@ -17,8 +17,8 @@
 <body>
     <header class="main-header shadow-sm py-3 sticky-top">
         <div class="container d-flex justify-content-between align-items-center">
-            <a href="<?= base_url('pendaftaran') ?>" class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2" style="color: var(--primary-color);">
-                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Riwayat Kunjungan
+            <a href="<?= base_url('pendaftaran') ?>" class="text-decoration-none fw-bold fs-5 text-dark d-flex align-items-center gap-2" style="color: var(--primary-color);">
+                <i class="bi bi-heart-pulse bg-dark text-white p-2 rounded"></i> Fahmi-Klinik | Riwayat Kunjungan
             </a>
             <div class="d-flex gap-2">
                 <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-person-plus"></i> Pendaftaran</a>
@@ -33,7 +33,7 @@
         <div class="custom-card p-4">
             <div class="row align-items-center mb-4 border-bottom pb-3">
                 <div class="col-md-6">
-                    <h5 class="fw-bold m-0"><i class="bi bi-clock-history text-teal"></i> Riwayat Kunjungan Pasien</h5>
+                    <h5 class="fw-bold m-0"><i class="bi bi-clock-history text-dark"></i> Riwayat Kunjungan Pasien</h5>
                 </div>
                 <div class="col-md-6">
                     <form action="<?= base_url('pendaftaran/riwayat') ?>" method="GET" class="d-flex gap-2">
@@ -67,12 +67,12 @@
                             <?php foreach($riwayat as $index => $row): ?>
                                 <tr>
                                     <td><?= $index + 1 ?></td>
-                                    <td class="fw-semibold text-teal"><i class="bi bi-calendar-check me-2"></i><?= date('d M Y, H:i', strtotime($row['tanggal_pendaftaran'])) ?></td>
+                                    <td class="fw-semibold text-dark"><i class="bi bi-calendar-check me-2"></i><?= date('d M Y, H:i', strtotime($row['tanggal_pendaftaran'])) ?></td>
                                     <td><span class="badge bg-light text-dark border"><?= esc($row['no_rm']) ?></span></td>
                                     <td class="fw-bold"><?= esc($row['nama_pasien']) ?></td>
-                                    <td><span class="badge" style="background-color: #0f766e;"><?= esc($row['nama_poliklinik']) ?></span></td>
+                                    <td><span class="badge" style="background-color: #1e293b;"><?= esc($row['nama_poliklinik']) ?></span></td>
                                     <td class="text-center">
-                                        <a href="<?= base_url('pendaftaran/detail/'.$row['id']) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">Bukti Daftar</a>
+                                        <a href="<?= base_url('pendaftaran/detail/'.$row['id']) ?>" class="btn btn-sm btn-outline-dark rounded-pill px-3">Bukti Daftar</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

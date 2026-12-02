@@ -15,8 +15,8 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         :root {
-            --primary-color: #0d9488;
-            --primary-hover: #0f766e;
+            --primary-color: #0f172a;
+            --primary-hover: #1e293b;
             --bg-base: #f8fafc;
             --text-main: #1e293b;
         }
@@ -59,18 +59,19 @@
         }
 
         .badge-status-menunggu {
-            background-color: #fef3c7;
-            color: #92400e;
+            background-color: #f1f5f9;
+            color: #334155;
         }
 
         .badge-status-dipanggil {
-            background-color: #dbeafe;
-            color: #1e40af;
+            background-color: #0f172a;
+            color: #ffffff;
         }
 
         .badge-status-selesai {
-            background-color: #d1fae5;
-            color: #065f46;
+            background-color: #ffffff;
+            color: #0f172a;
+            border: 1px solid #e2e8f0;
         }
 
         .badge-status-batal {
@@ -86,7 +87,7 @@
         }
 
         .cari-pasien-item:hover {
-            background-color: #f0fdfa;
+            background-color: #f1f5f9;
         }
 
         .cari-pasien-item:last-child {
@@ -98,9 +99,9 @@
 <body>
     <header class="main-header shadow-sm sticky-top">
         <nav class="navbar navbar-expand-lg container py-2">
-            <a href="#" class="navbar-brand text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2"
+            <a href="#" class="navbar-brand text-decoration-none fw-bold fs-5 text-dark d-flex align-items-center gap-2"
                 style="color: var(--primary-color);">
-                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Pendaftaran
+                <i class="bi bi-heart-pulse bg-dark text-white p-2 rounded"></i> Fahmi-Klinik | Pendaftaran
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
                 aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
@@ -128,9 +129,9 @@
     <main class="container my-5">
         <div class="row g-4">
             <!-- Form Section -->
-            <div class="col-lg-4">
+            <div class="col-lg-3">
                 <div class="custom-card p-4">
-                    <h5 class="fw-bold mb-4"><i class="bi bi-ui-checks text-teal"></i> Form Pendaftaran Baru</h5>
+                    <h5 class="fw-bold mb-4"><i class="bi bi-ui-checks text-dark"></i> Form Pendaftaran Baru</h5>
                     <!-- Cari pasien yang sudah terdaftar supaya data tidak diketik ulang -->
                     <div class="mb-3">
                         <label class="form-label text-muted small">Cari Pasien Terdaftar</label>
@@ -139,7 +140,7 @@
                             <button type="button" class="btn btn-outline-secondary" id="btnPasienBaru" title="Daftarkan pasien baru yang belum ada datanya">Pasien Baru</button>
                         </div>
                         <div id="hasilCariPasien" class="border rounded-3 mt-1 bg-white shadow-sm" style="display:none; max-height: 220px; overflow-y: auto;"></div>
-                        <div id="pasienTerpilih" class="alert alert-success py-2 px-3 mt-2 mb-0" style="display:none;">
+                        <div id="pasienTerpilih" class="alert alert-secondary py-2 px-3 mt-2 mb-0" style="display:none;">
                             <i class="bi bi-check-circle me-1"></i><span id="pasienTerpilihNama"></span>
                             <button type="button" class="btn btn-link btn-sm p-0 ms-2" id="btnBatalPilih">Ganti pasien</button>
                         </div>
@@ -192,12 +193,12 @@
             </div>
 
             <!-- List Section -->
-            <div class="col-lg-8">
+            <div class="col-lg-9">
                 <!-- Ringkasan antrian hari ini -->
                 <div id="ringkasanAntrian" class="row g-3 mb-4"></div>
                 <div class="custom-card p-4 h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold m-0"><i class="bi bi-list-task text-teal"></i> Daftar Pendaftaran Hari Ini
+                        <h5 class="fw-bold m-0"><i class="bi bi-list-task text-dark"></i> Daftar Pendaftaran Hari Ini
                         </h5>
                     </div>
                     <!-- Filter -->
@@ -285,7 +286,7 @@
                             <input type="date" class="form-control" id="editTanggal" required>
                         </div>
                     </form>
-                    <div class="alert alert-info py-2 px-3 mb-0 small">No. RM dan NIK tidak bisa diubah di sini. Kalau pasiennya salah, batalkan pendaftaran ini lalu daftarkan ulang.</div>
+                    <div class="alert alert-secondary py-2 px-3 mb-0 small">No. RM dan NIK tidak bisa diubah di sini. Kalau pasiennya salah, batalkan pendaftaran ini lalu daftarkan ulang.</div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Batal</button>
@@ -460,13 +461,13 @@
         }
 
         function tombolAksi(item) {
-            let html = '<a href="<?= base_url("pendaftaran/detail") ?>/' + item.id + '" class="btn btn-sm btn-outline-primary rounded-pill px-3">Detail</a> ';
+            let html = '<a href="<?= base_url("pendaftaran/detail") ?>/' + item.id + '" class="btn btn-sm btn-outline-dark rounded-pill px-3">Detail</a> ';
             if (item.status === 'menunggu') {
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="bukaEdit(' + item.id + ')">Edit</button> ';
                 html += '<button class="btn btn-sm btn-teal rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'dipanggil\')">Panggil</button> ';
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button>';
             } else if (item.status === 'dipanggil') {
-                html += '<button class="btn btn-sm btn-success rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'selesai\')">Selesai</button> ';
+                html += '<button class="btn btn-sm btn-dark rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'selesai\')">Selesai</button> ';
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button>';
             }
             return html;
@@ -670,7 +671,7 @@
                                 <div class="fw-semibold">${escapeHtml(item.nama_pasien)}</div>
                                 <div class="small text-muted">RM: ${escapeHtml(item.no_rm)}</div>
                             </td>
-                            <td><span class="badge bg-info bg-opacity-10 text-info border border-info-subtle">${escapeHtml(item.nama_poliklinik)}</span></td>
+                            <td><span class="badge bg-light text-dark border">${escapeHtml(item.nama_poliklinik)}</span></td>
                             <td>${statusBadge(item.status || 'menunggu')}</td>
                             <td>${new Date(item.tanggal_pendaftaran).toLocaleString('id-ID')}</td>
                             <td><div class="d-flex gap-1 flex-wrap">${tombolAksi(item)}</div></td>

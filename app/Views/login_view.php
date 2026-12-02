@@ -20,17 +20,17 @@
 
     <style>
         :root {
-            --primary-color: #0d9488;
-            --primary-hover: #0f766e;
+            --primary-color: #0f172a;
+            --primary-hover: #1e293b;
             --bg-dark: #0f172a;
-            --card-glass: rgba(255, 255, 255, 0.08);
-            --card-border: rgba(255, 255, 255, 0.12);
+            --card-glass: #ffffff;
+            --card-border: #e2e8f0;
         }
 
         body {
             font-family: 'Outfit', sans-serif;
-            background: radial-gradient(circle at 10% 20%, rgb(15, 23, 42) 0%, rgb(30, 41, 59) 90.1%);
-            color: #f8fafc;
+            background: #ffffff;
+            color: #0f172a;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -39,42 +39,16 @@
             position: relative;
         }
 
-        /* Abstract Glowing Orbs in Background */
-        .glow-orb-1 {
-            position: absolute;
-            width: 350px;
-            height: 350px;
-            border-radius: 50%;
-            background: rgba(13, 148, 136, 0.15);
-            filter: blur(80px);
-            top: -10%;
-            left: 10%;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .glow-orb-2 {
-            position: absolute;
-            width: 400px;
-            height: 400px;
-            border-radius: 50%;
-            background: rgba(99, 102, 241, 0.12);
-            filter: blur(100px);
-            bottom: -15%;
-            right: 10%;
-            z-index: 0;
-            pointer-events: none;
-        }
-
+        
         /* Glassmorphism Card */
         .login-card {
             background: var(--card-glass);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            
+            -webkit-
             border: 1px solid var(--card-border);
             border-radius: 24px;
             padding: 40px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
             z-index: 10;
             width: 100%;
             max-width: 440px;
@@ -82,7 +56,7 @@
         }
 
         .login-card:hover {
-            box-shadow: 0 30px 60px -10px rgba(13, 148, 136, 0.1);
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.08);
         }
 
         .login-logo {
@@ -96,14 +70,14 @@
             justify-content: center;
             margin: 0 auto 20px auto;
             font-size: 1.6rem;
-            box-shadow: 0 10px 20px -5px rgba(13, 148, 136, 0.4);
+            box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.25);
         }
 
         .login-title {
             font-weight: 700;
             font-size: 1.5rem;
             letter-spacing: -0.5px;
-            color: #ffffff;
+            color: #0f172a;
             text-align: center;
             margin-bottom: 6px;
         }
@@ -119,7 +93,7 @@
         .form-label {
             font-weight: 500;
             font-size: 0.85rem;
-            color: #cbd5e1;
+            color: #475569;
             margin-bottom: 6px;
         }
 
@@ -140,22 +114,22 @@
         }
 
         .form-control-custom {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
             border-radius: 12px;
             padding: 12px 16px 12px 46px;
-            color: #ffffff;
+            color: #0f172a;
             font-size: 0.95rem;
             transition: all 0.2s ease;
             width: 100%;
         }
 
         .form-control-custom:focus {
-            background: rgba(15, 23, 42, 0.8);
+            background: #ffffff;
             outline: none;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.2);
-            color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.08);
+            color: #0f172a;
         }
 
         .form-control-custom:focus+i {
@@ -163,7 +137,7 @@
         }
 
         .form-control-custom::placeholder {
-            color: #475569;
+            color: #94a3b8;
         }
 
         /* Password Visibility Toggle */
@@ -179,7 +153,7 @@
         }
 
         .toggle-password:hover {
-            color: #ffffff;
+            color: #0f172a;
         }
 
         /* Buttons */
@@ -194,14 +168,14 @@
             transition: all 0.2s ease;
             width: 100%;
             margin-top: 10px;
-            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
         }
 
         .btn-teal:hover {
             background-color: var(--primary-hover);
             color: white;
             transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(13, 148, 136, 0.3);
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
         }
 
         .btn-teal:active {
@@ -220,8 +194,6 @@
 
 <body>
 
-    <div class="glow-orb-1"></div>
-    <div class="glow-orb-2"></div>
 
     <div class="container d-flex justify-content-center align-items-center">
         <div class="login-card">
@@ -264,7 +236,7 @@
             </form>
 
             <div class="mt-4 text-center">
-                <a href="<?= base_url('pasien/login') ?>" class="text-white-50 text-decoration-none"
+                <a href="<?= base_url('pasien/login') ?>" class="text-muted text-decoration-none"
                     style="font-size: 0.8rem; transition: color 0.2s;" onmouseover="this.style.color='#fff'"
                     onmouseout="this.style.color='rgba(255,255,255,0.5)'">
                     <i class="bi bi-person-check-fill me-1"></i> Masuk sebagai Pasien
@@ -319,7 +291,7 @@
                     icon: 'warning',
                     title: 'Akses Ditolak!',
                     text: '<?= session()->getFlashdata("error") ?>',
-                    confirmButtonColor: '#0d9488'
+                    confirmButtonColor: '#0f172a'
                 });
             });
         <?php endif; ?>

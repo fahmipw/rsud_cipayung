@@ -9,8 +9,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #0d9488;
-            --primary-hover: #0f766e;
+            --primary-color: #0f172a;
+            --primary-hover: #1e293b;
             --bg-base: #f8fafc;
         }
         body { font-family: 'Outfit', sans-serif; background-color: var(--bg-base); }
@@ -21,8 +21,8 @@
 <body>
     <header class="main-header shadow-sm sticky-top">
         <nav class="navbar navbar-expand-lg container py-2">
-            <a href="<?= base_url('pendaftaran') ?>" class="navbar-brand text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2" style="color: var(--primary-color);">
-                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Laporan
+            <a href="<?= base_url('pendaftaran') ?>" class="navbar-brand text-decoration-none fw-bold fs-5 text-dark d-flex align-items-center gap-2" style="color: var(--primary-color);">
+                <i class="bi bi-heart-pulse bg-dark text-white p-2 rounded"></i> Fahmi-Klinik | Laporan
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
                 aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
@@ -41,7 +41,7 @@
 
     <main class="container my-5">
         <div class="custom-card p-4">
-            <h5 class="fw-bold mb-4"><i class="bi bi-graph-up-arrow text-teal"></i> Laporan Demografi & Data Pasien</h5>
+            <h5 class="fw-bold mb-4"><i class="bi bi-graph-up-arrow text-dark"></i> Laporan Demografi & Data Pasien</h5>
             
             <!-- Filter Form -->
             <div class="bg-light p-3 rounded-3 mb-4 border">
@@ -66,7 +66,7 @@
             <div class="row g-4 mt-2">
                 <!-- Total Pasien Unik -->
                 <div class="col-md-6">
-                    <div class="card border-0 shadow-sm rounded-4 h-100" style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: white;">
+                    <div class="card border-0 shadow-sm rounded-4 h-100" style="background: #0f172a; color: white;">
                         <div class="card-body p-4 text-center">
                             <i class="bi bi-people display-4 mb-3"></i>
                             <h6 class="text-uppercase text-white-50 letter-spacing-1">Total Pasien Unik</h6>
@@ -87,7 +87,7 @@
                                     foreach($statistik['gender'] as $g): 
                                         if(!empty($g['jenis_kelamin'])):
                                             $has_gender = true;
-                                            $icon = $g['jenis_kelamin'] == 'L' ? 'bi-gender-male text-primary' : 'bi-gender-female text-danger';
+                                            $icon = $g['jenis_kelamin'] == 'L' ? 'bi-gender-male text-dark' : 'bi-gender-female text-muted';
                                             $label = $g['jenis_kelamin'] == 'L' ? 'Laki-Laki' : 'Perempuan';
                                 ?>
                                 <li class="list-group-item d-flex justify-content-between align-items-center border-0 px-0 mb-2">
@@ -110,7 +110,7 @@
             <div class="row mt-5">
                 <div class="col-12">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                        <h6 class="fw-bold m-0"><i class="bi bi-table text-teal"></i> Detail Data Pendaftaran</h6>
+                        <h6 class="fw-bold m-0"><i class="bi bi-table text-dark"></i> Detail Data Pendaftaran</h6>
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <span class="badge bg-light text-dark border">
                                 Periode: <?= $start_date ? date('d/m/Y', strtotime($start_date)) : 'Semua Waktu' ?> - <?= $end_date ? date('d/m/Y', strtotime($end_date)) : 'Semua Waktu' ?>
@@ -140,7 +140,7 @@
                                         <td class="fw-semibold text-muted" style="font-size: 0.9rem;"><?= esc($row['no_rm']) ?></td>
                                         <td class="fw-bold text-dark"><?= esc($row['nama_pasien']) ?></td>
                                         <td><?= $row['jenis_kelamin'] == 'L' ? 'Laki-Laki' : 'Perempuan' ?></td>
-                                        <td><span class="badge bg-info bg-opacity-10 text-info border border-info-subtle"><?= esc($row['nama_poliklinik']) ?></span></td>
+                                        <td><span class="badge bg-light text-dark border"><?= esc($row['nama_poliklinik']) ?></span></td>
                                         <td><?= date('d M Y, H:i', strtotime($row['tanggal_pendaftaran'])) ?></td>
                                     </tr>
                                     <?php endforeach; ?>

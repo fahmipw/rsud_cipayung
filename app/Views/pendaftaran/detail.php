@@ -10,7 +10,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #0d9488;
+            --primary-color: #0f172a;
             --bg-base: #f8fafc;
         }
 
@@ -150,9 +150,9 @@
     <header class="main-header shadow-sm py-3 sticky-top no-print">
         <div class="container d-flex justify-content-between align-items-center">
             <a href="<?= base_url('pendaftaran') ?>"
-                class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2"
+                class="text-decoration-none fw-bold fs-5 text-dark d-flex align-items-center gap-2"
                 style="color: var(--primary-color);">
-                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Detail Pendaftaran
+                <i class="bi bi-heart-pulse bg-dark text-white p-2 rounded"></i> Fahmi-Klinik | Detail Pendaftaran
             </a>
             <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary rounded-pill px-4"><i
                     class="bi bi-arrow-left"></i> Kembali</a>
@@ -164,7 +164,7 @@
             <div class="col-lg-8">
                 <div class="custom-card p-5">
                     <div class="text-center mb-5 border-bottom pb-4">
-                        <i class="bi bi-file-medical text-teal display-1 no-print" style="color: var(--primary-color);"></i>
+                        <i class="bi bi-file-medical text-dark display-1 no-print" style="color: var(--primary-color);"></i>
                         <h3 class="fw-bold mt-3 mb-1">Bukti Pendaftaran Pasien</h3>
                         <p class="text-muted">Fahmi - Klinik</p>
                     </div>
@@ -186,7 +186,7 @@
                         <div class="display-3 fw-bold" style="color: var(--primary-color);"><?= $pendaftaran['nomor_antrian'] ? str_pad($pendaftaran['nomor_antrian'], 3, '0', STR_PAD_LEFT) : '—' ?></div>
                         <?php
                         $statusLabel = ['menunggu' => 'Menunggu', 'dipanggil' => 'Dipanggil', 'selesai' => 'Selesai', 'batal' => 'Batal'];
-                        $statusClass = ['menunggu' => 'bg-warning text-dark', 'dipanggil' => 'bg-primary', 'selesai' => 'bg-success', 'batal' => 'bg-secondary'];
+                        $statusClass = ['menunggu' => 'bg-light text-dark border', 'dipanggil' => 'bg-dark text-white', 'selesai' => 'bg-white text-dark border', 'batal' => 'bg-secondary'];
                         $status = $pendaftaran['status'] ?? 'menunggu';
                         ?>
                         <span class="badge <?= $statusClass[$status] ?? 'bg-secondary' ?> rounded-pill px-3 py-2"><?= $statusLabel[$status] ?? esc($status) ?></span>
@@ -224,7 +224,7 @@
                     </div>
 
                     <div class="border rounded-4 p-4 text-center poli-banner"
-                        style="background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: white;">
+                        style="background: #0f172a; color: white;">
                         <h6 class="text-white-50 text-uppercase letter-spacing-1 mb-1">Tujuan Pemeriksaan</h6>
                         <h2 class="fw-bold mb-0"><?= esc($pendaftaran['nama_poliklinik']) ?></h2>
                     </div>
@@ -254,7 +254,7 @@
                     </div>
 
                     <div class="text-center mt-5 no-print">
-                        <button onclick="window.print()" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                        <button onclick="window.print()" class="btn btn-dark rounded-pill px-4 shadow-sm">
                             <i class="bi bi-printer me-2"></i> Cetak Bukti Pendaftaran
                         </button>
                     </div>

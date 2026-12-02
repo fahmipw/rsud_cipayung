@@ -9,8 +9,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #0d9488;
-            --primary-hover: #0f766e;
+            --primary-color: #0f172a;
+            --primary-hover: #1e293b;
             --bg-base: #f8fafc;
         }
         body { font-family: 'Outfit', sans-serif; background-color: var(--bg-base); }
@@ -18,7 +18,7 @@
         .custom-card { background: #ffffff; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
         .avatar-initial {
             width: 64px; height: 64px; border-radius: 50%;
-            background: linear-gradient(135deg, #0d9488, #0f766e);
+            background: #0f172a;
             color: #fff; display: flex; align-items: center; justify-content: center;
             font-size: 1.6rem; font-weight: 700; flex-shrink: 0;
         }
@@ -33,7 +33,7 @@
             position: absolute; left: -28px; top: 2px;
             width: 20px; height: 20px; border-radius: 50%;
             background: var(--primary-color); border: 3px solid #fff;
-            box-shadow: 0 0 0 2px #ccfbf1;
+            box-shadow: 0 0 0 2px #e2e8f0;
         }
         .timeline-dot.muted { background: #94a3b8; box-shadow: 0 0 0 2px #e2e8f0; }
     </style>
@@ -42,7 +42,7 @@
     <header class="main-header shadow-sm sticky-top">
         <nav class="navbar navbar-expand-lg container py-2">
             <a href="<?= base_url('/') ?>" class="navbar-brand text-decoration-none fw-bold fs-5 d-flex align-items-center gap-2" style="color: var(--primary-color);">
-                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Riwayat Pasien
+                <i class="bi bi-heart-pulse bg-dark text-white p-2 rounded"></i> Fahmi-Klinik | Riwayat Pasien
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
                 aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
@@ -60,10 +60,10 @@
     <main class="container my-5">
         <?php
         $statusWarna = [
-            'menunggu' => ['bg' => '#fef3c7', 'fg' => '#92400e', 'label' => 'Menunggu'],
-            'dipanggil' => ['bg' => '#dbeafe', 'fg' => '#1e40af', 'label' => 'Dipanggil'],
-            'selesai'  => ['bg' => '#d1fae5', 'fg' => '#065f46', 'label' => 'Selesai'],
-            'batal'    => ['bg' => '#e2e8f0', 'fg' => '#475569', 'label' => 'Batal'],
+            'menunggu' => ['bg' => '#f1f5f9', 'fg' => '#334155', 'label' => 'Menunggu'],
+            'dipanggil' => ['bg' => '#0f172a', 'fg' => '#ffffff', 'label' => 'Dipanggil'],
+            'selesai'  => ['bg' => '#ffffff', 'fg' => '#0f172a', 'label' => 'Selesai'],
+            'batal'    => ['bg' => '#f8fafc', 'fg' => '#94a3b8', 'label' => 'Batal'],
         ];
         $inisial = mb_strtoupper(mb_substr($pasien['nama_pasien'], 0, 1));
         ?>
@@ -124,7 +124,7 @@
                                             <?php endif; ?>
                                         </div>
                                         <?php if (!empty($item['catatan_pemeriksaan'])): ?>
-                                            <div class="small mt-2 p-2 rounded-3" style="background-color: #f0fdfa;">
+                                            <div class="small mt-2 p-2 rounded-3" style="background-color: #f1f5f9;">
                                                 <i class="bi bi-clipboard2-pulse me-1"></i><strong>Catatan pemeriksaan:</strong>
                                                 <?= nl2br(esc($item['catatan_pemeriksaan'])) ?>
                                                 <?php if (!empty($item['dokter_pemeriksa'])): ?>
@@ -136,7 +136,7 @@
                                     <div class="d-flex flex-column align-items-end gap-2">
                                         <?php if ($st): ?>
                                             <span class="badge rounded-pill px-3 py-1 fw-medium"
-                                                style="background-color: <?= $st['bg'] ?>; color: <?= $st['fg'] ?>; font-size: 0.78rem;">
+                                                style="background-color: <?= $st['bg'] ?>; color: <?= $st['fg'] ?>; font-size: 0.78rem; border: 1px solid #e2e8f0;">
                                                 <?= $st['label'] ?>
                                             </span>
                                         <?php else: ?>
