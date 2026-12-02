@@ -10,8 +10,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #0f172a;
-            --primary-hover: #1e293b;
+            --primary-color: #0d9488;
+            --primary-hover: #0f766e;
             --bg-base: #f8fafc;
             --text-main: #1e293b;
         }
@@ -52,9 +52,9 @@
     <header class="main-header shadow-sm sticky-top">
         <nav class="navbar navbar-expand-lg container py-2">
             <a href="<?= base_url('pendaftaran') ?>"
-                class="navbar-brand text-decoration-none fw-bold fs-5 text-dark d-flex align-items-center gap-2"
+                class="navbar-brand text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2"
                 style="color: var(--primary-color);">
-                <i class="bi bi-heart-pulse bg-dark text-white p-2 rounded"></i> Fahmi-Klinik | Poliklinik
+                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Poliklinik
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
                 aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
@@ -82,7 +82,7 @@
             <!-- Form tambah poli -->
             <div class="col-lg-4">
                 <div class="custom-card p-4">
-                    <h5 class="fw-bold mb-2"><i class="bi bi-plus-circle text-dark"></i> Tambah Poliklinik</h5>
+                    <h5 class="fw-bold mb-2"><i class="bi bi-plus-circle text-teal"></i> Tambah Poliklinik</h5>
                     <p class="text-muted small">Poli yang ditambahkan langsung muncul di form pendaftaran, filter, dan ringkasan antrian. Tidak perlu ubah kode lagi.</p>
                     <form action="<?= base_url('poliklinik/store') ?>" method="post">
                         <?= csrf_field() ?>
@@ -103,9 +103,9 @@
             <!-- Daftar poli -->
             <div class="col-lg-8">
                 <div class="custom-card p-4">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-building text-dark"></i> Daftar Poliklinik</h5>
+                    <h5 class="fw-bold mb-3"><i class="bi bi-building text-teal"></i> Daftar Poliklinik</h5>
                     <?php if (session()->getFlashdata('success')): ?>
-                        <div class="alert alert-secondary"><?= esc(session()->getFlashdata('success')) ?></div>
+                        <div class="alert alert-success"><?= esc(session()->getFlashdata('success')) ?></div>
                     <?php endif; ?>
                     <?php if (session()->getFlashdata('error')): ?>
                         <div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div>
@@ -132,7 +132,7 @@
                                             <td class="fw-semibold"><?= esc($poli['nama']) ?></td>
                                             <td>
                                                 <?php if ($poli['aktif']): ?>
-                                                    <span class="badge rounded-pill px-3 py-2" style="background-color: #0f172a; color: #ffffff;">Aktif</span>
+                                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2" style="background-color: #d1fae5; color: #065f46;">Aktif</span>
                                                 <?php else: ?>
                                                     <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2" style="background-color: #e2e8f0; color: #475569;">Nonaktif</span>
                                                 <?php endif; ?>

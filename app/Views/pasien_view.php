@@ -23,9 +23,9 @@
     <!-- Custom Modern Style -->
     <style>
         :root {
-            --primary-color: #0f172a;
-            --primary-hover: #1e293b;
-            --primary-light: #f1f5f9;
+            --primary-color: #0d9488;
+            --primary-hover: #0f766e;
+            --primary-light: #f0fdfa;
             --bg-base: #f8fafc;
             --card-border: #e2e8f0;
             --text-main: #1e293b;
@@ -110,7 +110,7 @@
         .form-control-custom:focus {
             outline: none;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.12);
         }
 
         .is-invalid {
@@ -170,7 +170,7 @@
         }
 
         .table-custom tr:hover td {
-            background-color: rgba(241, 245, 249, 0.6);
+            background-color: rgba(240, 253, 250, 0.4);
         }
 
         /* Buttons & Badges */
@@ -229,14 +229,14 @@
         }
 
         .btn-action-riwayat {
-            background-color: #f1f5f9;
-            color: #0f172a;
+            background-color: #f0fdfa;
+            color: #0d9488;
             text-decoration: none;
         }
 
         .btn-action-riwayat:hover {
-            background-color: #e2e8f0;
-            color: #1e293b;
+            background-color: #ccfbf1;
+            color: #0f766e;
             transform: scale(1.05);
         }
 
@@ -263,8 +263,8 @@
         }
 
         .badge-rm {
-            background-color: #f1f5f9;
-            color: #0f172a;
+            background-color: #e0f2fe;
+            color: #0369a1;
             font-weight: 600;
             font-size: 0.8rem;
             padding: 5px 10px;
@@ -387,7 +387,7 @@
     <header class="main-header shadow-sm sticky-top">
         <nav class="navbar navbar-expand-lg container py-2">
             <a href="#" class="navbar-brand-custom text-decoration-none">
-                <div class="bg-dark text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
+                <div class="bg-teal text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
                     style="width: 38px; height: 38px;">
                     <i class="bi bi-heart-pulse"></i>
                 </div>
@@ -400,7 +400,7 @@
             <div class="collapse navbar-collapse" id="navbarMenu">
                 <div class="navbar-nav ms-auto align-items-lg-center gap-2 py-2 py-lg-0">
                     <span
-                        class="badge bg-light text-dark rounded-pill px-3 py-2 text-uppercase fs-7 fw-semibold border border"
+                        class="badge bg-teal-subtle text-teal rounded-pill px-3 py-2 text-uppercase fs-7 fw-semibold border border-teal-subtle"
                         style="background-color: var(--primary-light); color: var(--primary-color);">
                         <i class="bi bi-activity me-1"></i> Dashboard Pasien
                     </span>
@@ -427,7 +427,7 @@
         <div class="row mb-4">
             <div class="col-12">
                 <div class="p-4 rounded-4 shadow-sm border-0 d-flex justify-content-between align-items-center"
-                    style="background: #0f172a; color: white;">
+                    style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: white;">
                     <div class="d-flex align-items-center gap-3">
                         <div class="d-flex align-items-center justify-content-center"
                             style="width: 40px; height: 40px;">
@@ -454,7 +454,7 @@
             <div class="col-6 col-lg-3">
                 <div class="card custom-card stat-card">
                     <div class="card-body d-flex align-items-center gap-3 p-3">
-                        <span class="stat-icon" style="background-color: #f1f5f9; color: var(--primary-color);"><i class="bi bi-people"></i></span>
+                        <span class="stat-icon" style="background-color: #f0fdfa; color: var(--primary-color);"><i class="bi bi-people"></i></span>
                         <div>
                             <div class="stat-number" id="stat-total-pasien">–</div>
                             <div class="stat-label">Total Pasien</div>
@@ -465,7 +465,7 @@
             <div class="col-6 col-lg-3">
                 <div class="card custom-card stat-card">
                     <div class="card-body d-flex align-items-center gap-3 p-3">
-                        <span class="stat-icon" style="background-color: #f1f5f9; color: #0f172a;"><i class="bi bi-calendar-check"></i></span>
+                        <span class="stat-icon" style="background-color: #eff6ff; color: #2563eb;"><i class="bi bi-calendar-check"></i></span>
                         <div>
                             <div class="stat-number" id="stat-kunjungan-hari-ini">–</div>
                             <div class="stat-label">Kunjungan Hari Ini</div>
@@ -487,7 +487,7 @@
             <div class="col-6 col-lg-3">
                 <div class="card custom-card stat-card">
                     <div class="card-body d-flex align-items-center gap-3 p-3">
-                        <span class="stat-icon" style="background-color: #0f172a; color: #ffffff;"><i class="bi bi-check-circle"></i></span>
+                        <span class="stat-icon" style="background-color: #d1fae5; color: #059669;"><i class="bi bi-check-circle"></i></span>
                         <div>
                             <div class="stat-number" id="stat-selesai">–</div>
                             <div class="stat-label">Selesai Hari Ini</div>
@@ -501,7 +501,7 @@
         <div class="card custom-card mb-4">
             <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h5 class="card-title-custom mb-0">
-                    <i class="bi bi-bar-chart text-dark"></i>
+                    <i class="bi bi-bar-chart text-teal"></i>
                     Kunjungan 7 Hari Terakhir
                 </h5>
                 <span class="text-muted small" id="stat-poli-tersibuk">Memuat…</span>
@@ -520,7 +520,7 @@
                 <div class="card custom-card" id="form-card">
                     <div class="card-header-custom">
                         <h5 class="card-title-custom" id="form-card-title">
-                            <i class="bi bi-person-plus text-dark" id="form-card-icon"></i>
+                            <i class="bi bi-person-plus text-teal" id="form-card-icon"></i>
                             <span>Tambah Pasien Baru</span>
                         </h5>
                     </div>
@@ -588,7 +588,7 @@
                     <div
                         class="card-header-custom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                         <h5 class="card-title-custom">
-                            <i class="bi bi-people text-dark"></i>
+                            <i class="bi bi-people text-teal"></i>
                             Daftar Pasien Terdaftar
                         </h5>
                         <div class="search-container col-md-5">
@@ -602,7 +602,7 @@
                     <div class="card-body p-4">
                         <!-- Loading Loader Spinner -->
                         <div class="loader-overlay" id="table-loader">
-                            <div class="spinner-border text-dark" role="status">
+                            <div class="spinner-border text-teal" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
                         </div>
@@ -723,7 +723,7 @@
                     icon: 'warning',
                     title: 'Sesi Berakhir',
                     text: 'Sesi login Anda telah habis atau Anda belum login. Silakan login kembali.',
-                    confirmButtonColor: '#0f172a'
+                    confirmButtonColor: '#0d9488'
                 }).then(() => {
                     window.location.href = '<?= base_url("login") ?>';
                 });
@@ -791,7 +791,7 @@
             const rincian = document.getElementById('rincian-poli');
             if (rincian) {
                 rincian.innerHTML = (d.per_poli || []).map(p =>
-                    `<span class="badge rounded-pill px-3 py-2" style="background-color: #f1f5f9; color: #0f172a; border: 1px solid #e2e8f0; font-size: 0.8rem;">${escapeHtml(p.nama_poliklinik)}: ${p.total}</span>`
+                    `<span class="badge rounded-pill px-3 py-2" style="background-color: #f0fdfa; color: #0d9488; border: 1px solid #ccfbf1; font-size: 0.8rem;">${escapeHtml(p.nama_poliklinik)}: ${p.total}</span>`
                 ).join('');
             }
 
@@ -811,7 +811,7 @@
                     datasets: [{
                         label: 'Kunjungan',
                         data: (d.grafik_7_hari || []).map(h => h.total),
-                        backgroundColor: '#0f172a',
+                        backgroundColor: '#0d9488',
                         borderRadius: 6,
                         maxBarThickness: 48,
                     }],
@@ -860,7 +860,7 @@
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${index + 1}</td>
-                    <td class="fw-semibold text-dark">${escapeHtml(pasien.nama_pasien)}</td>
+                    <td class="fw-semibold text-teal-hover">${escapeHtml(pasien.nama_pasien)}</td>
                     <td><span class="badge-rm">${escapeHtml(pasien.no_rm)}</span></td>
                     <td>
                         <div class="d-flex align-items-center flex-wrap gap-1">
@@ -953,7 +953,7 @@
             isEditMode = false;
             formCard.classList.remove('form-edit-active');
             formTitle.innerHTML = `
-                <i class="bi bi-person-plus text-dark" id="form-card-icon"></i>
+                <i class="bi bi-person-plus text-teal" id="form-card-icon"></i>
                 <span>Tambah Pasien Baru</span>
             `;
             btnSubmit.innerHTML = `<i class="bi bi-save me-1"></i> Simpan Data`;

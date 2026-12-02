@@ -7,10 +7,6 @@ tanpa refresh halaman.
 
 ## ✨ Fitur
 
-- **Tampilan putih-hitam yang bersih** di semua halaman (login, dashboard,
-  pendaftaran, laporan, portal pasien, layar antrian) — tanpa gradient
-  dan tanpa warna mencolok
-
 **Admin (petugas / loket)**
 - Dashboard pasien: tambah, edit, hapus, dan cari pasien (live search nama / No. RM)
 - Pendaftaran pasien baru ke poliklinik, lengkap dengan bukti pendaftaran yang bisa dicetak
