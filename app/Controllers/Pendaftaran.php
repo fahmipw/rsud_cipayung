@@ -2,13 +2,21 @@
 
 namespace App\Controllers;
 
+use App\Models\PasienModel;
 use App\Models\PendaftaranModel;
+use App\Models\PoliklinikModel;
 use CodeIgniter\RESTful\ResourceController;
 
 class Pendaftaran extends ResourceController
 {
     protected $modelName = 'App\Models\PendaftaranModel';
     protected $format = 'json';
+    protected $poliklinikModel;
+
+    public function __construct()
+    {
+        $this->poliklinikModel = new PoliklinikModel();
+    }
 
     /**
      * Halaman Pendaftaran (Form & List)
@@ -50,8 +58,39 @@ class Pendaftaran extends ResourceController
     }
 
     /**
+     * API: Daftar poliklinik aktif dari master data.
+     * Dipakai form pendaftaran, filter, dan laporan.
+     */
+    public function daftarPoliklinik()
+    {
+        return $this->respond([
+            'status' => 200,
+            'data'   => $this->poliklinikModel->getAktif(),
+        ]);
+    }
+
+    /**
+     * API: Cari pasien (nama / No. RM / NIK) untuk pengisi otomatis
+     * form pendaftaran. GET pendaftaran/cari-pasien?q=andi
+     */
+    public function cariPasien()
+    {
+        $keyword = trim($this->request->getGet('q') ?? '');
+        if (mb_strlen($keyword) < 2) {
+            return $this->respond(['status' => 200, 'data' => []]);
+        }
+
+        return $this->respond([
+            'status' => 200,
+            'data'   => $this->model->cariPasien($keyword),
+        ]);
+    }
+
+    /**
      * API: Ubah status satu pendaftaran (menunggu/dipanggil/selesai/batal).
      * Alur yang diizinkan dijaga di model; transisi tidak valid -> 422.
+     * Saat status menjadi 'selesai', field catatan_pemeriksaan (opsional)
+     * ikut disimpan.
      */
     public function updateStatus($id = null)
     {
@@ -62,7 +101,7 @@ class Pendaftaran extends ResourceController
             return $this->failValidationErrors(['status' => 'Status tidak valid.']);
         }
 
-        $hasil = $this->model->updateStatus((int) $id, $status);
+        $hasil = $this->model->updateStatus((int) $id, $status, $input['catatan_pemeriksaan'] ?? null);
         if (! $hasil['ok']) {
             return $this->respond(['status' => 422, 'message' => $hasil['error']], 422);
         }
@@ -70,6 +109,67 @@ class Pendaftaran extends ResourceController
         return $this->respond([
             'status'  => 200,
             'message' => 'Status pendaftaran diubah.',
+            'data'    => $hasil['data'],
+        ]);
+    }
+
+    /**
+     * API: Ubah catatan pemeriksaan. Hanya boleh saat status 'selesai'.
+     */
+    public function updateCatatan($id = null)
+    {
+        $input = $this->request->getJSON(true) ?? $this->request->getPost();
+
+        $hasil = $this->model->updateCatatan((int) $id, (string) ($input['catatan_pemeriksaan'] ?? ''));
+        if (! $hasil['ok']) {
+            return $this->respond(['status' => 422, 'message' => $hasil['error']], 422);
+        }
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Catatan pemeriksaan disimpan.',
+            'data'    => $hasil['data'],
+        ]);
+    }
+
+    /**
+     * API: Ubah data pendaftaran. Hanya boleh saat status 'menunggu'.
+     * Kalau poliklinik atau tanggal berubah, nomor antrian dihitung ulang.
+     */
+    public function update($id = null)
+    {
+        $input = $this->request->getJSON(true) ?? $this->request->getPost();
+
+        $data = [];
+        foreach (['nama_pasien', 'tanggal_lahir', 'alamat', 'jenis_kelamin', 'kode_poliklinik', 'tanggal_pendaftaran'] as $field) {
+            if (isset($input[$field])) {
+                $data[$field] = $input[$field];
+            }
+        }
+
+        if (isset($data['kode_poliklinik'])) {
+            $poli = $this->poliklinikModel
+                ->where('kode', $data['kode_poliklinik'])
+                ->where('aktif', 1)
+                ->first();
+            if (! $poli) {
+                return $this->failValidationErrors(['kode_poliklinik' => 'Poliklinik tidak ditemukan atau tidak aktif.']);
+            }
+            $data['nama_poliklinik'] = $poli['nama'];
+        }
+
+        if (isset($data['tanggal_pendaftaran']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['tanggal_pendaftaran'])) {
+            $data['tanggal_pendaftaran'] .= ' ' . date('H:i:s');
+        }
+
+        $hasil = $this->model->updatePendaftaran((int) $id, $data);
+        if (! $hasil['ok']) {
+            return $this->respond(['status' => 422, 'message' => $hasil['error']], 422);
+        }
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Pendaftaran berhasil diubah.',
             'data'    => $hasil['data'],
         ]);
     }
@@ -105,15 +205,16 @@ class Pendaftaran extends ResourceController
         $start_date = $this->request->getGet('start_date');
         $end_date = $this->request->getGet('end_date');
         $kode_poliklinik = $this->request->getGet('kode_poliklinik'); // optional filter per poli
-        
+
         $data = $this->model->getLaporanPoliklinik($kode_poliklinik, $start_date, $end_date);
-        
+
         return view('pendaftaran/laporan', [
             'laporan' => $data['laporan'],
             'data_tabel' => $data['data_tabel'],
             'start_date' => $start_date,
             'end_date' => $end_date,
-            'kode_poliklinik' => $kode_poliklinik
+            'kode_poliklinik' => $kode_poliklinik,
+            'polis' => $this->poliklinikModel->getAktif(),
         ]);
     }
 
@@ -124,9 +225,9 @@ class Pendaftaran extends ResourceController
     {
         $start_date = $this->request->getGet('start_date');
         $end_date = $this->request->getGet('end_date');
-        
+
         $statistik = $this->model->getStatistikPasien($start_date, $end_date);
-        
+
         return view('pendaftaran/laporan_pasien', [
             'statistik' => $statistik,
             'start_date' => $start_date,
@@ -153,7 +254,7 @@ class Pendaftaran extends ResourceController
     {
         $keyword = $this->request->getGet('keyword');
         $riwayat = $this->model->getRiwayatKunjungan($keyword);
-        
+
         return view('pendaftaran/riwayat', [
             'riwayat' => $riwayat,
             'keyword' => $keyword
@@ -161,11 +262,60 @@ class Pendaftaran extends ResourceController
     }
 
     /**
-     * Proses Simpan Data Pendaftaran Baru
+     * Proses Simpan Data Pendaftaran Baru.
+     *
+     * Alur yang terhubung:
+     * - Pasien dicari dari data pasien (NIK). No. RM boleh kosong untuk
+     *   pasien baru -> dibuat otomatis RM-XXXXX (pola yang sama dengan
+     *   pendaftaran akun pasien). No. RM yang diisi tidak boleh milik
+     *   pasien dengan NIK lain.
+     * - Poliklinik wajib dari master data (yang aktif).
+     * - Dalam satu transaksi: buat baris kunjungan di tabel `pasien`
+     *   (supaya pendaftaran langsung masuk riwayat kunjungan, Top 5,
+     *   dan portal pasien), lalu buat pendaftaran dengan nomor antrian
+     *   dan kunjungan_id yang menunjuk baris kunjungan itu.
      */
     public function store()
     {
         $input = $this->request->getJSON(true) ?? $this->request->getPost();
+
+        $nik = trim($input['nik'] ?? '');
+        if (strlen($nik) !== 16 || ! is_numeric($nik)) {
+            return $this->failValidationErrors(['nik' => 'NIK wajib diisi tepat 16 digit angka.']);
+        }
+
+        $poli = $this->poliklinikModel
+            ->where('kode', $input['kode_poliklinik'] ?? '')
+            ->where('aktif', 1)
+            ->first();
+        if (! $poli) {
+            return $this->failValidationErrors(['kode_poliklinik' => 'Poliklinik tidak ditemukan atau tidak aktif.']);
+        }
+        $input['nama_poliklinik'] = $poli['nama'];
+
+        // No. RM: kosong -> generate; diisi -> pastikan bukan milik NIK lain.
+        $noRm = trim($input['no_rm'] ?? '');
+        $pasienModel = new PasienModel();
+        if ($noRm === '') {
+            $noRm = $this->generateUniqueNoRm($pasienModel);
+        } else {
+            $pemilik = $pasienModel->where('no_rm', $noRm)->first();
+            if ($pemilik && $pemilik['nik'] !== $nik) {
+                return $this->failValidationErrors(['no_rm' => 'No. RM ini sudah dipakai pasien lain.']);
+            }
+        }
+        $input['no_rm'] = $noRm;
+
+        // Tanggal pendaftaran: boleh tanggal saja (Y-m-d) -> jam memakai jam sekarang.
+        $tanggal = trim($input['tanggal_pendaftaran'] ?? '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+            $tanggal .= ' ' . date('H:i:s');
+        }
+        if ($tanggal === '' || ! strtotime($tanggal)) {
+            $tanggal = date('Y-m-d H:i:s');
+        }
+        $input['tanggal_pendaftaran'] = $tanggal;
+        $tanggalHari = substr($tanggal, 0, 10);
 
         // Autogenerate if empty. Tambah suffix acak jika nomor yang
         // dihasilkan sudah dipakai (dua pendaftaran di detik yang sama),
@@ -176,20 +326,34 @@ class Pendaftaran extends ResourceController
         while ($this->model->where('no_pendaftaran', $input['no_pendaftaran'])->first()) {
             $input['no_pendaftaran'] = 'REG-' . date('YmdHis') . '-' . str_pad((string) mt_rand(0, 999), 3, '0', STR_PAD_LEFT);
         }
-        if (empty($input['tanggal_pendaftaran'])) {
-            $input['tanggal_pendaftaran'] = date('Y-m-d H:i:s');
-        }
 
-        // Nomor antrian dihitung di dalam transaksi: SELECT ... FOR UPDATE
+        $this->model->db->transStart();
+
+        // 1) Baris kunjungan di tabel pasien — inilah yang membuat
+        // pendaftaran langsung tercatat sebagai kunjungan.
+        $kunjungan = [
+            'nama_pasien'   => $input['nama_pasien'],
+            'no_rm'         => $noRm,
+            'nik'           => $nik,
+            'tgl_kunjungan' => $tanggalHari,
+        ];
+        if (! $pasienModel->insert($kunjungan)) {
+            $this->model->db->transRollback();
+
+            return $this->failValidationErrors($pasienModel->errors());
+        }
+        $input['kunjungan_id'] = $pasienModel->getInsertID();
+        $input['nik'] = $nik;
+
+        // 2) Nomor antrian dihitung di dalam transaksi: SELECT ... FOR UPDATE
         // mengunci baris poli hari itu supaya dua pendaftaran bersamaan
         // tidak mendapat nomor yang sama. Status awal selalu 'menunggu'.
-        $this->model->db->transStart();
-        $tanggal = substr($input['tanggal_pendaftaran'], 0, 10);
-        $input['nomor_antrian'] = $this->model->nomorAntrianBerikutnya($input['kode_poliklinik'], $tanggal);
+        $input['nomor_antrian'] = $this->model->nomorAntrianBerikutnya($input['kode_poliklinik'], $tanggalHari);
         $input['status'] = 'menunggu';
 
         if (!$this->model->insert($input)) {
             $this->model->db->transRollback();
+
             return $this->failValidationErrors($this->model->errors());
         }
 
@@ -205,5 +369,27 @@ class Pendaftaran extends ResourceController
             'message' => 'Pendaftaran pasien berhasil. Nomor antrian: ' . str_pad((string) $input['nomor_antrian'], 3, '0', STR_PAD_LEFT) . '.',
             'data' => $input
         ]);
+    }
+
+    /**
+     * Generate No. RM unik dengan format RM-XXXXX.
+     * Pola yang sama dengan pendaftaran akun pasien (PasienAuth).
+     */
+    private function generateUniqueNoRm(PasienModel $pasienModel)
+    {
+        $isUnique = false;
+        $newNoRm = '';
+
+        while (!$isUnique) {
+            $randomNum = str_pad(mt_rand(1, 99999), 5, '0', STR_PAD_LEFT);
+            $newNoRm = 'RM-' . $randomNum;
+
+            $check = $pasienModel->where('no_rm', $newNoRm)->first();
+            if (!$check) {
+                $isUnique = true;
+            }
+        }
+
+        return $newNoRm;
     }
 }

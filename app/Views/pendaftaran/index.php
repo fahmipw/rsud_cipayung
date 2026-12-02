@@ -77,6 +77,21 @@
             background-color: #e2e8f0;
             color: #475569;
         }
+
+        /* Hasil pencarian pasien */
+        .cari-pasien-item {
+            cursor: pointer;
+            padding: 10px 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .cari-pasien-item:hover {
+            background-color: #f0fdfa;
+        }
+
+        .cari-pasien-item:last-child {
+            border-bottom: none;
+        }
     </style>
 </head>
 
@@ -87,7 +102,7 @@
                 style="color: var(--primary-color);">
                 <i class="bi bi-hospital bg-teal text-white p-2 rounded"></i> Fahmi-RS | Pendaftaran
             </a>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 flex-wrap">
                 <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary border-0 active"><i
                         class="bi bi-person-plus"></i> Pendaftaran</a>
                 <a href="<?= base_url('pendaftaran/laporan') ?>" class="btn btn-outline-secondary border-0"><i
@@ -96,6 +111,8 @@
                         class="bi bi-people"></i> Lap. Pasien</a>
                 <a href="<?= base_url('pendaftaran/riwayat') ?>" class="btn btn-outline-secondary border-0"><i
                         class="bi bi-clock-history"></i> Riwayat</a>
+                <a href="<?= base_url('poliklinik') ?>" class="btn btn-outline-secondary border-0"><i
+                        class="bi bi-building"></i> Poliklinik</a>
             </div>
         </div>
     </header>
@@ -106,26 +123,45 @@
             <div class="col-lg-4">
                 <div class="custom-card p-4">
                     <h5 class="fw-bold mb-4"><i class="bi bi-ui-checks text-teal"></i> Form Pendaftaran Baru</h5>
+                    <!-- Cari pasien yang sudah terdaftar supaya data tidak diketik ulang -->
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Cari Pasien Terdaftar</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="cariPasien" placeholder="Nama / No. RM / NIK" autocomplete="off">
+                            <button type="button" class="btn btn-outline-secondary" id="btnPasienBaru" title="Daftarkan pasien baru yang belum ada datanya">Pasien Baru</button>
+                        </div>
+                        <div id="hasilCariPasien" class="border rounded-3 mt-1 bg-white shadow-sm" style="display:none; max-height: 220px; overflow-y: auto;"></div>
+                        <div id="pasienTerpilih" class="alert alert-success py-2 px-3 mt-2 mb-0" style="display:none;">
+                            <i class="bi bi-check-circle me-1"></i><span id="pasienTerpilihNama"></span>
+                            <button type="button" class="btn btn-link btn-sm p-0 ms-2" id="btnBatalPilih">Ganti pasien</button>
+                        </div>
+                    </div>
                     <form id="formPendaftaran">
+                        <input type="hidden" name="nik" id="inputNik">
                         <div class="mb-3">
-                            <label class="form-label text-muted small">No. Rekam Medis *</label>
-                            <input type="text" class="form-control" name="no_rm" required>
+                            <label class="form-label text-muted small">No. Rekam Medis</label>
+                            <input type="text" class="form-control" name="no_rm" id="inputNoRm" placeholder="Kosong = dibuat otomatis (RM-XXXXX)">
                         </div>
                         <div class="mb-3">
                             <label class="form-label text-muted small">Nama Pasien *</label>
-                            <input type="text" class="form-control" name="nama_pasien" required>
+                            <input type="text" class="form-control" name="nama_pasien" id="inputNama" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">NIK (16 digit) *</label>
+                            <input type="text" class="form-control" id="inputNikTampil" maxlength="16" inputmode="numeric" placeholder="3171xxxxxxxxxxxx" required>
+                            <div class="form-text">NIK dipakai untuk menghubungkan pendaftaran dengan data pasien dan portal pasien.</div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label text-muted small">Tanggal Lahir</label>
-                            <input type="date" class="form-control" name="tanggal_lahir" required>
+                            <input type="date" class="form-control" name="tanggal_lahir" id="inputTglLahir" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label text-muted small">Alamat</label>
-                            <textarea class="form-control" name="alamat" rows="2" required></textarea>
+                            <textarea class="form-control" name="alamat" id="inputAlamat" rows="2" required></textarea>
                         </div>
                         <div class="mb-3">
                             <label class="form-label text-muted small">Jenis Kelamin</label>
-                            <select class="form-select" name="jenis_kelamin">
+                            <select class="form-select" name="jenis_kelamin" id="inputJk">
                                 <option value="L">Laki-Laki</option>
                                 <option value="P">Perempuan</option>
                             </select>
@@ -134,11 +170,12 @@
                             <label class="form-label text-muted small">Poliklinik Tujuan *</label>
                             <select class="form-select" name="kode_poliklinik" id="selectPoli" required>
                                 <option value="">- Pilih Poli -</option>
-                                <option value="POL-001" data-nama="Poli Mata">Poli Mata</option>
-                                <option value="POL-002" data-nama="Poli Penyakit Dalam">Poli Penyakit Dalam</option>
-                                <option value="POL-003" data-nama="Poli Anak">Poli Anak</option>
                             </select>
-                            <input type="hidden" name="nama_poliklinik" id="namaPoli">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Tanggal Pendaftaran *</label>
+                            <input type="date" class="form-control" name="tanggal_pendaftaran" id="inputTanggal" required>
+                            <div class="form-text">Nomor antrian dihitung per poliklinik per tanggal ini.</div>
                         </div>
                         <button type="submit" class="btn btn-teal w-100 py-2 fw-semibold shadow-sm">Daftarkan
                             Pasien</button>
@@ -163,9 +200,6 @@
                         <div class="col-md-4">
                             <select class="form-select" id="filterPoli">
                                 <option value="">Semua Poliklinik</option>
-                                <option value="POL-001">Poli Mata</option>
-                                <option value="POL-002">Poli Penyakit Dalam</option>
-                                <option value="POL-003">Poli Anak</option>
                             </select>
                         </div>
                         <div class="col-md-4">
@@ -203,6 +237,58 @@
         </div>
     </main>
 
+    <!-- Modal Edit Pendaftaran (hanya saat status Menunggu) -->
+    <div class="modal fade" id="modalEdit" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Ubah Pendaftaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formEdit">
+                        <input type="hidden" id="editId">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Nama Pasien *</label>
+                            <input type="text" class="form-control" id="editNama" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Tanggal Lahir</label>
+                            <input type="date" class="form-control" id="editTglLahir" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Alamat</label>
+                            <textarea class="form-control" id="editAlamat" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Jenis Kelamin</label>
+                            <select class="form-select" id="editJk">
+                                <option value="L">Laki-Laki</option>
+                                <option value="P">Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Poliklinik Tujuan *</label>
+                            <select class="form-select" id="editPoli" required></select>
+                            <div class="form-text">Pindah poli / tanggal akan menghitung ulang nomor antrian.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Tanggal Pendaftaran *</label>
+                            <input type="date" class="form-control" id="editTanggal" required>
+                        </div>
+                    </form>
+                    <div class="alert alert-info py-2 px-3 mb-0 small">No. RM dan NIK tidak bisa diubah di sini. Kalau pasiennya salah, batalkan pendaftaran ini lalu daftarkan ulang.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-teal rounded-pill px-4" id="btnSimpanEdit">Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const CSRF_TOKEN = '<?= csrf_hash() ?>';
 
@@ -229,15 +315,97 @@
                 .replace(/'/g, "&#039;");
         }
 
-        document.getElementById('selectPoli').addEventListener('change', function () {
-            let nama = this.options[this.selectedIndex].getAttribute('data-nama');
-            document.getElementById('namaPoli').value = nama;
+        // Daftar poliklinik dari master data (bukan ditulis manual di form).
+        let DAFTAR_POLI = [];
+        async function loadPoli() {
+            let res = await fetch('<?= base_url("pendaftaran/poliklinik") ?>');
+            let result = await res.json();
+            DAFTAR_POLI = result.data || [];
+            const opsi = DAFTAR_POLI.map(p => '<option value="' + escapeHtml(p.kode) + '">' + escapeHtml(p.nama) + '</option>').join('');
+            document.getElementById('selectPoli').innerHTML = '<option value="">- Pilih Poli -</option>' + opsi;
+            document.getElementById('filterPoli').innerHTML = '<option value="">Semua Poliklinik</option>' + opsi;
+            document.getElementById('editPoli').innerHTML = opsi;
+        }
+
+        // ---- Cari pasien & isi otomatis form ----
+        let cariTimer = null;
+        const inputCari = document.getElementById('cariPasien');
+        const hasilCari = document.getElementById('hasilCariPasien');
+
+        inputCari.addEventListener('input', () => {
+            clearTimeout(cariTimer);
+            const q = inputCari.value.trim();
+            if (q.length < 2) { hasilCari.style.display = 'none'; return; }
+            cariTimer = setTimeout(async () => {
+                let res = await fetch('<?= base_url("pendaftaran/cari-pasien") ?>?q=' + encodeURIComponent(q));
+                let result = await res.json();
+                if (!result.data || result.data.length === 0) {
+                    hasilCari.innerHTML = '<div class="p-3 text-muted small">Pasien tidak ditemukan. Klik "Pasien Baru" untuk mendaftarkan pasien baru.</div>';
+                } else {
+                    hasilCari.innerHTML = result.data.map(p => {
+                        const tgl = p.tanggal_lahir ? ' · Lahir ' + escapeHtml(p.tanggal_lahir) : '';
+                        return '<div class="cari-pasien-item" data-pasien=\'' + JSON.stringify(p).replace(/'/g, "&#39;") + '\'>'
+                            + '<div class="fw-semibold">' + escapeHtml(p.nama_pasien) + '</div>'
+                            + '<div class="small text-muted">RM: ' + escapeHtml(p.no_rm) + ' · NIK: ' + escapeHtml(p.nik) + tgl + '</div>'
+                            + '</div>';
+                    }).join('');
+                    hasilCari.querySelectorAll('.cari-pasien-item').forEach(el => {
+                        el.addEventListener('click', () => pilihPasien(JSON.parse(el.getAttribute('data-pasien'))));
+                    });
+                }
+                hasilCari.style.display = 'block';
+            }, 300);
         });
+
+        function pilihPasien(p) {
+            document.getElementById('inputNik').value = p.nik;
+            document.getElementById('inputNikTampil').value = p.nik;
+            document.getElementById('inputNoRm').value = p.no_rm;
+            document.getElementById('inputNama').value = p.nama_pasien;
+            if (p.tanggal_lahir) document.getElementById('inputTglLahir').value = p.tanggal_lahir;
+            if (p.alamat) document.getElementById('inputAlamat').value = p.alamat;
+            if (p.jenis_kelamin) document.getElementById('inputJk').value = p.jenis_kelamin;
+            // Identitas pasien yang sudah terdaftar dikunci supaya tidak salah ketik.
+            document.getElementById('inputNikTampil').readOnly = true;
+            document.getElementById('inputNoRm').readOnly = true;
+            document.getElementById('inputNama').readOnly = true;
+            document.getElementById('pasienTerpilihNama').textContent = p.nama_pasien + ' (RM: ' + p.no_rm + ')';
+            document.getElementById('pasienTerpilih').style.display = 'block';
+            hasilCari.style.display = 'none';
+            inputCari.value = '';
+        }
+
+        function resetPilihanPasien() {
+            ['inputNik', 'inputNikTampil', 'inputNoRm', 'inputNama', 'inputTglLahir', 'inputAlamat'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('inputJk').value = 'L';
+            ['inputNikTampil', 'inputNoRm', 'inputNama'].forEach(id => {
+                document.getElementById(id).readOnly = false;
+            });
+            document.getElementById('pasienTerpilih').style.display = 'none';
+            hasilCari.style.display = 'none';
+            inputCari.value = '';
+        }
+
+        document.getElementById('btnPasienBaru').addEventListener('click', resetPilihanPasien);
+        document.getElementById('btnBatalPilih').addEventListener('click', resetPilihanPasien);
+
+        // NIK tampil -> NIK tersembunyi (yang dikirim ke server).
+        document.getElementById('inputNikTampil').addEventListener('input', function () {
+            document.getElementById('inputNik').value = this.value.replace(/\D/g, '');
+        });
+
+        document.getElementById('inputTanggal').valueAsDate = new Date();
 
         document.getElementById('formPendaftaran').addEventListener('submit', async (e) => {
             e.preventDefault();
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData.entries());
+            if (!/^\d{16}$/.test(data.nik || '')) {
+                Swal.fire('Error', 'NIK wajib diisi tepat 16 digit angka.', 'error');
+                return;
+            }
 
             try {
                 let res = await fetch('<?= base_url("pendaftaran/store") ?>', {
@@ -251,7 +419,7 @@
                     const detailUrl = '<?= base_url("pendaftaran/detail") ?>/' + result.data.id;
                     Swal.fire({
                         title: 'Pendaftaran Berhasil',
-                        html: 'Nomor antrian <b style="font-size:1.8rem">' + nomor + '</b><br>' + escapeHtml(result.data.nama_poliklinik),
+                        html: 'Nomor antrian <b style="font-size:1.8rem">' + nomor + '</b><br>' + escapeHtml(result.data.nama_poliklinik) + '<br><span class="small text-muted">No. RM: ' + escapeHtml(result.data.no_rm) + '</span>',
                         icon: 'success',
                         showCancelButton: true,
                         confirmButtonText: 'Cetak Bukti',
@@ -260,6 +428,8 @@
                         if (r.isConfirmed) window.open(detailUrl, '_blank');
                     });
                     e.target.reset();
+                    document.getElementById('inputTanggal').valueAsDate = new Date();
+                    resetPilihanPasien();
                     loadData();
                     loadRingkasan();
                 } else {
@@ -284,6 +454,7 @@
         function tombolAksi(item) {
             let html = '<a href="<?= base_url("pendaftaran/detail") ?>/' + item.id + '" class="btn btn-sm btn-outline-primary rounded-pill px-3">Detail</a> ';
             if (item.status === 'menunggu') {
+                html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="bukaEdit(' + item.id + ')">Edit</button> ';
                 html += '<button class="btn btn-sm btn-teal rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'dipanggil\')">Panggil</button> ';
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button>';
             } else if (item.status === 'dipanggil') {
@@ -294,11 +465,26 @@
         }
 
         async function ubahStatus(id, status) {
+            let body = { status: status };
+            // Saat selesai, tanyakan catatan pemeriksaan (boleh kosong).
+            if (status === 'selesai' && typeof Swal !== 'undefined' && Swal.fire) {
+                const r = await Swal.fire({
+                    title: 'Catatan Pemeriksaan',
+                    input: 'textarea',
+                    inputLabel: 'Diagnosa / tindakan / obat (boleh dikosongkan)',
+                    inputPlaceholder: 'Contoh: Diagnosa ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk.',
+                    showCancelButton: true,
+                    confirmButtonText: 'Simpan & Selesai',
+                    cancelButtonText: 'Batal'
+                });
+                if (!r.isConfirmed) return;
+                body.catatan_pemeriksaan = r.value || '';
+            }
             try {
                 let res = await fetch('<?= base_url("pendaftaran/status") ?>/' + id, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
-                    body: JSON.stringify({ status: status })
+                    body: JSON.stringify(body)
                 });
                 let result = await res.json();
                 if (!res.ok) {
@@ -311,6 +497,57 @@
                 Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
             }
         }
+
+        // ---- Edit pendaftaran (hanya Menunggu) ----
+        let modalEdit = null;
+        function bukaEdit(id) {
+            // Ambil data baris dari tabel yang sedang tampil.
+            fetch('<?= base_url("pendaftaran/getData") ?>?tanggal=' + document.getElementById('filterTanggal').value)
+                .then(r => r.json())
+                .then(result => {
+                    const item = (result.data || []).find(x => String(x.id) === String(id));
+                    if (!item) { Swal.fire('Error', 'Data pendaftaran tidak ditemukan.', 'error'); return; }
+                    document.getElementById('editId').value = item.id;
+                    document.getElementById('editNama').value = item.nama_pasien;
+                    document.getElementById('editTglLahir').value = item.tanggal_lahir || '';
+                    document.getElementById('editAlamat').value = item.alamat || '';
+                    document.getElementById('editJk').value = item.jenis_kelamin || 'L';
+                    document.getElementById('editPoli').value = item.kode_poliklinik;
+                    document.getElementById('editTanggal').value = (item.tanggal_pendaftaran || '').substring(0, 10);
+                    if (!modalEdit) modalEdit = new bootstrap.Modal(document.getElementById('modalEdit'));
+                    modalEdit.show();
+                });
+        }
+
+        document.getElementById('btnSimpanEdit').addEventListener('click', async () => {
+            const id = document.getElementById('editId').value;
+            const data = {
+                nama_pasien: document.getElementById('editNama').value,
+                tanggal_lahir: document.getElementById('editTglLahir').value,
+                alamat: document.getElementById('editAlamat').value,
+                jenis_kelamin: document.getElementById('editJk').value,
+                kode_poliklinik: document.getElementById('editPoli').value,
+                tanggal_pendaftaran: document.getElementById('editTanggal').value
+            };
+            try {
+                let res = await fetch('<?= base_url("pendaftaran/update") ?>/' + id, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+                    body: JSON.stringify(data)
+                });
+                let result = await res.json();
+                if (!res.ok) {
+                    Swal.fire('Error', result.message || JSON.stringify(result.messages), 'error');
+                    return;
+                }
+                modalEdit.hide();
+                Swal.fire('Berhasil', 'Pendaftaran berhasil diubah.' + (result.data.nomor_antrian ? ' Nomor antrian sekarang ' + String(result.data.nomor_antrian).padStart(3, '0') + '.' : ''), 'success');
+                loadData();
+                loadRingkasan();
+            } catch (e) {
+                Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+            }
+        });
 
         async function panggilBerikutnya(kodePoli) {
             const tanggal = document.getElementById('filterTanggal').value;
@@ -337,7 +574,7 @@
             let result = await res.json();
             let html = '';
             if (result.data.length === 0) {
-                html = '<div class="col-12"><div class="custom-card p-3 text-center text-muted">Belum ada pendaftaran untuk tanggal ini.</div></div>';
+                html = '<div class="col-12"><div class="custom-card p-3 text-center text-muted">Belum ada poliklinik aktif. Tambahkan di halaman Poliklinik.</div></div>';
             } else {
                 result.data.forEach(poli => {
                     const sedang = poli.sedang_dipanggil ? String(poli.sedang_dipanggil).padStart(3, '0') : '—';
@@ -403,6 +640,7 @@
             document.getElementById(id).addEventListener('change', () => { loadData(); loadRingkasan(); });
         });
 
+        loadPoli();
         loadData();
         loadRingkasan();
     </script>

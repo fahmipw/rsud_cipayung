@@ -486,6 +486,68 @@
                         <?php endif; ?>
                     </div>
                 </div>
+
+                <!-- Pendaftaran & Antrian Saya -->
+                <div class="card custom-card mt-4">
+                    <div class="card-header-custom d-flex justify-content-between align-items-center">
+                        <h5 class="card-title-custom">
+                            <i class="bi bi-ticket-detailed text-teal" style="color: var(--primary-color);"></i>
+                            Pendaftaran &amp; Antrian Saya
+                        </h5>
+                        <span class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill"
+                            style="font-size: 0.8rem;">
+                            Terbaru Dulu
+                        </span>
+                    </div>
+                    <div class="card-body p-4">
+                        <?php if (empty($pendaftaran)): ?>
+                            <div class="empty-state">
+                                <i class="bi bi-ticket-detailed empty-state-icon"></i>
+                                <h6 class="empty-state-title">Belum Ada Pendaftaran</h6>
+                                <p class="empty-state-desc">Anda belum terdaftar di poliklinik mana pun. Silakan datang ke loket pendaftaran Fahmi-RS.</p>
+                            </div>
+                        <?php else: ?>
+                            <?php
+                            $statusWarna = [
+                                'menunggu' => ['bg' => '#fef3c7', 'fg' => '#92400e', 'label' => 'Menunggu'],
+                                'dipanggil' => ['bg' => '#dbeafe', 'fg' => '#1e40af', 'label' => 'Dipanggil'],
+                                'selesai'  => ['bg' => '#d1fae5', 'fg' => '#065f46', 'label' => 'Selesai'],
+                                'batal'    => ['bg' => '#e2e8f0', 'fg' => '#475569', 'label' => 'Batal'],
+                            ];
+                            ?>
+                            <?php foreach ($pendaftaran as $daftar): ?>
+                                <?php $st = $statusWarna[$daftar['status']] ?? $statusWarna['menunggu']; ?>
+                                <div class="border rounded-4 p-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div>
+                                            <div class="fw-bold" style="font-size: 1.05rem;"><?= esc($daftar['nama_poliklinik']) ?></div>
+                                            <div class="text-muted small">
+                                                <i class="bi bi-calendar-event me-1"></i><?= date('d-m-Y H:i', strtotime($daftar['tanggal_pendaftaran'])) ?>
+                                                <span class="ms-2"><i class="bi bi-hash me-1"></i><?= esc($daftar['no_pendaftaran']) ?></span>
+                                            </div>
+                                            <?php if (!empty($daftar['catatan_pemeriksaan'])): ?>
+                                                <div class="small mt-2 p-2 rounded-3" style="background-color: #f0fdfa;">
+                                                    <i class="bi bi-clipboard2-pulse me-1"></i><strong>Catatan pemeriksaan:</strong>
+                                                    <?= nl2br(esc($daftar['catatan_pemeriksaan'])) ?>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="text-end flex-shrink-0">
+                                            <div class="small text-muted">Nomor Antrian</div>
+                                            <div class="fw-bold" style="font-size: 1.6rem; color: var(--primary-color); line-height: 1;">
+                                                <?= $daftar['nomor_antrian'] ? str_pad($daftar['nomor_antrian'], 3, '0', STR_PAD_LEFT) : '—' ?>
+                                            </div>
+                                            <span class="badge rounded-pill px-3 py-1 fw-medium mt-1"
+                                                style="background-color: <?= $st['bg'] ?>; color: <?= $st['fg'] ?>; font-size: 0.78rem;">
+                                                <?= $st['label'] ?>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
             </div>
 
         </div>

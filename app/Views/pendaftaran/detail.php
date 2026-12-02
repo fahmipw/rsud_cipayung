@@ -89,6 +89,10 @@
                                 <div class="fw-bold fs-5 text-primary"><?= esc($pendaftaran['no_rm']) ?></div>
                             </div>
                             <div class="col-md-6">
+                                <small class="text-muted">NIK</small>
+                                <div class="fw-semibold"><?= esc($pendaftaran['nik'] ?? '-') ?></div>
+                            </div>
+                            <div class="col-md-6">
                                 <small class="text-muted">Jenis Kelamin</small>
                                 <div class="fw-semibold">
                                     <?= $pendaftaran['jenis_kelamin'] == 'L' ? 'Laki-Laki' : 'Perempuan' ?>
@@ -111,6 +115,23 @@
                         <h2 class="fw-bold mb-0"><?= esc($pendaftaran['nama_poliklinik']) ?></h2>
                     </div>
 
+                    <!-- Catatan pemeriksaan: terisi saat status menjadi Selesai -->
+                    <div class="border rounded-4 p-4 mt-4 text-start">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-clipboard2-pulse"></i> Catatan Pemeriksaan</h6>
+                        <?php if (!empty($pendaftaran['catatan_pemeriksaan'])): ?>
+                            <p class="mb-3"><?= nl2br(esc($pendaftaran['catatan_pemeriksaan'])) ?></p>
+                        <?php else: ?>
+                            <p class="text-muted mb-3">Belum ada catatan pemeriksaan.</p>
+                        <?php endif; ?>
+                        <?php if (($pendaftaran['status'] ?? '') === 'selesai'): ?>
+                            <textarea class="form-control mb-2" id="inputCatatan" rows="3" placeholder="Diagnosa / tindakan / obat"><?= esc($pendaftaran['catatan_pemeriksaan'] ?? '') ?></textarea>
+                            <button type="button" class="btn btn-teal btn-sm rounded-pill px-3" id="btnSimpanCatatan" style="background-color: var(--primary-color); color: white;">Simpan Catatan</button>
+                            <span id="catatanMsg" class="small text-muted ms-2"></span>
+                        <?php else: ?>
+                            <p class="text-muted small mb-0">Catatan bisa diisi setelah status pendaftaran menjadi Selesai.</p>
+                        <?php endif; ?>
+                    </div>
+
                     <div class="text-center mt-5">
                         <button onclick="window.print()" class="btn btn-primary rounded-pill px-4 shadow-sm">
                             <i class="bi bi-printer me-2"></i> Cetak Bukti Pendaftaran
@@ -120,6 +141,31 @@
             </div>
         </div>
     </main>
+    <script>
+        const CSRF_TOKEN = '<?= csrf_hash() ?>';
+        const btnCatatan = document.getElementById('btnSimpanCatatan');
+        if (btnCatatan) {
+            btnCatatan.addEventListener('click', async () => {
+                const msg = document.getElementById('catatanMsg');
+                msg.textContent = 'Menyimpan...';
+                try {
+                    let res = await fetch('<?= base_url("pendaftaran/catatan") ?>/<?= $pendaftaran['id'] ?>', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+                        body: JSON.stringify({ catatan_pemeriksaan: document.getElementById('inputCatatan').value })
+                    });
+                    let result = await res.json();
+                    if (!res.ok) {
+                        msg.textContent = result.message || 'Gagal menyimpan catatan.';
+                        return;
+                    }
+                    location.reload();
+                } catch (e) {
+                    msg.textContent = 'Terjadi kesalahan sistem.';
+                }
+            });
+        }
+    </script>
 </body>
 
 </html>

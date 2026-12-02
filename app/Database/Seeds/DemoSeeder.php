@@ -57,16 +57,52 @@ class DemoSeeder extends Seeder
         // Nomor antrian urut per poli dan status dibuat beragam supaya
         // demo langsung memperlihatkan alur antrian (menunggu/dipanggil/
         // selesai). Semua pendaftaran demo bertanggal 2026-12-01.
+        // Setiap pendaftaran terhubung ke data pasien (nik) dan ke baris
+        // kunjungannya di tabel pasien (kunjungan_id) — kalau baris
+        // kunjungan untuk tanggal itu belum ada, dibuatkan.
         $registrations = [
-            ['no_pendaftaran' => 'REG-20261201090001', 'nomor_antrian' => 1, 'status' => 'dipanggil', 'no_rm' => 'RM-00001', 'nama_pasien' => 'Andi Pratama', 'tanggal_lahir' => '1990-01-01', 'alamat' => 'Jl. Contoh No. 1, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-001', 'nama_poliklinik' => 'Poli Umum', 'tanggal_pendaftaran' => '2026-12-01 09:00:00'],
-            ['no_pendaftaran' => 'REG-20261201090002', 'nomor_antrian' => 1, 'status' => 'menunggu', 'no_rm' => 'RM-00002', 'nama_pasien' => 'Siti Rahma',   'tanggal_lahir' => '1992-02-02', 'alamat' => 'Jl. Contoh No. 2, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'P', 'kode_poliklinik' => 'POL-002', 'nama_poliklinik' => 'Poli Gigi',  'tanggal_pendaftaran' => '2026-12-01 09:05:00'],
-            ['no_pendaftaran' => 'REG-20261201090003', 'nomor_antrian' => 1, 'status' => 'selesai', 'no_rm' => 'RM-00003', 'nama_pasien' => 'Budi Hartono', 'tanggal_lahir' => '1993-03-03', 'alamat' => 'Jl. Contoh No. 3, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-003', 'nama_poliklinik' => 'Poli Anak',  'tanggal_pendaftaran' => '2026-12-01 09:10:00'],
+            ['no_pendaftaran' => 'REG-20261201090001', 'nomor_antrian' => 1, 'status' => 'dipanggil', 'no_rm' => 'RM-00001', 'nik' => '3171010101900001', 'nama_pasien' => 'Andi Pratama', 'tanggal_lahir' => '1990-01-01', 'alamat' => 'Jl. Contoh No. 1, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-001', 'nama_poliklinik' => 'Poli Umum', 'tanggal_pendaftaran' => '2026-12-01 09:00:00'],
+            ['no_pendaftaran' => 'REG-20261201090002', 'nomor_antrian' => 1, 'status' => 'menunggu', 'no_rm' => 'RM-00002', 'nik' => '3171010202920002', 'nama_pasien' => 'Siti Rahma',   'tanggal_lahir' => '1992-02-02', 'alamat' => 'Jl. Contoh No. 2, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'P', 'kode_poliklinik' => 'POL-002', 'nama_poliklinik' => 'Poli Gigi',  'tanggal_pendaftaran' => '2026-12-01 09:05:00'],
+            ['no_pendaftaran' => 'REG-20261201090003', 'nomor_antrian' => 1, 'status' => 'selesai', 'no_rm' => 'RM-00003', 'nik' => '3171010303930003', 'nama_pasien' => 'Budi Hartono', 'tanggal_lahir' => '1993-03-03', 'alamat' => 'Jl. Contoh No. 3, Cipayung, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-003', 'nama_poliklinik' => 'Poli Anak',  'tanggal_pendaftaran' => '2026-12-01 09:10:00', 'catatan_pemeriksaan' => 'Diagnosa: ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk.'],
         ];
         foreach ($registrations as $row) {
             $row['created_at'] = $row['tanggal_pendaftaran'];
             $row['updated_at'] = $row['tanggal_pendaftaran'];
             if (! $this->db->table('pendaftaran')->where('no_pendaftaran', $row['no_pendaftaran'])->get()->getRow()) {
+                // Pastikan ada baris kunjungan di tabel pasien untuk
+                // pendaftaran ini, lalu tautkan lewat kunjungan_id.
+                $tglKunjungan = substr($row['tanggal_pendaftaran'], 0, 10);
+                $kunjungan = $this->db->table('pasien')
+                    ->where('nik', $row['nik'])
+                    ->where('tgl_kunjungan', $tglKunjungan)
+                    ->get()->getRow();
+                if (! $kunjungan) {
+                    $this->db->table('pasien')->insert([
+                        'nama_pasien'   => $row['nama_pasien'],
+                        'no_rm'         => $row['no_rm'],
+                        'nik'           => $row['nik'],
+                        'tgl_kunjungan' => $tglKunjungan,
+                    ]);
+                    $row['kunjungan_id'] = $this->db->insertID();
+                } else {
+                    $row['kunjungan_id'] = $kunjungan->id;
+                }
                 $this->db->table('pendaftaran')->insert($row);
+            }
+        }
+
+        // Master data poliklinik demo (dipakai form, filter, ringkasan).
+        $sekarang = date('Y-m-d H:i:s');
+        foreach ([
+            ['kode' => 'POL-001', 'nama' => 'Poli Umum'],
+            ['kode' => 'POL-002', 'nama' => 'Poli Gigi'],
+            ['kode' => 'POL-003', 'nama' => 'Poli Anak'],
+        ] as $poli) {
+            if (! $this->db->table('poliklinik')->where('kode', $poli['kode'])->get()->getRow()) {
+                $poli['aktif'] = 1;
+                $poli['created_at'] = $sekarang;
+                $poli['updated_at'] = $sekarang;
+                $this->db->table('poliklinik')->insert($poli);
             }
         }
     }

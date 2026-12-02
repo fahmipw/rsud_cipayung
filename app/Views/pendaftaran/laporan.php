@@ -52,9 +52,9 @@
                         <label class="form-label text-muted small mb-1">Poliklinik (Opsional)</label>
                         <select name="kode_poliklinik" class="form-select">
                             <option value="">- Semua Poli -</option>
-                            <option value="POL-001" <?= $kode_poliklinik == 'POL-001' ? 'selected' : '' ?>>Poli Mata</option>
-                            <option value="POL-002" <?= $kode_poliklinik == 'POL-002' ? 'selected' : '' ?>>Poli Penyakit Dalam</option>
-                            <option value="POL-003" <?= $kode_poliklinik == 'POL-003' ? 'selected' : '' ?>>Poli Anak</option>
+                            <?php foreach (($polis ?? []) as $poli): ?>
+                            <option value="<?= esc($poli['kode']) ?>" <?= $kode_poliklinik == $poli['kode'] ? 'selected' : '' ?>><?= esc($poli['nama']) ?></option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="d-flex gap-2">

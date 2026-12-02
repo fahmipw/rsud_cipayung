@@ -25,13 +25,22 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->get('pendaftaran', 'Pendaftaran::index');
     $routes->get('pendaftaran/getData', 'Pendaftaran::getData');
     $routes->get('pendaftaran/antrian', 'Pendaftaran::antrianHariIni');
+    $routes->get('pendaftaran/poliklinik', 'Pendaftaran::daftarPoliklinik');
+    $routes->get('pendaftaran/cari-pasien', 'Pendaftaran::cariPasien');
     $routes->post('pendaftaran/status/(:num)', 'Pendaftaran::updateStatus/$1');
+    $routes->post('pendaftaran/catatan/(:num)', 'Pendaftaran::updateCatatan/$1');
+    $routes->post('pendaftaran/update/(:num)', 'Pendaftaran::update/$1');
     $routes->post('pendaftaran/panggil-berikutnya/(:segment)', 'Pendaftaran::panggilBerikutnya/$1');
     $routes->get('pendaftaran/laporan', 'Pendaftaran::laporan');
     $routes->get('pendaftaran/laporan-pasien', 'Pendaftaran::laporan_pasien');
     $routes->get('pendaftaran/riwayat', 'Pendaftaran::riwayat');
     $routes->get('pendaftaran/detail/(:num)', 'Pendaftaran::detail/$1');
     $routes->post('pendaftaran/store', 'Pendaftaran::store');
+
+    // Master Data Poliklinik
+    $routes->get('poliklinik', 'Poliklinik::index');
+    $routes->post('poliklinik/store', 'Poliklinik::store');
+    $routes->post('poliklinik/toggle/(:num)', 'Poliklinik::toggle/$1');
 });
 
 // Rute yang memerlukan login Pasien (terproteksi filter pasien_auth)

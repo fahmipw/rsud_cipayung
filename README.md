@@ -17,13 +17,33 @@ tanpa refresh halaman.
   petugas bisa memanggil pasien berikutnya per poliklinik dari halaman
   pendaftaran, dan bukti pendaftaran menampilkan nomor antrian besar beserta
   statusnya
+- **Pendaftaran terhubung ke data pasien:** form pendaftaran bisa mencari
+  pasien yang sudah terdaftar (nama / No. RM / NIK) dan mengisi otomatis —
+  tidak perlu ketik ulang dan tidak ada lagi data ganda. Pasien baru boleh
+  dikosongkan No. RM-nya — dibuat otomatis `RM-XXXXX`. Setiap pendaftaran
+  langsung tercatat sebagai kunjungan di tabel `pasien`, jadi langsung masuk
+  riwayat kunjungan, Top 5, dan laporan pasien
+- **Edit pendaftaran:** pendaftaran yang masih `menunggu` bisa diubah
+  (nama, tanggal lahir, alamat, jenis kelamin, poli, tanggal). Pindah poli
+  atau tanggal menghitung ulang nomor antrian; baris kunjungan terkait ikut
+  diperbarui. Pendaftaran yang dibatalkan ikut menghapus kunjungan yang
+  dibuatnya (batal bukan kunjungan)
+- **Catatan pemeriksaan:** saat status menjadi `selesai`, petugas bisa
+  menuliskan diagnosa / tindakan / obat. Catatan tampil di bukti pendaftaran
+  dan di portal pasien, dan bisa diubah dari halaman detail
+- **Master data poliklinik:** daftar poli (Poli Umum, Poli Gigi, Poli Anak)
+  disimpan di tabel `poliklinik` dan dikelola dari halaman **Poliklinik**
+  (tambah poli, aktif/nonaktif) — form pendaftaran, filter, ringkasan
+  antrian, dan laporan semuanya membaca dari satu sumber yang sama
 - Laporan per poliklinik dan laporan per pasien (filter rentang tanggal)
 - Riwayat kunjungan pasien (cari berdasarkan nama / No. RM)
 - REST API JSON `/api/pasien` (CRUD + top-visits), terlindungi login admin
 
 **Pasien**
 - Registrasi akun portal pasien (terhubung ke data pasien berdasarkan NIK)
-- Login portal pasien, lalu melihat profil dan riwayat kunjungannya sendiri
+- Login portal pasien, lalu melihat profil, riwayat kunjungannya sendiri,
+  **dan pendaftaran & antriannya sendiri** (nomor antrian, poliklinik,
+  status, catatan pemeriksaan)
 
 **Keamanan**
 - Login admin memakai akun di database (`admins`) dengan password hash bcrypt —
@@ -40,7 +60,8 @@ tanpa refresh halaman.
 | --- | --- |
 | `pasien` | nama, No. RM, NIK (16 digit), tanggal kunjungan. Satu baris = satu kunjungan |
 | `pasien_akun` | akun portal pasien: username, email, password (hash), terhubung ke `pasien` |
-| `pendaftaran` | No. pendaftaran (unik), nomor antrian (urut per poli per hari), status (menunggu/dipanggil/selesai/batal), No. RM, nama, tanggal lahir, alamat, jenis kelamin, kode & nama poliklinik, tanggal pendaftaran |
+| `pendaftaran` | No. pendaftaran (unik), nomor antrian (urut per poli per hari), status (menunggu/dipanggil/selesai/batal), No. RM, NIK, kunjungan_id (tautan ke baris kunjungan di `pasien`), nama, tanggal lahir, alamat, jenis kelamin, kode & nama poliklinik, catatan pemeriksaan, tanggal pendaftaran |
+| `poliklinik` | master data poliklinik: kode (unik), nama, aktif |
 | `admins` | akun admin: username (unik), password (hash) |
 
 ## 🛠️ Persyaratan
@@ -75,9 +96,13 @@ database.default.port = 3306
    php spark migrate
    php spark db:seed AdminSeeder
    php spark db:seed DemoSeeder
+   php spark db:seed PoliklinikSeeder
    ```
    `AdminSeeder` membuat akun admin awal, `DemoSeeder` mengisi data pasien,
-   pendaftaran, dan satu akun portal pasien demo (semua data fiktif).
+   pendaftaran, dan satu akun portal pasien demo (semua data fiktif),
+   `PoliklinikSeeder` mengisi master data poliklinik (Poli Umum, Poli Gigi,
+   Poli Anak). `DemoSeeder` juga memastikan ketiga poli itu ada, jadi
+   `PoliklinikSeeder` boleh dilewati kalau `DemoSeeder` sudah dijalankan.
 
    Alternatif: import file `db_fahmi_rs.sql` di phpMyAdmin untuk membuat
    tabel beserta data demo (akun admin dan akun pasien demo tetap dibuat
@@ -112,7 +137,19 @@ Server aktif di 👉 **`http://localhost:8080`**
    Klik **Panggil Berikutnya** di kartu poliklinik — pasien pertama berubah
    jadi `Dipanggil`; klik **Selesai** untuk menandainya selesai.
    Ubah filter tanggal / poli / status untuk melihat antrian lain.
-6. **Laporan & riwayat:** buka `/pendaftaran/laporan` dan
+6. **Alur yang terhubung:** di form pendaftaran, ketik "Andi" di kotak
+   Cari Pasien — pilih Andi Pratama, dan form terisi otomatis dari datanya.
+   Daftarkan pasien baru tanpa mengisi No. RM — No. RM dibuat otomatis.
+   Setelah mendaftar, cek dashboard: kunjungan pasien itu bertambah, dan
+   login sebagai `andi_pratama` — pendaftaran dan nomor antriannya tampil
+   di portal pasien.
+7. **Edit & catatan:** pendaftaran yang masih `Menunggu` punya tombol
+   **Edit** — ubah polinya dan nomor antriannya dihitung ulang. Saat klik
+   **Selesai**, isi catatan pemeriksaan; catatan tampil di detail
+   pendaftaran dan di portal pasien.
+8. **Kelola poli:** buka `/poliklinik` — tambah poli baru (mis. POL-004
+   Poli Kulit), dan poli itu langsung muncul di form pendaftaran.
+9. **Laporan & riwayat:** buka `/pendaftaran/laporan` dan
    `/pendaftaran/riwayat`.
 
 ## ⚠️ Troubleshooting

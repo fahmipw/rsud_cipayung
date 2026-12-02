@@ -13,8 +13,10 @@ class PendaftaranModel extends Model
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
     protected $allowedFields    = [
-        'no_pendaftaran', 'nomor_antrian', 'status', 'no_rm', 'nama_pasien', 'tanggal_lahir',
+        'no_pendaftaran', 'nomor_antrian', 'status', 'no_rm', 'nik', 'kunjungan_id',
+        'nama_pasien', 'tanggal_lahir',
         'alamat', 'jenis_kelamin', 'kode_poliklinik', 'nama_poliklinik',
+        'catatan_pemeriksaan',
         'tanggal_pendaftaran'
     ];
 
@@ -29,12 +31,15 @@ class PendaftaranModel extends Model
         'nomor_antrian'       => 'permit_empty|integer|greater_than[0]',
         'status'              => 'required|in_list[menunggu,dipanggil,selesai,batal]',
         'no_rm'               => 'required|max_length[50]',
+        'nik'                 => 'permit_empty|numeric|exact_length[16]',
+        'kunjungan_id'        => 'permit_empty|integer',
         'nama_pasien'         => 'required|max_length[255]',
         'tanggal_lahir'       => 'required|valid_date[Y-m-d]',
         'alamat'              => 'required',
         'jenis_kelamin'       => 'required|in_list[L,P]',
         'kode_poliklinik'     => 'required|max_length[50]',
         'nama_poliklinik'     => 'required|max_length[100]',
+        'catatan_pemeriksaan' => 'permit_empty',
         'tanggal_pendaftaran' => 'required|valid_date[Y-m-d H:i:s]',
     ];
     protected $validationMessages   = [
@@ -239,14 +244,17 @@ class PendaftaranModel extends Model
     /**
      * Ringkasan antrian per poliklinik untuk satu tanggal: jumlah per
      * status, nomor yang sedang dipanggil, dan nomor antrian berikutnya.
+     *
+     * Daftar poli dibaca dari tabel master `poliklinik` (yang aktif),
+     * supaya poli yang hari itu belum ada pendaftarannya tetap tampil
+     * dengan angka 0 — bukan hilang dari ringkasan.
      */
     public function getRingkasanAntrian(string $tanggal): array
     {
-        $polis = $this->db->table($this->table)
-            ->select('kode_poliklinik, nama_poliklinik')
-            ->where('DATE(tanggal_pendaftaran)', $tanggal)
-            ->groupBy('kode_poliklinik, nama_poliklinik')
-            ->orderBy('kode_poliklinik', 'ASC')
+        $polis = $this->db->table('poliklinik')
+            ->select('kode AS kode_poliklinik, nama AS nama_poliklinik')
+            ->where('aktif', 1)
+            ->orderBy('kode', 'ASC')
             ->get()->getResultArray();
 
         $ringkasan = [];
@@ -324,10 +332,17 @@ class PendaftaranModel extends Model
 
     /**
      * Ubah status pendaftaran dengan menjaga alur yang diizinkan.
+     * - Saat menjadi 'selesai', catatan pemeriksaan (kalau diisi) ikut
+     *   disimpan.
+     * - Saat menjadi 'batal', baris kunjungan di tabel `pasien` yang
+     *   dibuat oleh pendaftaran ini ikut dihapus — pendaftaran yang
+     *   dibatalkan bukan kunjungan, jadi tidak boleh muncul di riwayat.
+     *   Aman: kunjungan_id selalu menunjuk baris kunjungan yang dibuat
+     *   saat store, bukan baris yang ditunjuk akun pasien.
      * Kembalikan ['ok' => bool, 'data' => row] atau ['ok' => false,
      * 'error' => pesan].
      */
-    public function updateStatus(int $id, string $statusBaru): array
+    public function updateStatus(int $id, string $statusBaru, ?string $catatan = null): array
     {
         $row = $this->find($id);
         if (! $row) {
@@ -344,8 +359,149 @@ class PendaftaranModel extends Model
             return ['ok' => false, 'error' => "Status tidak bisa diubah dari '{$statusLama}' ke '{$statusBaru}'."];
         }
 
-        $this->update($id, ['status' => $statusBaru]);
+        $update = ['status' => $statusBaru];
+        if ($statusBaru === 'selesai' && $catatan !== null) {
+            $update['catatan_pemeriksaan'] = $catatan;
+        }
+        if ($statusBaru === 'batal' && ! empty($row['kunjungan_id'])) {
+            $this->db->table('pasien')->where('id', $row['kunjungan_id'])->delete();
+            $update['kunjungan_id'] = null;
+        }
+
+        $this->update($id, $update);
 
         return ['ok' => true, 'data' => $this->find($id)];
+    }
+
+    /**
+     * Ubah catatan pemeriksaan. Hanya boleh saat status sudah 'selesai'.
+     */
+    public function updateCatatan(int $id, string $catatan): array
+    {
+        $row = $this->find($id);
+        if (! $row) {
+            return ['ok' => false, 'error' => 'Pendaftaran tidak ditemukan.'];
+        }
+        if (($row['status'] ?? '') !== 'selesai') {
+            return ['ok' => false, 'error' => 'Catatan pemeriksaan hanya bisa diisi setelah status Selesai.'];
+        }
+
+        $this->update($id, ['catatan_pemeriksaan' => $catatan]);
+
+        return ['ok' => true, 'data' => $this->find($id)];
+    }
+
+    /**
+     * Ubah data pendaftaran. Hanya boleh saat status masih 'menunggu'
+     * (sebelum dipanggil), supaya nomor antrian yang sudah dipanggil
+     * tidak berubah di tengah jalan.
+     *
+     * Kalau poliklinik atau tanggal berubah, nomor antrian dihitung
+     * ulang untuk poli + tanggal yang baru. Baris kunjungan di tabel
+     * `pasien` yang terhubung ikut diperbarui (nama, tanggal).
+     */
+    public function updatePendaftaran(int $id, array $data): array
+    {
+        $row = $this->find($id);
+        if (! $row) {
+            return ['ok' => false, 'error' => 'Pendaftaran tidak ditemukan.'];
+        }
+        if (($row['status'] ?? 'menunggu') !== 'menunggu') {
+            return ['ok' => false, 'error' => 'Pendaftaran hanya bisa diubah saat status masih Menunggu.'];
+        }
+
+        $poliBerubah = isset($data['kode_poliklinik']) && $data['kode_poliklinik'] !== $row['kode_poliklinik'];
+        $tanggalBerubah = isset($data['tanggal_pendaftaran'])
+            && substr($data['tanggal_pendaftaran'], 0, 10) !== substr($row['tanggal_pendaftaran'], 0, 10);
+
+        $this->db->transStart();
+
+        if ($poliBerubah || $tanggalBerubah) {
+            $tanggal = substr($data['tanggal_pendaftaran'], 0, 10);
+            $data['nomor_antrian'] = $this->nomorAntrianBerikutnya($data['kode_poliklinik'], $tanggal);
+        }
+
+        if (! $this->update($id, $data)) {
+            $this->db->transRollback();
+
+            return ['ok' => false, 'error' => 'Gagal menyimpan perubahan.', 'errors' => $this->errors()];
+        }
+
+        // Sinkronkan baris kunjungan terkait di tabel pasien.
+        if (! empty($row['kunjungan_id'])) {
+            $this->db->table('pasien')->where('id', $row['kunjungan_id'])->update([
+                'nama_pasien'   => $data['nama_pasien'] ?? $row['nama_pasien'],
+                'tgl_kunjungan' => substr($data['tanggal_pendaftaran'] ?? $row['tanggal_pendaftaran'], 0, 10),
+            ]);
+        }
+
+        $this->db->transComplete();
+
+        if (! $this->db->transStatus()) {
+            return ['ok' => false, 'error' => 'Gagal menyimpan perubahan.'];
+        }
+
+        return ['ok' => true, 'data' => $this->find($id)];
+    }
+
+    // -----------------------------------------------------------------
+    // Keterhubungan dengan data pasien
+    // -----------------------------------------------------------------
+
+    /**
+     * Cari pasien berdasarkan nama / No. RM / NIK untuk pengisi otomatis
+     * form pendaftaran. Satu orang dikembalikan sekali (per NIK), memakai
+     * baris kunjungan terakhirnya.
+     *
+     * Tabel pasien tidak menyimpan tanggal lahir, alamat, dan jenis
+     * kelamin — tiga field itu diambil dari pendaftaran terakhir pasien
+     * tersebut kalau ada, supaya form terisi selengkap mungkin.
+     */
+    public function cariPasien(string $keyword): array
+    {
+        $rows = $this->db->table('pasien')
+            ->groupStart()
+                ->like('nama_pasien', $keyword)
+                ->orLike('no_rm', $keyword)
+                ->orLike('nik', $keyword)
+            ->groupEnd()
+            ->orderBy('tgl_kunjungan', 'DESC')
+            ->limit(30)
+            ->get()->getResultArray();
+
+        $hasil = [];
+        foreach ($rows as $r) {
+            if (isset($hasil[$r['nik']])) {
+                continue;
+            }
+            $terakhir = $this->where('nik', $r['nik'])
+                ->orderBy('tanggal_pendaftaran', 'DESC')
+                ->first();
+            $hasil[$r['nik']] = [
+                'nik'                   => $r['nik'],
+                'no_rm'                 => $r['no_rm'],
+                'nama_pasien'           => $r['nama_pasien'],
+                'tanggal_lahir'         => $terakhir['tanggal_lahir'] ?? null,
+                'alamat'                => $terakhir['alamat'] ?? null,
+                'jenis_kelamin'         => $terakhir['jenis_kelamin'] ?? null,
+                'tgl_kunjungan_terakhir' => $r['tgl_kunjungan'],
+            ];
+            if (count($hasil) >= 10) {
+                break;
+            }
+        }
+
+        return array_values($hasil);
+    }
+
+    /**
+     * Semua pendaftaran satu pasien (berdasarkan NIK), terbaru dulu.
+     * Dipakai portal pasien ("Pendaftaran & Antrian Saya").
+     */
+    public function getPendaftaranByNik(string $nik): array
+    {
+        return $this->where('nik', $nik)
+            ->orderBy('tanggal_pendaftaran', 'DESC')
+            ->findAll();
     }
 }

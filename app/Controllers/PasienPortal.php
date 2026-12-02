@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\PasienModel;
 use App\Models\PasienAkunModel;
+use App\Models\PendaftaranModel;
 
 class PasienPortal extends BaseController
 {
@@ -41,9 +42,15 @@ class PasienPortal extends BaseController
             ->orderBy('tgl_kunjungan', 'DESC')
             ->findAll();
 
+        // Ambil pendaftaran & antrian pasien berdasarkan NIK — karena
+        // pendaftaran kini membuat baris kunjungan, riwayat di atas sudah
+        // mencakupnya; daftar ini menambahkan nomor antrian + status.
+        $pendaftaran = (new PendaftaranModel())->getPendaftaranByNik($nik);
+
         $data = [
             'pasien' => $pasien,
             'visits' => $visits,
+            'pendaftaran' => $pendaftaran,
             'username' => session()->get('patientUsername'),
             'email' => session()->get('patientEmail')
         ];
