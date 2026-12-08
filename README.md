@@ -35,6 +35,20 @@ tanpa refresh halaman.
   berhasil mendaftar) — nomor besar, nama, No. RM, poli, waktu daftar, dan
   estimasi waktu tunggu (± menit dan jumlah antrean di depan, dihitung dari
   durasi rata-rata per pasien di poliklinik itu)
+- **Bukti pendaftaran cetak (1 lembar A4):** dari tombol **Bukti** di tabel
+  pendaftaran (samping tombol Tiket) atau dari halaman detail — kop
+  Fahmi-Klinik, No. Pendaftaran, nomor antrean berhuruf, nama, No. RM, NIK,
+  tanggal lahir, jenis kelamin, alamat, No. HP, alergi, poliklinik, waktu
+  daftar, status, badge Jalur Prioritas bila prioritas, dan estimasi tunggu;
+  bawahnya kolom tanda tangan Petugas dan Pasien. Dicetak lewat tombol
+  **Cetak Bukti** (URL: `/pendaftaran/bukti/{id}`)
+- **Daftar Pendaftaran Hari Ini realtime:** tabel, kartu ringkasan, dan
+  seksi Check-In Janji Temu Hari Ini diperbarui otomatis tiap 5 detik
+  dengan filter yang sedang dipilih (tanggal/poli/status) — tanpa reload
+  halaman. Pembaruan dijeda otomatis saat ada modal atau dialog terbuka,
+  saat pengguna sedang mengisi form pendaftaran, atau saat tab tidak aktif;
+  tombol **Jeda / Lanjutkan** di samping indikator "Terakhir: HH:MM:SS WIB"
+  menjeda atau melanjutkan pembaruan manual
 - **Jalur prioritas:** pendaftaran bisa dicentang sebagai prioritas (lansia
   ≥60 thn, ibu hamil, disabilitas) — pasien prioritas dipanggil lebih dulu
   dari pasien reguler di poliklinik yang sama, dan ditandai badge

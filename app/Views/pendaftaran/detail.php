@@ -291,8 +291,11 @@
                                 <i class="bi bi-printer me-2"></i> Cetak Tiket Antrean
                             </a>
                         <?php endif; ?>
+                        <a href="<?= base_url('pendaftaran/bukti') ?>/<?= $pendaftaran['id'] ?>" target="_blank" class="btn btn-primary rounded-pill px-4 shadow-sm me-2" style="background-color: var(--primary-color); border-color: var(--primary-color);">
+                            <i class="bi bi-file-earmark-text me-2"></i> Bukti Pendaftaran
+                        </a>
                         <button onclick="window.print()" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
-                            <i class="bi bi-printer me-2"></i> Cetak Bukti Pendaftaran
+                            <i class="bi bi-printer me-2"></i> Cetak Halaman Ini
                         </button>
                     </div>
 

@@ -272,6 +272,25 @@ class Pendaftaran extends ResourceController
     }
 
     /**
+     * Bukti pendaftaran untuk dicetak — 1 lembar A4.
+     * GET /pendaftaran/bukti/(:num) — admin saja. Data lengkap
+     * pendaftaran (pasien, RM, NIK, poli, nomor antrean, estimasi).
+     */
+    public function bukti($id = null)
+    {
+        $data = $this->model->find($id);
+        if (! $data) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+        $data = $this->model->attachNomorTampil([$data])[0];
+
+        return view('pendaftaran/bukti', [
+            'pendaftaran' => $data,
+            'estimasi'    => $this->model->estimasiTunggu((int) $id),
+        ]);
+    }
+
+    /**
      * Tiket antrean untuk dicetak (halaman kecil, khusus print).
      * GET /pendaftaran/tiket/(:num) — admin saja. Menampilkan nomor
      * antrian besar, data pasien, poli, dan estimasi waktu tunggu.

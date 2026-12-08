@@ -200,9 +200,13 @@
                     <div id="bookingHariIniList"></div>
                 </div>
                 <div class="custom-card p-4 h-100">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <h5 class="fw-bold m-0"><i class="bi bi-list-task text-teal"></i> Daftar Pendaftaran Hari Ini
                         </h5>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="small text-muted" id="indikatorRefresh">Diperbarui otomatis &bull; Terakhir: <span id="terakhirUpdate">-</span></span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="btnJedaRefresh" title="Jeda / lanjutkan pembaruan otomatis">Jeda</button>
+                        </div>
                     </div>
                     <!-- Filter -->
                     <div class="row g-2 mb-3">
@@ -504,25 +508,33 @@
         function tombolAksi(item) {
             let html = '<a href="<?= base_url("pendaftaran/detail") ?>/' + item.id + '" class="btn btn-sm btn-outline-primary rounded-pill px-3">Detail</a> ';
             const tiketBtn = '<button class="btn btn-sm btn-outline-dark rounded-pill px-3" title="Cetak tiket antrean" onclick="cetakTiket(' + item.id + ')"><i class="bi bi-printer"></i> Tiket</button> ';
+            const buktiBtn = '<a href="<?= base_url("pendaftaran/bukti") ?>/' + item.id + '" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill px-3" title="Bukti pendaftaran 1 lembar A4"><i class="bi bi-file-earmark-text"></i> Bukti</a> ';
             if (item.status === 'menunggu') {
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="bukaEdit(' + item.id + ')">Edit</button> ';
                 html += '<button class="btn btn-sm btn-teal rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'dipanggil\')">Panggil</button> ';
                 html += '<button class="btn btn-sm btn-outline-warning rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'terlewat\')">Terlewat</button> ';
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button> ';
                 html += tiketBtn;
+                html += buktiBtn;
             } else if (item.status === 'dipanggil') {
                 html += '<button class="btn btn-sm btn-success rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'selesai\')">Selesai</button> ';
                 html += '<button class="btn btn-sm btn-outline-warning rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'terlewat\')">Terlewat</button> ';
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button> ';
                 html += tiketBtn;
+                html += buktiBtn;
             } else if (item.status === 'diperiksa') {
                 html += '<button class="btn btn-sm btn-success rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'selesai\')">Selesai</button> ';
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button> ';
                 html += tiketBtn;
+                html += buktiBtn;
             } else if (item.status === 'terlewat') {
                 html += '<button class="btn btn-sm btn-teal rounded-pill px-3" onclick="panggilTerlewat(' + item.id + ')">Panggil Lagi</button> ';
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button> ';
                 html += tiketBtn;
+                html += buktiBtn;
+            } else {
+                // Selesai / batal: tiket tidak lagi relevan, bukti pendaftaran tetap bisa dicetak.
+                html += buktiBtn;
             }
             return html;
         }
@@ -834,10 +846,62 @@
             }
         }
 
+        // ---- Pembaruan otomatis (realtime) ----
+        // Daftar + ringkasan + check-in booking di-refresh tiap 5 detik
+        // dengan filter yang sedang aktif, tanpa reload halaman.
+        const REFRESH_MS = 5000;
+        let refreshBerjalan = false;
+        let refreshDijeda = false;
+
+        function formatJamWIB(tanggal) {
+            const dua = (n) => String(n).padStart(2, '0');
+            return dua(tanggal.getHours()) + ':' + dua(tanggal.getMinutes()) + ':' + dua(tanggal.getSeconds()) + ' WIB';
+        }
+
+        function refreshDitunda() {
+            // Jeda kalau: dijeda manual, tab tidak aktif, ada modal
+            // Bootstrap terbuka, ada dialog SweetAlert terbuka, atau
+            // pengguna sedang mengetik di form pendaftaran / cari pasien.
+            if (refreshDijeda || document.hidden) return true;
+            if (document.querySelector('.modal.show')) return true;
+            if (document.querySelector('.swal2-container')) return true;
+            const aktif = document.activeElement;
+            if (!aktif) return false;
+            const formDaftar = document.getElementById('formPendaftaran');
+            const formEdit = document.getElementById('formEdit');
+            if (formDaftar && formDaftar.contains(aktif)) return true;
+            if (formEdit && formEdit.contains(aktif)) return true;
+            if (aktif.id === 'cariPasien') return true;
+            return false;
+        }
+
+        async function refreshOtomatis() {
+            if (refreshBerjalan || refreshDitunda()) return;
+            refreshBerjalan = true;
+            try {
+                // loadData / loadRingkasan / loadBookingHariIni memakai
+                // filter yang sedang dipilih, jadi tick tidak mengubah
+                // apa yang sedang dilihat pengguna.
+                await Promise.allSettled([loadData(), loadRingkasan(), loadBookingHariIni()]);
+                document.getElementById('terakhirUpdate').textContent = formatJamWIB(new Date());
+            } finally {
+                refreshBerjalan = false;
+            }
+        }
+
+        document.getElementById('btnJedaRefresh').addEventListener('click', function () {
+            refreshDijeda = !refreshDijeda;
+            this.textContent = refreshDijeda ? 'Lanjutkan' : 'Jeda';
+            document.getElementById('indikatorRefresh').firstChild.textContent =
+                refreshDijeda ? 'Pembaruan otomatis dijeda • Terakhir: ' : 'Diperbarui otomatis • Terakhir: ';
+        });
+
         loadPoli();
         loadData();
         loadRingkasan();
         loadBookingHariIni();
+        document.getElementById('terakhirUpdate').textContent = formatJamWIB(new Date());
+        setInterval(refreshOtomatis, REFRESH_MS);
     </script>
 </body>
 
