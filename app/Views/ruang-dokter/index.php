@@ -60,9 +60,18 @@
     </style>
 </head>
 
-<body class="admin-layout">
-    <?= $this->include('partials/admin_sidebar') ?>
+<body class="<?= ($modeDokter ?? false) ? '' : 'admin-layout' ?>">
+    <?php if ($modeDokter ?? false): ?>
+        <?= $this->include('partials/dokter_nav') ?>
+    <?php else: ?>
+        <?= $this->include('partials/admin_sidebar') ?>
+    <?php endif; ?>
 
+    <?php
+    // Mode dokter: semua aksi ke /dokter/ruang, tanpa dropdown ganti dokter.
+    $modeDokter = $modeDokter ?? false;
+    $aksiRuang  = $modeDokter ? 'dokter/ruang' : 'ruang-dokter';
+    ?>
     <main class="container my-5">
         <!-- Header: pilih dokter bertugas -->
         <div class="custom-card p-4 mb-4">
@@ -93,6 +102,7 @@
                         <?php endif; ?>
                     </div>
                 </div>
+                <?php if (! $modeDokter): ?>
                 <form method="get" action="<?= base_url('ruang-dokter') ?>" class="d-flex align-items-center gap-2">
                     <label class="form-label small fw-semibold mb-0 text-nowrap" for="selectDokter">Ganti Dokter:</label>
                     <select class="form-select" id="selectDokter" name="dokter_id" onchange="this.form.submit()" style="min-width: 220px;">
@@ -101,6 +111,7 @@
                         <?php endforeach; ?>
                     </select>
                 </form>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -115,8 +126,12 @@
             <div class="custom-card p-5 text-center">
                 <i class="bi bi-exclamation-triangle display-4 text-warning d-block mb-3"></i>
                 <h5 class="fw-bold">Dokter belum ditautkan ke poliklinik</h5>
-                <p class="text-muted">Tautkan <?= esc($dokter['nama_dokter']) ?> ke poliklinik dan ruangan di menu <strong>Dokter</strong> supaya antrean polinya tampil di sini.</p>
-                <a href="<?= base_url('dokter') ?>" class="btn btn-teal px-4">Buka Menu Dokter</a>
+                <?php if ($modeDokter): ?>
+                    <p class="text-muted">Minta admin menautkan Anda ke poliklinik dan ruangan di menu <strong>Dokter</strong> supaya antrean polinya tampil di sini.</p>
+                <?php else: ?>
+                    <p class="text-muted">Tautkan <?= esc($dokter['nama_dokter']) ?> ke poliklinik dan ruangan di menu <strong>Dokter</strong> supaya antrean polinya tampil di sini.</p>
+                    <a href="<?= base_url('dokter') ?>" class="btn btn-teal px-4">Buka Menu Dokter</a>
+                <?php endif; ?>
             </div>
         <?php elseif ($dokter): ?>
             <div class="row g-4">
@@ -126,9 +141,9 @@
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h6 class="fw-bold mb-0"><i class="bi bi-people text-teal"></i> Antrean Menunggu (<?= count($menunggu) ?>)</h6>
                             <?php if (!empty($menunggu) && empty($aktif)): ?>
-                                <form action="<?= base_url('ruang-dokter/panggil-berikutnya') ?>" method="post" class="d-inline">
+                                <form action="<?= base_url($aksiRuang . '/panggil-berikutnya') ?>" method="post" class="d-inline">
                                     <?= csrf_field() ?>
-                                    <input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>">
+                                    <?php if (! $modeDokter): ?><input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>"><?php endif; ?>
                                     <button type="submit" class="btn btn-sm btn-teal rounded-pill px-3 text-nowrap">
                                         <i class="bi bi-megaphone"></i> Panggil Berikutnya
                                     </button>
@@ -154,9 +169,9 @@
                                         <?php endif; ?>
                                     </div>
                                     <?php if (empty($aktif)): ?>
-                                        <form action="<?= base_url('ruang-dokter/mulai-periksa') ?>/<?= $item['id'] ?>" method="post" class="d-inline flex-shrink-0">
+                                        <form action="<?= base_url($aksiRuang . '/mulai-periksa') ?>/<?= $item['id'] ?>" method="post" class="d-inline flex-shrink-0">
                                             <?= csrf_field() ?>
-                                            <input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>">
+                                            <?php if (! $modeDokter): ?><input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>"><?php endif; ?>
                                             <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3">Periksa</button>
                                         </form>
                                     <?php endif; ?>
@@ -194,9 +209,9 @@
                             <h5 class="fw-bold">Ruang Periksa Siap</h5>
                             <p class="text-muted" style="max-width: 420px;">Belum ada pasien yang sedang diperiksa saat ini. Klik tombol <strong>Panggil Berikutnya</strong> untuk memulai sesi konsultasi.</p>
                             <?php if (!empty($menunggu)): ?>
-                                <form action="<?= base_url('ruang-dokter/panggil-berikutnya') ?>" method="post">
+                                <form action="<?= base_url($aksiRuang . '/panggil-berikutnya') ?>" method="post">
                                     <?= csrf_field() ?>
-                                    <input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>">
+                                    <?php if (! $modeDokter): ?><input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>"><?php endif; ?>
                                     <button type="submit" class="btn btn-teal px-4 py-2 fw-semibold">
                                         <i class="bi bi-megaphone"></i> Panggil Pasien Berikutnya (<?= esc($menunggu[0]['nomor_tampil'] ?? '—') ?>)
                                     </button>
@@ -220,9 +235,9 @@
                                             <i class="bi bi-volume-up"></i> Panggil Ulang
                                         </button>
                                         <?php if ($aktif['status'] === 'dipanggil'): ?>
-                                            <form action="<?= base_url('ruang-dokter/mulai-periksa') ?>/<?= $aktif['id'] ?>" method="post" class="d-inline">
+                                            <form action="<?= base_url($aksiRuang . '/mulai-periksa') ?>/<?= $aktif['id'] ?>" method="post" class="d-inline">
                                                 <?= csrf_field() ?>
-                                                <input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>">
+                                                <?php if (! $modeDokter): ?><input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>"><?php endif; ?>
                                                 <button type="submit" class="btn btn-sm btn-warning rounded-pill px-3 fw-bold">Mulai Periksa</button>
                                             </form>
                                         <?php endif; ?>
@@ -249,9 +264,9 @@
                             </div>
 
                             <!-- Form SOAP -->
-                            <form action="<?= base_url('ruang-dokter/selesai-periksa') ?>/<?= $aktif['id'] ?>" method="post" class="p-4">
+                            <form action="<?= base_url($aksiRuang . '/selesai-periksa') ?>/<?= $aktif['id'] ?>" method="post" class="p-4">
                                 <?= csrf_field() ?>
-                                <input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>">
+                                <?php if (! $modeDokter): ?><input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>"><?php endif; ?>
                                 <h6 class="fw-bold mb-3"><i class="bi bi-clipboard2-pulse text-teal"></i> Catatan Medis (SOAP) &amp; Resep</h6>
                                 <div class="row g-3">
                                     <div class="col-md-6">
@@ -294,7 +309,7 @@
         // Panggil ulang nomor yang sedang aktif (pakai endpoint loket).
         async function panggilUlang(kodePoli) {
             try {
-                let res = await fetch('<?= base_url("pendaftaran/panggil-ulang") ?>/' + kodePoli, {
+                let res = await fetch('<?= base_url(($modeDokter ?? false) ? "dokter/ruang/panggil-ulang" : "pendaftaran/panggil-ulang") ?>/' + kodePoli, {
                     method: 'POST',
                     headers: { 'X-CSRF-TOKEN': CSRF_TOKEN }
                 });

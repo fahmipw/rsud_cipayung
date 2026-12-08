@@ -119,13 +119,14 @@
                             <th>No. Telepon</th>
                             <th>Alamat</th>
                             <th>Status</th>
+                            <th>Akun</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($dokters)): ?>
                             <tr>
-                                <td colspan="9" class="text-center text-muted py-4">Belum ada dokter.</td>
+                                <td colspan="10" class="text-center text-muted py-4">Belum ada dokter.</td>
                             </tr>
                         <?php else: ?>
                             <?php
@@ -148,8 +149,41 @@
                                             <span class="badge rounded-pill px-3 py-2" style="background-color: #e2e8f0; color: #475569;">Nonaktif</span>
                                         <?php endif; ?>
                                     </td>
+                                    <td class="text-nowrap">
+                                        <?php $akunDokter = $akunByDokter[(int) $dokter['id']] ?? null; ?>
+                                        <?php if (! $akunDokter): ?>
+                                            <span class="text-muted small">Belum ada akun</span>
+                                        <?php else: ?>
+                                            <div class="fw-semibold small"><?= esc($akunDokter['username']) ?></div>
+                                            <?php if ($akunDokter['aktif']): ?>
+                                                <span class="badge rounded-pill" style="background-color: #d1fae5; color: #065f46;">Akun Aktif</span>
+                                            <?php else: ?>
+                                                <span class="badge rounded-pill" style="background-color: #fee2e2; color: #991b1b;">Akun Nonaktif</span>
+                                            <?php endif; ?>
+                                        <?php endif; ?>
+                                    </td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
+                                            <?php if (! $akunDokter): ?>
+                                                <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 btn-akun-buat"
+                                                    data-id="<?= $dokter['id'] ?>"
+                                                    data-nama="<?= esc($dokter['nama_dokter']) ?>">
+                                                    <i class="bi bi-key"></i> Buat Akun
+                                                </button>
+                                            <?php else: ?>
+                                                <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 btn-akun-reset"
+                                                    data-id="<?= $dokter['id'] ?>"
+                                                    data-nama="<?= esc($dokter['nama_dokter']) ?>"
+                                                    data-username="<?= esc($akunDokter['username']) ?>">
+                                                    <i class="bi bi-arrow-counterclockwise"></i> Reset Password
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 btn-akun-toggle"
+                                                    data-id="<?= $dokter['id'] ?>"
+                                                    data-username="<?= esc($akunDokter['username']) ?>"
+                                                    data-aktif="<?= $akunDokter['aktif'] ? '1' : '0' ?>">
+                                                    <?= $akunDokter['aktif'] ? 'Nonaktifkan Akun' : 'Aktifkan Akun' ?>
+                                                </button>
+                                            <?php endif; ?>
                                             <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 btn-jadwal-dokter"
                                                 data-id="<?= $dokter['id'] ?>"
                                                 data-nama="<?= esc($dokter['nama_dokter']) ?>"
@@ -339,6 +373,95 @@
                 document.getElementById('editRuangan').value = btn.dataset.ruangan;
                 document.getElementById('editNoTelepon').value = btn.dataset.telepon;
                 document.getElementById('editAlamat').value = btn.dataset.alamat;
+            });
+        });
+
+        // === Kelola akun login dokter ===
+        async function postAkun(url) {
+            const res = await fetch(url, { method: 'POST', headers: { 'X-CSRF-TOKEN': CSRF_TOKEN } });
+            return res.json();
+        }
+
+        function tampilKredensial(judul, data) {
+            Swal.fire({
+                title: judul,
+                html: 'Simpan kredensial ini dan berikan ke dokter — password hanya tampil sekali di sini.<br><br>'
+                    + 'Username: <code>' + data.username + '</code><br>'
+                    + 'Password awal: <code>' + data.password + '</code>',
+                icon: 'success',
+                confirmButtonText: 'Sudah Dicatat',
+                confirmButtonColor: '#0d9488'
+            }).then(() => { window.location.reload(); });
+        }
+
+        // Buat akun: username otomatis dari nama depan, password awal dokter123.
+        document.querySelectorAll('.btn-akun-buat').forEach(function (btn) {
+            btn.addEventListener('click', async function () {
+                const konfirmasi = await Swal.fire({
+                    title: 'Buat akun login?',
+                    html: 'Akun dibuat untuk <strong>' + btn.dataset.nama.replace(/</g, '&lt;') + '</strong> dengan password awal <code>dokter123</code>.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Buat Akun',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true,
+                    confirmButtonColor: '#0d9488'
+                });
+                if (! konfirmasi.isConfirmed) return;
+                const data = await postAkun('<?= base_url('dokter/akun/buat') ?>/' + btn.dataset.id);
+                if (data.status === 200) {
+                    tampilKredensial('Akun berhasil dibuat', data);
+                } else {
+                    Swal.fire('Gagal', data.message || 'Gagal membuat akun.', 'error');
+                }
+            });
+        });
+
+        // Reset password ke dokter123.
+        document.querySelectorAll('.btn-akun-reset').forEach(function (btn) {
+            btn.addEventListener('click', async function () {
+                const konfirmasi = await Swal.fire({
+                    title: 'Reset password?',
+                    html: 'Password akun <strong>' + btn.dataset.username.replace(/</g, '&lt;') + '</strong> direset ke <code>dokter123</code>.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Reset',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true,
+                    confirmButtonColor: '#dc2626'
+                });
+                if (! konfirmasi.isConfirmed) return;
+                const data = await postAkun('<?= base_url('dokter/akun/reset') ?>/' + btn.dataset.id);
+                if (data.status === 200) {
+                    tampilKredensial('Password berhasil direset', data);
+                } else {
+                    Swal.fire('Gagal', data.message || 'Gagal mereset password.', 'error');
+                }
+            });
+        });
+
+        // Aktifkan / nonaktifkan akun.
+        document.querySelectorAll('.btn-akun-toggle').forEach(function (btn) {
+            btn.addEventListener('click', async function () {
+                const akanNonaktif = btn.dataset.aktif === '1';
+                const konfirmasi = await Swal.fire({
+                    title: akanNonaktif ? 'Nonaktifkan akun?' : 'Aktifkan akun?',
+                    html: 'Akun <strong>' + btn.dataset.username.replace(/</g, '&lt;') + '</strong> '
+                        + (akanNonaktif ? 'tidak bisa dipakai login sampai diaktifkan lagi.' : 'bisa dipakai login lagi.'),
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: akanNonaktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true,
+                    confirmButtonColor: '#0d9488'
+                });
+                if (! konfirmasi.isConfirmed) return;
+                const data = await postAkun('<?= base_url('dokter/akun/toggle') ?>/' + btn.dataset.id);
+                if (data.status === 200) {
+                    Swal.fire('Berhasil', data.message, 'success').then(() => { window.location.reload(); });
+                } else {
+                    Swal.fire('Gagal', data.message || 'Gagal mengubah status akun.', 'error');
+                }
             });
         });
 

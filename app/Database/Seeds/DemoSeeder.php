@@ -101,6 +101,34 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // Akun login demo untuk ke-10 dokter: username = nama depan
+        // huruf kecil (ahmad, maya, sari, ...), password awal dokter123.
+        // Idempotent: dokter yang sudah punya akun dilewati.
+        $akunDemo = [
+            'DOK-001' => 'ahmad', 'DOK-002' => 'maya', 'DOK-003' => 'sari',
+            'DOK-004' => 'budi', 'DOK-005' => 'rina', 'DOK-006' => 'andi',
+            'DOK-007' => 'dewi', 'DOK-008' => 'eko', 'DOK-009' => 'sinta',
+            'DOK-010' => 'fajar',
+        ];
+        foreach ($akunDemo as $kodeDokter => $username) {
+            $dokter = $this->db->table('dokter')->where('kode_dokter', $kodeDokter)->get()->getRowArray();
+            if (! $dokter || (int) $dokter['aktif'] !== 1) {
+                continue;
+            }
+            $adaAkun = $this->db->table('dokter_akun')->where('dokter_id', $dokter['id'])->get()->getRow();
+            if ($adaAkun) {
+                continue;
+            }
+            $this->db->table('dokter_akun')->insert([
+                'dokter_id'  => $dokter['id'],
+                'username'   => $username,
+                'password'   => password_hash('dokter123', PASSWORD_DEFAULT),
+                'aktif'      => 1,
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+        }
+
         // Booking demo hari ini (terjadwal) supaya tombol Check-In
         // langsung terlihat di halaman pendaftaran.
         $hariIni = date('Y-m-d');

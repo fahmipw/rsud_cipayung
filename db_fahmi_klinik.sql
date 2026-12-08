@@ -31,7 +31,7 @@ CREATE TABLE `admins` (
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -158,6 +158,48 @@ INSERT INTO `dokter` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `dokter_akun`
+--
+
+DROP TABLE IF EXISTS `dokter_akun`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `dokter_akun` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `dokter_id` int(11) unsigned NOT NULL,
+  `username` varchar(100) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `aktif` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `dokter_id` (`dokter_id`),
+  UNIQUE KEY `username` (`username`),
+  CONSTRAINT `dokter_akun_dokter_id_foreign` FOREIGN KEY (`dokter_id`) REFERENCES `dokter` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `dokter_akun`
+--
+
+LOCK TABLES `dokter_akun` WRITE;
+/*!40000 ALTER TABLE `dokter_akun` DISABLE KEYS */;
+INSERT INTO `dokter_akun` VALUES
+(1,1,'ahmad','$2y$10$j0UiLgb0b3z9y7BcKlxs3uruQu69RLGq4uxB9vcxlcP77N4fVtssO',1,'2026-12-08 07:42:51','2026-12-08 07:42:51'),
+(2,2,'maya','$2y$10$sX4YE0Ecaes56asOdC1ONOahQwa53sGJrdOF3KcsRM/5ubBRywZAq',1,'2026-12-08 07:42:51','2026-12-08 07:42:51'),
+(3,3,'sari','$2y$10$I50ayjgd3jkRB5iSnrKlKuQFHjJZzNHMrz9/PFg4juAzbb8yIGCfa',1,'2026-12-08 07:42:51','2026-12-08 07:42:51'),
+(4,4,'budi','$2y$10$1ltUuALk45bjyrMOV1yaMOkzke3mHZU9n2w2zOEMxK2TZ2kUOdqKy',1,'2026-12-08 07:42:51','2026-12-08 07:42:51'),
+(5,5,'rina','$2y$10$HpEWRQS5RFMT50s8ZYkJquq7k3DITIqxbrVaT2Tgl/bFOBAq9Tt6S',1,'2026-12-08 07:42:51','2026-12-08 07:42:51'),
+(6,6,'andi','$2y$10$V2rSrkCiZ5aqJPzt75ksYeA62g1u7RyjmlKdJsPjK4hbfRLaf0dDG',1,'2026-12-08 07:42:51','2026-12-08 07:42:51'),
+(7,7,'dewi','$2y$10$conW1cstMSv0m8kiTDCc1uRimzpMBm3dROqeyiskGvsm1xxLfmLlG',1,'2026-12-08 07:42:51','2026-12-08 07:42:51'),
+(8,8,'eko','$2y$10$oYc40q4CHj/qxqCIFtrgSOU1YgXYA3UecQBRfaCW7pHjcVmT6BV/C',1,'2026-12-08 07:42:52','2026-12-08 07:42:52'),
+(9,9,'sinta','$2y$10$XmaPXzDAPT/W2KyOrSxOC.mDo4WRyWyhDSZKaR4N61MQHPZ/j2gOe',1,'2026-12-08 07:42:52','2026-12-08 07:42:52'),
+(10,10,'fajar','$2y$10$9vftfHARyReacEnYebmBD.1d.esLSy0311/KqvJRelOL8LK74eYGq',1,'2026-12-08 07:42:52','2026-12-08 07:42:52');
+/*!40000 ALTER TABLE `dokter_akun` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `jadwal_dokter`
 --
 
@@ -244,7 +286,7 @@ CREATE TABLE `migrations` (
   `time` int(11) NOT NULL,
   `batch` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -264,7 +306,8 @@ INSERT INTO `migrations` VALUES
 (9,'2026-12-08-000002','App\\Database\\Migrations\\CreateDokterTable','default','App',1796703522,8),
 (10,'2026-12-08-000003','App\\Database\\Migrations\\AddPrioritasTerlewatDurasi','default','App',1796703522,8),
 (12,'2026-12-08-000004','App\\Database\\Migrations\\RuangDokterBookingTutupHari','default','App',1796703656,9),
-(13,'2026-12-08-000005','App\\Database\\Migrations\\HurufJadwalKios','default','App',1796705190,10);
+(13,'2026-12-08-000005','App\\Database\\Migrations\\HurufJadwalKios','default','App',1796705190,10),
+(14,'2026-12-08-000006','App\\Database\\Migrations\\CreateDokterAkunTable','default','App',1796715770,11);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -434,4 +477,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-08 14:02:44
+-- Dump completed on 2026-12-08  7:42:55

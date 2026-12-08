@@ -10,6 +10,11 @@ $routes->get('login', 'Auth::login');
 $routes->post('login', 'Auth::attemptLogin');
 $routes->get('logout', 'Auth::logout');
 
+// Login dokter (akun dibuat admin dari menu Dokter)
+$routes->get('login-dokter', 'AuthDokter::login');
+$routes->post('login-dokter', 'AuthDokter::attemptLogin');
+$routes->get('logout-dokter', 'AuthDokter::logout');
+
 // Layar antrian ruang tunggu (publik, untuk TV/monitor — tanpa login)
 $routes->get('layar-antrian', 'Pendaftaran::layarAntrian');
 $routes->get('layar-antrian/data', 'Pendaftaran::layarAntrianData');
@@ -68,6 +73,11 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('dokter/jadwal/store', 'Dokter::jadwalStore');
     $routes->post('dokter/jadwal/delete/(:num)', 'Dokter::jadwalDelete/$1');
 
+    // Akun login dokter (dikelola admin dari menu Dokter)
+    $routes->post('dokter/akun/buat/(:num)', 'Dokter::buatAkun/$1');
+    $routes->post('dokter/akun/reset/(:num)', 'Dokter::resetAkun/$1');
+    $routes->post('dokter/akun/toggle/(:num)', 'Dokter::toggleAkun/$1');
+
     // Ruang Dokter (SOAP)
     $routes->get('ruang-dokter', 'RuangDokter::index');
     $routes->post('ruang-dokter/panggil-berikutnya', 'RuangDokter::panggilBerikutnya');
@@ -85,4 +95,17 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Tutup Hari (arsip harian)
     $routes->get('tutup-hari', 'TutupHari::index');
     $routes->post('tutup-hari', 'TutupHari::tutup');
+});
+
+// Rute dokter (login sendiri lewat /login-dokter, filter dokterAuth).
+// Session admin TIDAK berlaku di sini.
+$routes->group('dokter', ['filter' => 'dokterAuth'], function ($routes) {
+    $routes->get('ruang', 'DokterRuang::index');
+    $routes->post('ruang/panggil-berikutnya', 'DokterRuang::panggilBerikutnya');
+    $routes->post('ruang/panggil-ulang/(:segment)', 'DokterRuang::panggilUlang/$1');
+    $routes->post('ruang/mulai-periksa/(:num)', 'DokterRuang::mulaiPeriksa/$1');
+    $routes->post('ruang/selesai-periksa/(:num)', 'DokterRuang::selesaiPeriksa/$1');
+    $routes->get('riwayat', 'DokterRuang::riwayat');
+    $routes->get('ganti-password', 'DokterRuang::gantiPassword');
+    $routes->post('ganti-password', 'DokterRuang::simpanPasswordBaru');
 });

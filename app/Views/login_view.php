@@ -263,6 +263,12 @@
                 </button>
             </form>
 
+            <div class="text-center mt-3">
+                <a href="<?= base_url('login-dokter') ?>" class="text-decoration-none" style="color: #94a3b8; font-size: 0.85rem;">
+                    <i class="bi bi-stethoscope"></i> Masuk sebagai Dokter
+                </a>
+            </div>
+
             <div class="login-footer">
                 &copy; 2026 Fahmi-Klinik . Keamanan Terproteksi.
             </div>

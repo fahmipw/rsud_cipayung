@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Models\DokterAkunModel;
 use App\Models\DokterModel;
 use App\Models\JadwalDokterModel;
 
@@ -33,10 +34,17 @@ class Dokter extends BaseController
             $jadwalByDokter[(int) $d['id']] = $jadwalModel->getByDokter((int) $d['id']);
         }
 
+        // Akun login per dokter (dokter_id -> baris dokter_akun).
+        $akunByDokter = [];
+        foreach ((new DokterAkunModel())->findAll() as $akun) {
+            $akunByDokter[(int) $akun['dokter_id']] = $akun;
+        }
+
         return view('dokter/index', [
             'dokters'       => $dokters,
             'polis'         => (new \App\Models\PoliklinikModel())->getAktif(),
             'jadwalByDokter' => $jadwalByDokter,
+            'akunByDokter'  => $akunByDokter,
             'hariList'      => JadwalDokterModel::HARI,
         ]);
     }
@@ -190,5 +198,84 @@ class Dokter extends BaseController
         }
 
         return redirect()->to(base_url('dokter'))->with('success', 'Jadwal dokter berhasil dihapus.');
+    }
+
+    /**
+     * Buat akun login untuk satu dokter (hanya dokter aktif).
+     * Username otomatis dari nama depan; password awal dokter123.
+     * Kembalikan JSON supaya UI menampilkannya sekali di dialog.
+     * POST /dokter/akun/buat/(:num)
+     */
+    public function buatAkun($id = null)
+    {
+        $dokter = $this->dokterModel->find((int) $id);
+        if (! $dokter) {
+            return $this->response->setJSON(['status' => 404, 'message' => 'Dokter tidak ditemukan.'])->setStatusCode(404);
+        }
+        if (! (int) $dokter['aktif']) {
+            return $this->response->setJSON(['status' => 400, 'message' => 'Dokter nonaktif tidak bisa dibuatkan akun. Aktifkan dulu dokternya.'])->setStatusCode(400);
+        }
+
+        $hasil = (new DokterAkunModel())->buatAkun((int) $id, $dokter['nama_dokter']);
+        if (! $hasil['ok']) {
+            return $this->response->setJSON(['status' => 400, 'message' => $hasil['error']])->setStatusCode(400);
+        }
+
+        return $this->response->setJSON([
+            'status'   => 200,
+            'message'  => 'Akun login berhasil dibuat untuk ' . $dokter['nama_dokter'] . '.',
+            'username' => $hasil['username'],
+            'password' => $hasil['password'],
+        ]);
+    }
+
+    /**
+     * Reset password akun dokter ke password awal (dokter123).
+     * POST /dokter/akun/reset/(:num)
+     */
+    public function resetAkun($id = null)
+    {
+        $dokter = $this->dokterModel->find((int) $id);
+        if (! $dokter) {
+            return $this->response->setJSON(['status' => 404, 'message' => 'Dokter tidak ditemukan.'])->setStatusCode(404);
+        }
+
+        $hasil = (new DokterAkunModel())->resetPassword((int) $id);
+        if (! $hasil['ok']) {
+            return $this->response->setJSON(['status' => 400, 'message' => $hasil['error']])->setStatusCode(400);
+        }
+
+        return $this->response->setJSON([
+            'status'   => 200,
+            'message'  => 'Password akun ' . $hasil['username'] . ' berhasil direset.',
+            'username' => $hasil['username'],
+            'password' => $hasil['password'],
+        ]);
+    }
+
+    /**
+     * Aktifkan / nonaktifkan akun login dokter.
+     * Akun nonaktif tidak bisa login.
+     * POST /dokter/akun/toggle/(:num)
+     */
+    public function toggleAkun($id = null)
+    {
+        $dokter = $this->dokterModel->find((int) $id);
+        if (! $dokter) {
+            return $this->response->setJSON(['status' => 404, 'message' => 'Dokter tidak ditemukan.'])->setStatusCode(404);
+        }
+
+        $akun = (new DokterAkunModel())->toggleAktif((int) $id);
+        if (! $akun) {
+            return $this->response->setJSON(['status' => 400, 'message' => 'Dokter ini belum punya akun.'])->setStatusCode(400);
+        }
+
+        $status = $akun['aktif'] ? 'diaktifkan' : 'dinonaktifkan';
+
+        return $this->response->setJSON([
+            'status'  => 200,
+            'message' => 'Akun ' . $akun['username'] . ' berhasil ' . $status . '.',
+            'aktif'   => (int) $akun['aktif'],
+        ]);
     }
 }

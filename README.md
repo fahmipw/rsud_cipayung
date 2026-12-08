@@ -221,8 +221,34 @@ Server aktif di 👉 **`http://localhost:8080`** — halaman awalnya landing pub
 | Peran | Login |
 | --- | --- |
 | Admin | Username `admin` / password `admin123` (dibuat `AdminSeeder`) |
+| Dokter | Username nama depan dokter / password awal `dokter123` (dibuat `DemoSeeder`) — lihat tabel di bawah |
 
 Pasien tidak perlu akun: buka `/pasien` lalu masukkan NIK atau No. RM.
+
+## 🩺 Login Dokter
+
+Dokter punya akun dan halaman sendiri, terpisah dari admin:
+
+- **Login:** buka `http://localhost:8080/login-dokter` (atau klik "Masuk sebagai Dokter" di bawah kartu login admin). Setelah login, dokter langsung masuk ke **Ruang Dokter** (`/dokter/ruang`) — hanya antrean polikliniknya sendiri yang tampil, tanpa dropdown pilih dokter.
+- **Halaman dokter:** Ruang Dokter (panggil, periksa, SOAP, selesai), **Riwayat Saya** (`/dokter/riwayat` — hanya pemeriksaan dokter itu), dan **Ganti Password** (`/dokter/ganti-password`). Dokter tidak bisa membuka halaman admin (`/dashboard`, `/pendaftaran`, `/dokter`, dan lain-lain); session admin juga tidak berlaku di halaman dokter, dan sebaliknya.
+- **Akun demo dokter** (password awal semuanya `dokter123`):
+
+| Dokter | Username | Poliklinik |
+| --- | --- | --- |
+| dr. Ahmad Hidayat | `ahmad` | Poli Umum |
+| drg. Maya Kusuma | `maya` | Poli Gigi |
+| dr. Sari Wijaya | `sari` | Poli Anak |
+| dr. Budi Santoso | `budi` | Poli Umum |
+| dr. Rina Marlina | `rina` | Poli Umum |
+| drg. Andi Firmansyah | `andi` | Poli Gigi |
+| dr. Dewi Anggraini | `dewi` | Poli Anak |
+| dr. Eko Prasetyo | `eko` | Poli Umum |
+| drg. Sinta Puspita | `sinta` | Poli Gigi |
+| dr. Fajar Nugroho | `fajar` | Poli Anak |
+
+- **Admin mengelola akun dokter** dari menu **Dokter** (kolom Akun): **Buat Akun** (username otomatis dari nama depan, password awal `dokter123` — kredensial ditampilkan sekali di dialog), **Reset Password** (kembali ke `dokter123`), dan **Aktifkan/Nonaktifkan Akun** (akun nonaktif tidak bisa login). Akun hanya bisa dibuat untuk dokter aktif.
+- **Dokter ganti password sendiri** dari menu Ganti Password (password lama + baru min. 6 karakter + konfirmasi).
+- **Dokter tanpa poliklinik** yang tertaut akan melihat pesan untuk minta admin menautkannya di menu Dokter.
 
 ## 🧪 Fitur untuk diuji
 
