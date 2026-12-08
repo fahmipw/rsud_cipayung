@@ -126,16 +126,19 @@
             font-weight: 800;
         }
 
-        /* Jam + tanggal di tengah atas, besar dan mudah dibaca dari jauh. */
+        /* Jam + tanggal di tengah atas — tanggal di atas, jam di bawah,
+           keduanya sama besar dan mudah dibaca dari jauh. */
         .jam-besar {
             font-size: clamp(1.8rem, 3vw, 2.6rem);
             font-weight: 800;
-            line-height: 1.1;
+            line-height: 1.15;
             letter-spacing: 0.02em;
         }
 
         .tanggal-besar {
-            font-size: 1.15rem;
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            font-weight: 800;
+            line-height: 1.15;
         }
 
         /* Mode layar penuh: tampil bersih, tombol disembunyikan.
@@ -184,8 +187,8 @@
                 </div>
             </div>
             <div class="flex-grow-1 text-center">
+                <div class="tanggal-besar" id="tanggal">Memuat tanggal...</div>
                 <div class="jam-besar" id="jam">--:--:-- WIB</div>
-                <div class="tanggal-besar text-muted" id="tanggal">Memuat tanggal...</div>
             </div>
             <div class="d-flex gap-2 tombol-layar">
                 <button type="button" class="btn btn-layar" id="btnSuara" title="Bunyi dan suara saat nomor baru dipanggil">
