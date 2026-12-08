@@ -49,20 +49,24 @@
 
         .hero-label {
             letter-spacing: 0.25em;
-            font-size: 0.95rem;
+            font-size: 1.25rem;
             color: var(--primary-color);
         }
 
         .hero-nomor {
-            font-size: clamp(7rem, 20vw, 13rem);
+            font-size: clamp(9rem, 24vw, 16rem);
             font-weight: 800;
             line-height: 1;
             color: var(--primary-color);
         }
 
         .hero-nama {
-            font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+            font-size: clamp(2rem, 4.5vw, 3.2rem);
             font-weight: 600;
+        }
+
+        .hero-poli {
+            font-size: 1.5rem;
         }
 
         @keyframes heroFlash {
@@ -84,27 +88,69 @@
         }
 
         .poli-nama {
-            font-size: 1.25rem;
+            font-size: 1.6rem;
             font-weight: 700;
         }
 
+        .poli-label {
+            font-size: 1rem;
+            letter-spacing: 0.12em;
+            font-weight: 600;
+        }
+
         .poli-sedang {
-            font-size: clamp(3rem, 7vw, 4.5rem);
+            font-size: clamp(4rem, 8vw, 5.5rem);
             font-weight: 800;
             line-height: 1;
             color: var(--primary-color);
+        }
+
+        .sedang-nama {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .chip-nama {
+            font-size: 1.4rem;
         }
 
         .antrian-chip {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 8px 12px;
+            padding: 10px 14px;
         }
 
         .antrian-chip .nomor {
-            font-size: 1.5rem;
+            font-size: 2rem;
             font-weight: 800;
+        }
+
+        /* Jam + tanggal di tengah atas, besar dan mudah dibaca dari jauh. */
+        .jam-besar {
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: 0.02em;
+        }
+
+        .tanggal-besar {
+            font-size: 1.15rem;
+        }
+
+        /* Mode layar penuh: tampil bersih, tombol disembunyikan.
+           :fullscreen untuk browser modern, class mode-layar-penuh
+           sebagai cadangan lewat event fullscreenchange. */
+        :fullscreen .tombol-layar,
+        :-webkit-full-screen .tombol-layar,
+        body.mode-layar-penuh .tombol-layar {
+            display: none !important;
+        }
+
+        :fullscreen .kaki-layar,
+        :-webkit-full-screen .kaki-layar,
+        body.mode-layar-penuh .kaki-layar {
+            display: none !important;
         }
 
         .btn-layar {
@@ -130,26 +176,28 @@
 <body>
     <header class="top-bar sticky-top">
         <div class="container-fluid px-3 px-md-4 py-3 d-flex flex-wrap align-items-center gap-3">
-            <div class="d-flex align-items-center gap-2 me-auto">
+            <div class="d-flex align-items-center gap-2">
                 <span class="brand-badge"><i class="bi bi-heart-pulse text-white fs-4"></i></span>
                 <div>
                     <div class="fw-bold fs-5 lh-1">FAHMI-KLINIK</div>
                     <small class="text-muted" style="letter-spacing: 0.2em;">LAYAR ANTRIAN</small>
                 </div>
             </div>
-            <div class="text-end me-2">
-                <div class="fw-bold fs-5 lh-1" id="jam">--:--:--</div>
-                <small class="text-muted" id="tanggal">Memuat tanggal...</small>
+            <div class="flex-grow-1 text-center">
+                <div class="jam-besar" id="jam">--:--:-- WIB</div>
+                <div class="tanggal-besar text-muted" id="tanggal">Memuat tanggal...</div>
             </div>
-            <button type="button" class="btn btn-layar" id="btnSuara" title="Bunyi dan suara saat nomor baru dipanggil">
-                <i class="bi bi-volume-mute"></i> Suara: Mati
-            </button>
-            <button type="button" class="btn btn-layar" id="btnUlangiSuara" title="Ulangi panggilan suara terakhir">
-                <i class="bi bi-megaphone"></i> Ulangi Panggilan
-            </button>
-            <button type="button" class="btn btn-layar" id="btnLayarPenuh" title="Tampilkan layar penuh">
-                <i class="bi bi-arrows-fullscreen"></i> Layar Penuh
-            </button>
+            <div class="d-flex gap-2 tombol-layar">
+                <button type="button" class="btn btn-layar" id="btnSuara" title="Bunyi dan suara saat nomor baru dipanggil">
+                    <i class="bi bi-volume-mute"></i> Suara: Mati
+                </button>
+                <button type="button" class="btn btn-layar" id="btnUlangiSuara" title="Ulangi panggilan suara terakhir">
+                    <i class="bi bi-megaphone"></i> Ulangi Panggilan
+                </button>
+                <button type="button" class="btn btn-layar" id="btnLayarPenuh" title="Tampilkan layar penuh">
+                    <i class="bi bi-arrows-fullscreen"></i> Layar Penuh
+                </button>
+            </div>
         </div>
     </header>
 
@@ -162,7 +210,7 @@
             <div class="mt-2" id="heroPrioritas" style="display: none;">
                 <span class="badge rounded-pill px-3 py-2" style="background-color: #fef3c7; color: #92400e;">JALUR PRIORITAS</span>
             </div>
-            <div class="text-muted fs-5" id="heroPoli">Silakan menunggu — nomor akan muncul di sini saat dipanggil petugas.</div>
+            <div class="text-muted hero-poli" id="heroPoli">Silakan menunggu — nomor akan muncul di sini saat dipanggil petugas.</div>
         </section>
 
         <!-- Per poliklinik: sedang dilayani + daftar tunggu -->
@@ -172,7 +220,7 @@
             </div>
         </section>
 
-        <footer class="text-center text-muted small mt-4">
+        <footer class="kaki-layar text-center text-muted small mt-4">
             <span>Diperbarui otomatis tiap 5 detik &bull; Terakhir diperbarui: <span id="terakhirUpdate">-</span></span>
             <span class="d-block mt-1">Halaman ini tidak perlu login &mdash; tampilkan di TV / monitor ruang tunggu.</span>
         </footer>
@@ -200,10 +248,15 @@
         const btnSuara = document.getElementById('btnSuara');
         const btnUlangiSuara = document.getElementById('btnUlangiSuara');
 
-        // Jam + tanggal berjalan
+        // Jam + tanggal berjalan — format Indonesia: "14:26:10 WIB",
+        // tanggal "Selasa, 8 Desember 2026".
+        function formatJamWIB(tanggal) {
+            const dua = (n) => String(n).padStart(2, '0');
+            return dua(tanggal.getHours()) + ':' + dua(tanggal.getMinutes()) + ':' + dua(tanggal.getSeconds()) + ' WIB';
+        }
         function tickJam() {
             const kini = new Date();
-            document.getElementById('jam').textContent = kini.toLocaleTimeString('id-ID');
+            document.getElementById('jam').textContent = formatJamWIB(kini);
             document.getElementById('tanggal').textContent =
                 kini.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         }
@@ -288,6 +341,11 @@
             } else {
                 document.documentElement.requestFullscreen();
             }
+        });
+
+        // Mode layar penuh: sembunyikan tombol (cadangan CSS :fullscreen).
+        document.addEventListener('fullscreenchange', () => {
+            document.body.classList.toggle('mode-layar-penuh', !!document.fullscreenElement);
         });
 
         function el(tag, cls, teks) {
@@ -376,21 +434,21 @@
                 kepala.lastChild.style.cssText = 'background: ' + w.bg + '; color: ' + w.fg + '; border: 1px solid ' + w.border + ';';
                 card.appendChild(kepala);
 
-                card.appendChild(el('div', 'text-muted small', 'SEDANG DILAYANI'));
+                card.appendChild(el('div', 'poli-label text-muted', 'SEDANG DILAYANI'));
                 const sedang = el('div', 'poli-sedang mb-1',
                     poli.sedang_dipanggil ? (poli.sedang_dipanggil.nomor_tampil || '—') : '—');
                 sedang.style.color = w.fg;
                 card.appendChild(sedang);
-                const sedangNama = el('div', 'fs-5 mb-3',
+                const sedangNama = el('div', 'sedang-nama mb-3',
                     poli.sedang_dipanggil ? poli.sedang_dipanggil.nama : 'Belum ada yang dipanggil');
                 if (poli.sedang_dipanggil && poli.sedang_dipanggil.prioritas) {
                     const prio = el('span', '', 'PRIORITAS');
-                    prio.style.cssText = 'font-size: 0.65rem; letter-spacing: 0.1em; background-color: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 8px; font-weight: 700; vertical-align: middle; margin-left: 8px;';
+                    prio.style.cssText = 'font-size: 0.8rem; letter-spacing: 0.1em; background-color: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 8px; font-weight: 700; vertical-align: middle; margin-left: 8px;';
                     sedangNama.appendChild(prio);
                 }
                 card.appendChild(sedangNama);
 
-                card.appendChild(el('div', 'text-muted small mb-2', 'BERIKUTNYA'));
+                card.appendChild(el('div', 'poli-label text-muted mb-2', 'BERIKUTNYA'));
                 if (poli.menunggu && poli.menunggu.length > 0) {
                     poli.menunggu.forEach((item) => {
                         const chip = el('div', 'antrian-chip d-flex justify-content-between align-items-center mb-2');
@@ -398,10 +456,10 @@
                         nomorEl.style.color = w.fg;
                         chip.appendChild(nomorEl);
                         const kanan = el('div', 'd-flex align-items-center gap-2');
-                        kanan.appendChild(el('span', 'fs-5', item.nama));
+                        kanan.appendChild(el('span', 'chip-nama', item.nama));
                         if (item.prioritas) {
                             const prio = el('span', '', 'PRIORITAS');
-                            prio.style.cssText = 'font-size: 0.65rem; letter-spacing: 0.1em; background-color: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 8px; font-weight: 700;';
+                            prio.style.cssText = 'font-size: 0.8rem; letter-spacing: 0.1em; background-color: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 8px; font-weight: 700;';
                             kanan.appendChild(prio);
                         }
                         chip.appendChild(kanan);
@@ -427,7 +485,7 @@
                 const hasil = await res.json();
                 if (res.ok && hasil.data) {
                     render(hasil.data);
-                    terakhirUpdate.textContent = new Date().toLocaleTimeString('id-ID');
+                    terakhirUpdate.textContent = formatJamWIB(new Date());
                 }
             } catch (e) {
                 // Biarkan tampilan terakhir tetap tampil; coba lagi 5 detik berikutnya.
