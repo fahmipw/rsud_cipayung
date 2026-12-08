@@ -79,6 +79,12 @@ class DemoSeeder extends Seeder
             ['kode_dokter' => 'DOK-002', 'nama_dokter' => 'drg. Maya Kusuma', 'spesialisasi' => 'Dokter Gigi', 'kode_poliklinik' => 'POL-002', 'ruangan' => 'Ruang 2', 'no_telepon' => '0812-3456-7891', 'alamat' => 'Jl. Contoh No. 2, Jakarta Timur'],
             ['kode_dokter' => 'DOK-003', 'nama_dokter' => 'dr. Sari Wijaya', 'spesialisasi' => 'Dokter Anak', 'kode_poliklinik' => 'POL-003', 'ruangan' => 'Ruang 3', 'no_telepon' => '0812-3456-7892', 'alamat' => 'Jl. Contoh No. 3, Jakarta Timur'],
             ['kode_dokter' => 'DOK-004', 'nama_dokter' => 'dr. Budi Santoso', 'spesialisasi' => 'Dokter Umum', 'kode_poliklinik' => 'POL-001', 'ruangan' => 'Ruang 4', 'no_telepon' => '0812-3456-7893', 'alamat' => 'Jl. Contoh No. 4, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-005', 'nama_dokter' => 'dr. Rina Marlina', 'spesialisasi' => 'Dokter Umum', 'kode_poliklinik' => 'POL-001', 'ruangan' => 'Ruang 5', 'no_telepon' => '0812-3456-7894', 'alamat' => 'Jl. Contoh No. 5, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-006', 'nama_dokter' => 'drg. Andi Firmansyah', 'spesialisasi' => 'Dokter Gigi', 'kode_poliklinik' => 'POL-002', 'ruangan' => 'Ruang 6', 'no_telepon' => '0812-3456-7895', 'alamat' => 'Jl. Contoh No. 6, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-007', 'nama_dokter' => 'dr. Dewi Anggraini', 'spesialisasi' => 'Dokter Anak', 'kode_poliklinik' => 'POL-003', 'ruangan' => 'Ruang 7', 'no_telepon' => '0812-3456-7896', 'alamat' => 'Jl. Contoh No. 7, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-008', 'nama_dokter' => 'dr. Eko Prasetyo', 'spesialisasi' => 'Dokter Umum', 'kode_poliklinik' => 'POL-001', 'ruangan' => 'Ruang 8', 'no_telepon' => '0812-3456-7897', 'alamat' => 'Jl. Contoh No. 8, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-009', 'nama_dokter' => 'drg. Sinta Puspita', 'spesialisasi' => 'Dokter Gigi', 'kode_poliklinik' => 'POL-002', 'ruangan' => 'Ruang 9', 'no_telepon' => '0812-3456-7898', 'alamat' => 'Jl. Contoh No. 9, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-010', 'nama_dokter' => 'dr. Fajar Nugroho', 'spesialisasi' => 'Dokter Anak', 'kode_poliklinik' => 'POL-003', 'ruangan' => 'Ruang 10', 'no_telepon' => '0812-3456-7899', 'alamat' => 'Jl. Contoh No. 10, Jakarta Timur'],
         ] as $dokter) {
             $ada = $this->db->table('dokter')->where('kode_dokter', $dokter['kode_dokter'])->get()->getRow();
             if (! $ada) {
@@ -144,12 +150,22 @@ class DemoSeeder extends Seeder
         // Jadwal praktik dokter demo (idempotent: satu hari sekali
         // per dokter). Ahmad Senin-Jumat 08:00-16:00, Maya Senin/Rabu/
         // Jumat 09:00-15:00, Sari Selasa/Kamis/Sabtu 08:00-12:00,
-        // Budi Senin-Sabtu 08:00-16:00.
+        // Budi Senin-Sabtu 08:00-16:00, Rina Senin/Rabu/Jumat
+        // 08:00-14:00, Andi Selasa/Kamis/Sabtu 09:00-15:00, Dewi
+        // Senin-Sabtu 08:00-12:00, Eko Senin-Jumat 13:00-17:00,
+        // Sinta Senin/Kamis 08:00-16:00, Fajar Selasa/Kamis/Sabtu
+        // 08:00-12:00.
         $jadwalDemo = [
             'DOK-001' => [['Senin', '08:00', '16:00'], ['Selasa', '08:00', '16:00'], ['Rabu', '08:00', '16:00'], ['Kamis', '08:00', '16:00'], ['Jumat', '08:00', '16:00']],
             'DOK-002' => [['Senin', '09:00', '15:00'], ['Rabu', '09:00', '15:00'], ['Jumat', '09:00', '15:00']],
             'DOK-003' => [['Selasa', '08:00', '12:00'], ['Kamis', '08:00', '12:00'], ['Sabtu', '08:00', '12:00']],
             'DOK-004' => [['Senin', '08:00', '16:00'], ['Selasa', '08:00', '16:00'], ['Rabu', '08:00', '16:00'], ['Kamis', '08:00', '16:00'], ['Jumat', '08:00', '16:00'], ['Sabtu', '08:00', '16:00']],
+            'DOK-005' => [['Senin', '08:00', '14:00'], ['Rabu', '08:00', '14:00'], ['Jumat', '08:00', '14:00']],
+            'DOK-006' => [['Selasa', '09:00', '15:00'], ['Kamis', '09:00', '15:00'], ['Sabtu', '09:00', '15:00']],
+            'DOK-007' => [['Senin', '08:00', '12:00'], ['Selasa', '08:00', '12:00'], ['Rabu', '08:00', '12:00'], ['Kamis', '08:00', '12:00'], ['Jumat', '08:00', '12:00'], ['Sabtu', '08:00', '12:00']],
+            'DOK-008' => [['Senin', '13:00', '17:00'], ['Selasa', '13:00', '17:00'], ['Rabu', '13:00', '17:00'], ['Kamis', '13:00', '17:00'], ['Jumat', '13:00', '17:00']],
+            'DOK-009' => [['Senin', '08:00', '16:00'], ['Kamis', '08:00', '16:00']],
+            'DOK-010' => [['Selasa', '08:00', '12:00'], ['Kamis', '08:00', '12:00'], ['Sabtu', '08:00', '12:00']],
         ];
         foreach ($jadwalDemo as $kodeDokter => $jadwals) {
             $dokter = $this->db->table('dokter')->where('kode_dokter', $kodeDokter)->get()->getRowArray();
