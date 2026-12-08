@@ -14,13 +14,6 @@ $routes->get('logout', 'Auth::logout');
 $routes->get('layar-antrian', 'Pendaftaran::layarAntrian');
 $routes->get('layar-antrian/data', 'Pendaftaran::layarAntrianData');
 
-// Kios mandiri (publik, tanpa login) — pasien mengambil nomor antrean
-// sendiri di tablet depan loket.
-$routes->get('kios', 'Kios::index');
-$routes->get('kios/cari-pasien', 'Kios::cariPasien');
-$routes->post('kios/store', 'Kios::store');
-$routes->get('kios/sukses/(:num)', 'Kios::sukses/$1');
-
 // Portal pasien publik — cek antrean & riwayat pakai NIK / No. RM,
 // tanpa akun dan tanpa login.
 $routes->get('pasien', 'PasienPortal::index');

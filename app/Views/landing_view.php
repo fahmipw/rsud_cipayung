@@ -151,30 +151,6 @@
             </div>
         </div>
 
-        <!-- Ambil Nomor Antrean (Kios Mandiri) -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card menu-card">
-                    <div class="card-body p-4">
-                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="menu-icon"><i class="bi bi-ticket-perforated"></i></div>
-                                <div>
-                                    <h5 class="fw-bold mb-0">Ambil Nomor Antrean (Kios Mandiri)</h5>
-                                    <p class="text-muted mb-0" style="font-size: 0.9rem;">
-                                        Ambil nomor antrean sendiri tanpa antre di loket — pilih poliklinik, isi data, nomor langsung terbit.
-                                    </p>
-                                </div>
-                            </div>
-                            <a href="<?= base_url('kios') ?>" class="btn btn-teal px-4 py-2 text-nowrap">
-                                <i class="bi bi-ticket-perforated me-1"></i> Buka Kios
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <!-- Cek Pendaftaran -->
         <div class="row mb-4">
             <div class="col-12">
@@ -211,8 +187,8 @@
                             <div class="d-flex align-items-start gap-3">
                                 <div class="step-num">1</div>
                                 <div>
-                                    <div class="fw-semibold">Daftar di loket pendaftaran atau kios mandiri</div>
-                                    <div class="text-muted" style="font-size: 0.9rem;">Petugas mendaftarkan Anda ke poliklinik tujuan, atau ambil nomor sendiri lewat kios di atas. Bawa KTP / kartu identitas untuk NIK.</div>
+                                    <div class="fw-semibold">Daftar di loket pendaftaran</div>
+                                    <div class="text-muted" style="font-size: 0.9rem;">Petugas mendaftarkan Anda ke poliklinik tujuan. Bawa KTP / kartu identitas untuk NIK.</div>
                                 </div>
                             </div>
                             <div class="d-flex align-items-start gap-3">

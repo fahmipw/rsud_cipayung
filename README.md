@@ -139,13 +139,6 @@ tanpa refresh halaman.
   & antriannya sendiri** (nomor antrian, poliklinik, status, catatan pemeriksaan)
 - **Riwayat pemeriksaan sendiri:** semua diagnosa / tindakan dari
   pemeriksaan yang sudah selesai, dalam satu daftar kronologis
-- **Kios mandiri:** buka `/kios` (tautan "Ambil Nomor Antrean" di halaman
-  awal) — pasien mengambil nomor antrean sendiri tanpa login: pilih
-  poliklinik (tombol besar, lengkap dengan jumlah yang menunggu),
-  isi data (cari pasien terdaftar / pasien baru — NIK 16 digit, No. RM
-  dipakai ulang bila sudah terdaftar), lalu nomor antrean berhuruf
-  terbit beserta estimasi tunggu, bisa dicetak dan bisa ambil nomor lain
-
 **Keamanan**
 - Login admin memakai akun di database (`admins`) dengan password hash bcrypt —
   bukan hardcode di kode
