@@ -31,22 +31,45 @@ class Poliklinik extends BaseController
     }
 
     /**
-     * Tambah poliklinik baru.
+     * Tambah poliklinik baru. Huruf boleh dikosongkan — otomatis huruf
+     * bebas berikutnya (A, B, C, ...).
      * POST /poliklinik/store
      */
     public function store()
     {
         $kode = strtoupper(trim($this->request->getPost('kode') ?? ''));
         $nama = trim($this->request->getPost('nama') ?? '');
+        $huruf = strtoupper(trim($this->request->getPost('huruf') ?? ''));
         $durasi = (int) ($this->request->getPost('durasi_rata_rata') ?? 15);
         $durasi = max(1, min(120, $durasi));
 
-        $data = ['kode' => $kode, 'nama' => $nama, 'durasi_rata_rata' => $durasi, 'aktif' => 1];
+        if ($huruf === '') {
+            $huruf = $this->poliklinikModel->hurufBebasBerikutnya();
+        } elseif (! preg_match('/^[A-Z]$/', $huruf)) {
+            return redirect()->back()->with('error', 'Huruf harus 1 huruf A-Z.');
+        }
+
+        $data = ['kode' => $kode, 'nama' => $nama, 'huruf' => $huruf, 'durasi_rata_rata' => $durasi, 'aktif' => 1];
         if (! $this->poliklinikModel->insert($data)) {
             return redirect()->back()->with('error', implode(' ', $this->poliklinikModel->errors()));
         }
 
         return redirect()->to(base_url('poliklinik'))->with('success', "Poliklinik {$nama} ({$kode}) berhasil ditambahkan.");
+    }
+
+    /**
+     * Ubah huruf antrean satu poliklinik (1 huruf A-Z, unik antar poli).
+     * POST /poliklinik/huruf/(:num)
+     */
+    public function updateHuruf($id = null)
+    {
+        $huruf = strtoupper(trim($this->request->getPost('huruf') ?? ''));
+        $hasil = $this->poliklinikModel->ubahHuruf((int) $id, $huruf);
+        if (! $hasil['ok']) {
+            return redirect()->back()->with('error', $hasil['error']);
+        }
+
+        return redirect()->to(base_url('poliklinik'))->with('success', "Huruf antrean {$hasil['data']['nama']} diubah menjadi {$hasil['data']['huruf']} — nomor tampil sebagai {$hasil['data']['huruf']}-001, dst.");
     }
 
     /**

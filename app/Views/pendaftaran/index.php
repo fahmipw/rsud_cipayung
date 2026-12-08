@@ -443,7 +443,7 @@
                 });
                 let result = await res.json();
                 if (res.ok) {
-                    const nomor = String(result.data.nomor_antrian).padStart(3, '0');
+                    const nomor = result.data.nomor_tampil || '—';
                     const tiketUrl = '<?= base_url("pendaftaran/tiket") ?>/' + result.data.id;
                     Swal.fire({
                         title: 'Pendaftaran Berhasil',
@@ -498,7 +498,7 @@
         }
 
         function nomorAntrian(item) {
-            return item.nomor_antrian ? String(item.nomor_antrian).padStart(3, '0') : '—';
+            return item.nomor_tampil || '—';
         }
 
         function tombolAksi(item) {
@@ -648,7 +648,7 @@
                     return;
                 }
                 modalEdit.hide();
-                Swal.fire('Berhasil', 'Pendaftaran berhasil diubah.' + (result.data.nomor_antrian ? ' Nomor antrian sekarang ' + String(result.data.nomor_antrian).padStart(3, '0') + '.' : ''), 'success');
+                Swal.fire('Berhasil', 'Pendaftaran berhasil diubah.' + (result.data.nomor_tampil ? ' Nomor antrian sekarang ' + result.data.nomor_tampil + '.' : ''), 'success');
                 loadData();
                 loadRingkasan();
             } catch (e) {
@@ -702,9 +702,9 @@
                 html = '<div class="col-12"><div class="custom-card p-3 text-center text-muted">Belum ada poliklinik aktif. Tambahkan di halaman Poliklinik.</div></div>';
             } else {
                 result.data.forEach(poli => {
-                    const sedang = poli.sedang_dipanggil ? String(poli.sedang_dipanggil).padStart(3, '0') : '—';
+                    const sedang = poli.sedang_tampil || '—';
                     const berikut = poli.berikutnya_dipanggil
-                        ? 'Giliran berikutnya: <b>' + String(poli.berikutnya_dipanggil.nomor_antrian).padStart(3, '0') + ' — ' + escapeHtml(poli.berikutnya_dipanggil.nama) + '</b>' + (poli.berikutnya_dipanggil.prioritas ? ' <span class="badge rounded-pill" style="background-color: #fef3c7; color: #92400e;">Prioritas</span>' : '')
+                        ? 'Giliran berikutnya: <b>' + escapeHtml(poli.berikutnya_dipanggil.nomor_tampil || '') + ' — ' + escapeHtml(poli.berikutnya_dipanggil.nama) + '</b>' + (poli.berikutnya_dipanggil.prioritas ? ' <span class="badge rounded-pill" style="background-color: #fef3c7; color: #92400e;">Prioritas</span>' : '')
                         : 'Tidak ada yang menunggu.';
                     html += `
                         <div class="col-md-4">
@@ -726,7 +726,7 @@
                                     <span class="badge badge-status-diperiksa rounded-pill">Diperiksa: ${poli.diperiksa || 0}</span>
                                     <span class="badge badge-status-terlewat rounded-pill">Terlewat: ${poli.terlewat || 0}</span>
                                     <span class="badge badge-status-selesai rounded-pill">Selesai: ${poli.selesai}</span>
-                                    <span class="badge bg-light text-dark border rounded-pill">Berikutnya: ${String(poli.nomor_berikutnya).padStart(3, '0')}</span>
+                                    <span class="badge bg-light text-dark border rounded-pill">Berikutnya: ${escapeHtml(poli.nomor_berikutnya_tampil || '')}</span>
                                 </div>
                                 <div class="small text-muted mt-2">${berikut}</div>
                             </div>
@@ -814,7 +814,7 @@
                     Swal.fire('Tidak Bisa Check-In', result.message || 'Gagal check-in.', 'error');
                     return;
                 }
-                const nomor = String(result.data.pendaftaran.nomor_antrian).padStart(3, '0');
+                const nomor = result.data.pendaftaran.nomor_tampil || '—';
                 const tiketUrl = '<?= base_url("pendaftaran/tiket") ?>/' + result.data.pendaftaran.id;
                 Swal.fire({
                     title: 'Check-In Berhasil',

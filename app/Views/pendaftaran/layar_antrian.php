@@ -259,10 +259,12 @@
         // Panggilan suara (Text-to-Speech Bahasa Indonesia): setelah bunyi
         // dua nada, sebutkan nomor + nama depan + poli tujuan. Nama yang
         // diucapkan hanya nama depan, sama seperti yang tampil di layar.
-        function umumkanSuara(nomor, nama, poliNama) {
+        // Nomor diucapkan huruf + tiap digit ("A 0 0 1") supaya TTS
+        // membacanya "A nol nol satu", bukan "A seribu satu".
+        function umumkanSuara(nomorSuara, nama, poliNama) {
             if (!suaraAktif || !('speechSynthesis' in window)) return;
             window.speechSynthesis.cancel();
-            const teks = 'Nomor antrean ' + nomor + ', atas nama ' + nama + ', silakan menuju ke ' + poliNama + '.';
+            const teks = 'Nomor antrean ' + nomorSuara + ', atas nama ' + nama + ', silakan menuju ke ' + poliNama + '.';
             const ucap = new SpeechSynthesisUtterance(teks);
             ucap.lang = 'id-ID';
             ucap.rate = 0.95;
@@ -277,7 +279,7 @@
             if (!suaraAktif) aktifkanSuara();
             bunyiPanggilan();
             const p = panggilanTerakhir;
-            setTimeout(() => umumkanSuara(p.nomor, p.nama, p.poli), 1100);
+            setTimeout(() => umumkanSuara(p.nomorSuara, p.nama, p.poli), 1100);
         });
 
         document.getElementById('btnLayarPenuh').addEventListener('click', () => {
@@ -327,12 +329,13 @@
                 heroCard.style.borderTopColor = wHero.fg;
                 heroLabel.style.color = wHero.fg;
                 heroNomor.style.color = wHero.fg;
-                heroNomor.textContent = String(terakhir.nomor_antrian).padStart(3, '0');
+                heroNomor.textContent = terakhir.nomor_tampil || '—';
                 heroNama.textContent = terakhir.nama;
                 heroPoli.textContent = 'Silakan menuju ' + terakhir.nama_poliklinik + '.';
                 heroPrioritas.style.display = terakhir.prioritas ? 'block' : 'none';
                 panggilanTerakhir = {
-                    nomor: String(terakhir.nomor_antrian).padStart(3, '0'),
+                    nomor: terakhir.nomor_tampil || '',
+                    nomorSuara: terakhir.nomor_suara || '',
                     nama: terakhir.nama,
                     poli: terakhir.nama_poliklinik
                 };
@@ -342,7 +345,7 @@
                     heroCard.classList.add('flash');
                     bunyiPanggilan();
                     const p = panggilanTerakhir;
-                    setTimeout(() => umumkanSuara(p.nomor, p.nama, p.poli), 1100);
+                    setTimeout(() => umumkanSuara(p.nomorSuara, p.nama, p.poli), 1100);
                 }
             } else {
                 heroCard.style.borderTopColor = '';
@@ -375,7 +378,7 @@
 
                 card.appendChild(el('div', 'text-muted small', 'SEDANG DILAYANI'));
                 const sedang = el('div', 'poli-sedang mb-1',
-                    poli.sedang_dipanggil ? String(poli.sedang_dipanggil.nomor_antrian).padStart(3, '0') : '—');
+                    poli.sedang_dipanggil ? (poli.sedang_dipanggil.nomor_tampil || '—') : '—');
                 sedang.style.color = w.fg;
                 card.appendChild(sedang);
                 const sedangNama = el('div', 'fs-5 mb-3',
@@ -391,7 +394,7 @@
                 if (poli.menunggu && poli.menunggu.length > 0) {
                     poli.menunggu.forEach((item) => {
                         const chip = el('div', 'antrian-chip d-flex justify-content-between align-items-center mb-2');
-                        const nomorEl = el('span', 'nomor', String(item.nomor_antrian).padStart(3, '0'));
+                        const nomorEl = el('span', 'nomor', item.nomor_tampil || '—');
                         nomorEl.style.color = w.fg;
                         chip.appendChild(nomorEl);
                         const kanan = el('div', 'd-flex align-items-center gap-2');

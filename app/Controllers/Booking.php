@@ -55,6 +55,34 @@ class Booking extends ResourceController
     }
 
     /**
+     * API: dokter yang praktik di satu poli pada satu tanggal.
+     * Dipakai form booking: setelah poli + tanggal dipilih, tampilkan
+     * dokter yang praktik hari itu (atau peringatan bila tidak ada).
+     * GET /booking/jadwal?kode_poli=POL-001&tanggal=YYYY-MM-DD
+     */
+    public function jadwal()
+    {
+        $kodePoli = trim($this->request->getGet('kode_poli') ?? '');
+        $tanggal  = trim($this->request->getGet('tanggal') ?? '');
+        if ($kodePoli === '' || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+            return $this->respond(['status' => 200, 'data' => []]);
+        }
+
+        $dokters = (new \App\Models\JadwalDokterModel())->getDokterPraktik($kodePoli, $tanggal);
+        foreach ($dokters as &$d) {
+            $d['jam_mulai']   = substr($d['jam_mulai'], 0, 5);
+            $d['jam_selesai'] = substr($d['jam_selesai'], 0, 5);
+        }
+        unset($d);
+
+        return $this->respond([
+            'status' => 200,
+            'hari'   => \App\Models\JadwalDokterModel::hariDariTanggal($tanggal),
+            'data'   => $dokters,
+        ]);
+    }
+
+    /**
      * Tambah booking baru. NIK 16 digit, tanggal tidak boleh lampau,
      * poli wajib dari master data. POST /booking/store
      */
@@ -175,6 +203,7 @@ class Booking extends ResourceController
             'prioritas'         => 0,
             'no_hp'             => $booking['no_hp'],
             'alergi'            => null,
+            'keluhan'           => $booking['keluhan'] ?? null,
         ];
         while ($this->pendaftaranModel->where('no_pendaftaran', $input['no_pendaftaran'])->first()) {
             $input['no_pendaftaran'] = 'REG-' . date('YmdHis') . '-' . str_pad((string) mt_rand(0, 999), 3, '0', STR_PAD_LEFT);
@@ -190,12 +219,14 @@ class Booking extends ResourceController
             'pendaftaran_id' => (int) $hasil['data']['id'],
         ]);
 
+        $pendaftaran = $this->pendaftaranModel->attachNomorTampil([$hasil['data']])[0];
+
         return $this->respond([
             'status'  => 200,
-            'message' => 'Check-in berhasil. Nomor antrian: ' . str_pad((string) $hasil['data']['nomor_antrian'], 3, '0', STR_PAD_LEFT) . '.',
+            'message' => 'Check-in berhasil. Nomor antrian: ' . $pendaftaran['nomor_tampil'] . '.',
             'data'    => [
                 'booking'     => $this->model->find((int) $id),
-                'pendaftaran' => $hasil['data'],
+                'pendaftaran' => $pendaftaran,
             ],
         ]);
     }

@@ -14,6 +14,13 @@ $routes->get('logout', 'Auth::logout');
 $routes->get('layar-antrian', 'Pendaftaran::layarAntrian');
 $routes->get('layar-antrian/data', 'Pendaftaran::layarAntrianData');
 
+// Kios mandiri (publik, tanpa login) — pasien mengambil nomor antrean
+// sendiri di tablet depan loket.
+$routes->get('kios', 'Kios::index');
+$routes->get('kios/cari-pasien', 'Kios::cariPasien');
+$routes->post('kios/store', 'Kios::store');
+$routes->get('kios/sukses/(:num)', 'Kios::sukses/$1');
+
 // Portal pasien publik — cek antrean & riwayat pakai NIK / No. RM,
 // tanpa akun dan tanpa login.
 $routes->get('pasien', 'PasienPortal::index');
@@ -55,6 +62,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Master Data Poliklinik
     $routes->get('poliklinik', 'Poliklinik::index');
     $routes->post('poliklinik/store', 'Poliklinik::store');
+    $routes->post('poliklinik/huruf/(:num)', 'Poliklinik::updateHuruf/$1');
     $routes->post('poliklinik/durasi/(:num)', 'Poliklinik::updateDurasi/$1');
     $routes->post('poliklinik/toggle/(:num)', 'Poliklinik::toggle/$1');
 
@@ -64,6 +72,8 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('dokter/update/(:num)', 'Dokter::update/$1');
     $routes->post('dokter/delete/(:num)', 'Dokter::delete/$1');
     $routes->post('dokter/toggle/(:num)', 'Dokter::toggle/$1');
+    $routes->post('dokter/jadwal/store', 'Dokter::jadwalStore');
+    $routes->post('dokter/jadwal/delete/(:num)', 'Dokter::jadwalDelete/$1');
 
     // Ruang Dokter (SOAP)
     $routes->get('ruang-dokter', 'RuangDokter::index');
@@ -74,6 +84,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Booking / Janji Temu + Check-In
     $routes->get('booking', 'Booking::index');
     $routes->get('booking/hari-ini', 'Booking::hariIni');
+    $routes->get('booking/jadwal', 'Booking::jadwal');
     $routes->post('booking/store', 'Booking::store');
     $routes->post('booking/batal/(:num)', 'Booking::batal/$1');
     $routes->post('booking/check-in/(:num)', 'Booking::checkIn/$1');

@@ -154,6 +154,55 @@ INSERT INTO `dokter` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `jadwal_dokter`
+--
+
+DROP TABLE IF EXISTS `jadwal_dokter`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `jadwal_dokter` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `dokter_id` int(11) unsigned NOT NULL,
+  `hari` enum('Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu') NOT NULL,
+  `jam_mulai` time NOT NULL,
+  `jam_selesai` time NOT NULL,
+  `aktif` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `dokter_id_hari` (`dokter_id`,`hari`),
+  CONSTRAINT `jadwal_dokter_dokter_id_foreign` FOREIGN KEY (`dokter_id`) REFERENCES `dokter` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `jadwal_dokter`
+--
+
+LOCK TABLES `jadwal_dokter` WRITE;
+/*!40000 ALTER TABLE `jadwal_dokter` DISABLE KEYS */;
+INSERT INTO `jadwal_dokter` VALUES
+(1,1,'Senin','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(2,1,'Selasa','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(3,1,'Rabu','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(4,1,'Kamis','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(5,1,'Jumat','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(6,2,'Senin','09:00:00','15:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(7,2,'Rabu','09:00:00','15:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(8,2,'Jumat','09:00:00','15:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(9,3,'Selasa','08:00:00','12:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(10,3,'Kamis','08:00:00','12:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(11,3,'Sabtu','08:00:00','12:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(12,4,'Senin','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(13,4,'Selasa','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(14,4,'Rabu','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(15,4,'Kamis','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(16,4,'Jumat','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31'),
+(17,4,'Sabtu','08:00:00','16:00:00',1,'2026-12-08 04:46:31','2026-12-08 04:46:31');
+/*!40000 ALTER TABLE `jadwal_dokter` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `migrations`
 --
 
@@ -169,7 +218,7 @@ CREATE TABLE `migrations` (
   `time` int(11) NOT NULL,
   `batch` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -188,7 +237,8 @@ INSERT INTO `migrations` VALUES
 (8,'2026-12-08-000001','App\\Database\\Migrations\\DropPasienAkunTable','default','App',1796703522,8),
 (9,'2026-12-08-000002','App\\Database\\Migrations\\CreateDokterTable','default','App',1796703522,8),
 (10,'2026-12-08-000003','App\\Database\\Migrations\\AddPrioritasTerlewatDurasi','default','App',1796703522,8),
-(12,'2026-12-08-000004','App\\Database\\Migrations\\RuangDokterBookingTutupHari','default','App',1796703656,9);
+(12,'2026-12-08-000004','App\\Database\\Migrations\\RuangDokterBookingTutupHari','default','App',1796703656,9),
+(13,'2026-12-08-000005','App\\Database\\Migrations\\HurufJadwalKios','default','App',1796705190,10);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -276,6 +326,7 @@ CREATE TABLE `pendaftaran` (
   `nik` varchar(50) DEFAULT NULL,
   `no_hp` varchar(20) DEFAULT NULL,
   `alergi` varchar(255) DEFAULT NULL,
+  `keluhan` text DEFAULT NULL,
   `kunjungan_id` int(10) unsigned DEFAULT NULL,
   `nama_pasien` varchar(255) NOT NULL,
   `tanggal_lahir` date DEFAULT NULL,
@@ -302,10 +353,10 @@ CREATE TABLE `pendaftaran` (
 LOCK TABLES `pendaftaran` WRITE;
 /*!40000 ALTER TABLE `pendaftaran` DISABLE KEYS */;
 INSERT INTO `pendaftaran` VALUES
-(1,'REG-20261201090001',1,'dipanggil',0,'RM-00001','3171010101900001',NULL,NULL,2,'Andi Pratama','1990-01-01','Jl. Contoh No. 1, Jakarta Timur','L','POL-001','Poli Umum',NULL,NULL,'2026-12-01 09:00:00','2026-12-01 09:00:00','2026-12-01 09:00:00'),
-(2,'REG-20261201090002',1,'menunggu',1,'RM-00002','3171010202920002',NULL,NULL,7,'Siti Rahma','1992-02-02','Jl. Contoh No. 2, Jakarta Timur','P','POL-002','Poli Gigi',NULL,NULL,'2026-12-01 09:05:00','2026-12-01 09:05:00','2026-12-01 09:05:00'),
-(3,'REG-20261201090003',1,'selesai',0,'RM-00003','3171010303930003',NULL,NULL,8,'Budi Hartono','1993-03-03','Jl. Contoh No. 3, Jakarta Timur','L','POL-003','Poli Anak','Diagnosa: ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk.','dr. Sari Wijaya','2026-12-01 09:10:00','2026-12-01 09:10:00','2026-12-01 09:10:00'),
-(4,'REG-20261120090001',1,'selesai',0,'RM-00001','3171010101900001',NULL,NULL,1,'Andi Pratama','1990-01-01','Jl. Contoh No. 1, Jakarta Timur','L','POL-001','Poli Umum','Diagnosa: batuk ringan. Tindakan: pemeriksaan umum, resep obat batuk.','dr. Ahmad Hidayat','2026-11-20 09:00:00','2026-11-20 09:00:00','2026-11-20 09:00:00');
+(1,'REG-20261201090001',1,'dipanggil',0,'RM-00001','3171010101900001',NULL,NULL,NULL,2,'Andi Pratama','1990-01-01','Jl. Contoh No. 1, Jakarta Timur','L','POL-001','Poli Umum',NULL,NULL,'2026-12-01 09:00:00','2026-12-01 09:00:00','2026-12-01 09:00:00'),
+(2,'REG-20261201090002',1,'menunggu',1,'RM-00002','3171010202920002',NULL,NULL,NULL,7,'Siti Rahma','1992-02-02','Jl. Contoh No. 2, Jakarta Timur','P','POL-002','Poli Gigi',NULL,NULL,'2026-12-01 09:05:00','2026-12-01 09:05:00','2026-12-01 09:05:00'),
+(3,'REG-20261201090003',1,'selesai',0,'RM-00003','3171010303930003',NULL,NULL,NULL,8,'Budi Hartono','1993-03-03','Jl. Contoh No. 3, Jakarta Timur','L','POL-003','Poli Anak','Diagnosa: ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk.','dr. Sari Wijaya','2026-12-01 09:10:00','2026-12-01 09:10:00','2026-12-01 09:10:00'),
+(4,'REG-20261120090001',1,'selesai',0,'RM-00001','3171010101900001',NULL,NULL,NULL,1,'Andi Pratama','1990-01-01','Jl. Contoh No. 1, Jakarta Timur','L','POL-001','Poli Umum','Diagnosa: batuk ringan. Tindakan: pemeriksaan umum, resep obat batuk.','dr. Ahmad Hidayat','2026-11-20 09:00:00','2026-11-20 09:00:00','2026-11-20 09:00:00');
 /*!40000 ALTER TABLE `pendaftaran` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -320,12 +371,14 @@ CREATE TABLE `poliklinik` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `kode` varchar(50) NOT NULL,
   `nama` varchar(100) NOT NULL,
+  `huruf` char(1) DEFAULT NULL,
   `durasi_rata_rata` int(11) NOT NULL DEFAULT 15,
   `aktif` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `kode` (`kode`)
+  UNIQUE KEY `kode` (`kode`),
+  UNIQUE KEY `huruf` (`huruf`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -336,9 +389,9 @@ CREATE TABLE `poliklinik` (
 LOCK TABLES `poliklinik` WRITE;
 /*!40000 ALTER TABLE `poliklinik` DISABLE KEYS */;
 INSERT INTO `poliklinik` VALUES
-(1,'POL-001','Poli Umum',15,1,'2026-12-02 00:00:00','2026-12-02 00:00:00'),
-(2,'POL-002','Poli Gigi',20,1,'2026-12-02 00:00:00','2026-12-02 00:00:00'),
-(3,'POL-003','Poli Anak',15,1,'2026-12-02 00:00:00','2026-12-02 00:00:00');
+(1,'POL-001','Poli Umum','A',15,1,'2026-12-02 00:00:00','2026-12-02 00:00:00'),
+(2,'POL-002','Poli Gigi','B',20,1,'2026-12-02 00:00:00','2026-12-02 00:00:00'),
+(3,'POL-003','Poli Anak','C',15,1,'2026-12-02 00:00:00','2026-12-02 00:00:00');
 /*!40000 ALTER TABLE `poliklinik` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -351,4 +404,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-08  4:20:57
+-- Dump completed on 2026-12-08  4:46:36

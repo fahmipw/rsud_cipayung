@@ -100,7 +100,7 @@
                                         <div class="fw-bold" style="font-size: 1.05rem;">
                                             <?= $item['nama_poliklinik'] ? esc($item['nama_poliklinik']) : 'Kunjungan (tanpa pendaftaran)' ?>
                                             <?php if ($item['nomor_antrian']): ?>
-                                                <span class="text-muted fw-normal small ms-1">· Antrian <?= str_pad($item['nomor_antrian'], 3, '0', STR_PAD_LEFT) ?></span>
+                                                <span class="text-muted fw-normal small ms-1">· Antrian <?= esc($item['nomor_tampil'] ?? $item['nomor_antrian']) ?></span>
                                             <?php endif; ?>
                                         </div>
                                         <div class="text-muted small">

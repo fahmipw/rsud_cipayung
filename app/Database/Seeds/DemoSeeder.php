@@ -121,17 +121,56 @@ class DemoSeeder extends Seeder
         }
 
         // Master data poliklinik demo (dipakai form, filter, ringkasan).
+        // Huruf antrean: Umum A, Gigi B, Anak C.
         $sekarang = date('Y-m-d H:i:s');
         foreach ([
-            ['kode' => 'POL-001', 'nama' => 'Poli Umum', 'durasi_rata_rata' => 15],
-            ['kode' => 'POL-002', 'nama' => 'Poli Gigi', 'durasi_rata_rata' => 20],
-            ['kode' => 'POL-003', 'nama' => 'Poli Anak', 'durasi_rata_rata' => 15],
+            ['kode' => 'POL-001', 'nama' => 'Poli Umum', 'huruf' => 'A', 'durasi_rata_rata' => 15],
+            ['kode' => 'POL-002', 'nama' => 'Poli Gigi', 'huruf' => 'B', 'durasi_rata_rata' => 20],
+            ['kode' => 'POL-003', 'nama' => 'Poli Anak', 'huruf' => 'C', 'durasi_rata_rata' => 15],
         ] as $poli) {
             if (! $this->db->table('poliklinik')->where('kode', $poli['kode'])->get()->getRow()) {
                 $poli['aktif'] = 1;
                 $poli['created_at'] = $sekarang;
                 $poli['updated_at'] = $sekarang;
                 $this->db->table('poliklinik')->insert($poli);
+            } else {
+                // Seeder idempotent: poli lama ikut diberi huruf.
+                $this->db->table('poliklinik')->where('kode', $poli['kode'])->update([
+                    'huruf' => $poli['huruf'],
+                ]);
+            }
+        }
+
+        // Jadwal praktik dokter demo (idempotent: satu hari sekali
+        // per dokter). Ahmad Senin-Jumat 08:00-16:00, Maya Senin/Rabu/
+        // Jumat 09:00-15:00, Sari Selasa/Kamis/Sabtu 08:00-12:00,
+        // Budi Senin-Sabtu 08:00-16:00.
+        $jadwalDemo = [
+            'DOK-001' => [['Senin', '08:00', '16:00'], ['Selasa', '08:00', '16:00'], ['Rabu', '08:00', '16:00'], ['Kamis', '08:00', '16:00'], ['Jumat', '08:00', '16:00']],
+            'DOK-002' => [['Senin', '09:00', '15:00'], ['Rabu', '09:00', '15:00'], ['Jumat', '09:00', '15:00']],
+            'DOK-003' => [['Selasa', '08:00', '12:00'], ['Kamis', '08:00', '12:00'], ['Sabtu', '08:00', '12:00']],
+            'DOK-004' => [['Senin', '08:00', '16:00'], ['Selasa', '08:00', '16:00'], ['Rabu', '08:00', '16:00'], ['Kamis', '08:00', '16:00'], ['Jumat', '08:00', '16:00'], ['Sabtu', '08:00', '16:00']],
+        ];
+        foreach ($jadwalDemo as $kodeDokter => $jadwals) {
+            $dokter = $this->db->table('dokter')->where('kode_dokter', $kodeDokter)->get()->getRowArray();
+            if (! $dokter) {
+                continue;
+            }
+            foreach ($jadwals as [$hari, $mulai, $selesai]) {
+                $ada = $this->db->table('jadwal_dokter')
+                    ->where('dokter_id', $dokter['id'])->where('hari', $hari)->get()->getRow();
+                if ($ada) {
+                    continue;
+                }
+                $this->db->table('jadwal_dokter')->insert([
+                    'dokter_id'   => $dokter['id'],
+                    'hari'        => $hari,
+                    'jam_mulai'   => $mulai . ':00',
+                    'jam_selesai' => $selesai . ':00',
+                    'aktif'       => 1,
+                    'created_at'  => $sekarang,
+                    'updated_at'  => $sekarang,
+                ]);
             }
         }
     }

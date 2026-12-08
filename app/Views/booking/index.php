@@ -151,6 +151,11 @@
                                 <input type="time" class="form-control" name="jam" id="inputJam">
                             </div>
                         </div>
+                        <!-- Dokter yang praktik di poli + tanggal yang dipilih -->
+                        <div class="mb-3" id="jadwalDokterBox" style="display:none;">
+                            <label class="form-label text-muted small">Dokter yang Praktik</label>
+                            <div id="jadwalDokterList" class="border rounded-3 p-3 small" style="background-color: #f8fafc;"></div>
+                        </div>
                         <div class="mb-3">
                             <label class="form-label text-muted small">Keluhan</label>
                             <textarea class="form-control" name="keluhan" id="inputKeluhan" rows="2" placeholder="Contoh: Sakit gigi sejak kemarin"></textarea>
@@ -322,6 +327,33 @@
 
         document.getElementById('inputTanggalBooking').valueAsDate = new Date();
 
+        // ---- Dokter yang praktik di poli + tanggal yang dipilih ----
+        const selectPoliJadwal = document.getElementById('selectPoli');
+        const inputTanggalJadwal = document.getElementById('inputTanggalBooking');
+        const jadwalBox = document.getElementById('jadwalDokterBox');
+        const jadwalList = document.getElementById('jadwalDokterList');
+        async function loadJadwalDokter() {
+            const kodePoli = selectPoliJadwal.value;
+            const tanggal = inputTanggalJadwal.value;
+            if (!kodePoli || !tanggal) { jadwalBox.style.display = 'none'; return; }
+            try {
+                let res = await fetch('<?= base_url("booking/jadwal") ?>?kode_poli=' + encodeURIComponent(kodePoli) + '&tanggal=' + encodeURIComponent(tanggal));
+                let result = await res.json();
+                const list = result.data || [];
+                jadwalBox.style.display = 'block';
+                if (list.length === 0) {
+                    jadwalList.innerHTML = '<div class="alert alert-warning py-2 px-3 mb-0"><i class="bi bi-exclamation-triangle me-1"></i>Tidak ada dokter yang praktik pada tanggal tersebut' + (result.hari ? ' (' + escapeHtml(result.hari) + ')' : '') + '. Booking tetap bisa disimpan.</div>';
+                } else {
+                    jadwalList.innerHTML = '<div class="text-muted mb-2">' + escapeHtml(result.hari || '') + ', dokter yang praktik:</div>'
+                        + list.map(d => '<div class="d-flex justify-content-between gap-2 py-1 border-bottom"><span class="fw-semibold">' + escapeHtml(d.nama_dokter) + '</span><span class="text-muted text-nowrap">' + escapeHtml(d.jam_mulai) + '–' + escapeHtml(d.jam_selesai) + ' WIB</span></div>').join('');
+                }
+            } catch (e) {
+                jadwalBox.style.display = 'none';
+            }
+        }
+        selectPoliJadwal.addEventListener('change', loadJadwalDokter);
+        inputTanggalJadwal.addEventListener('change', loadJadwalDokter);
+
         document.getElementById('formBooking').addEventListener('submit', async (e) => {
             e.preventDefault();
             const formData = new FormData(e.target);
@@ -362,7 +394,7 @@
                     Swal.fire('Tidak Bisa Check-In', result.message || 'Gagal check-in.', 'error');
                     return;
                 }
-                const nomor = String(result.data.pendaftaran.nomor_antrian).padStart(3, '0');
+                const nomor = result.data.pendaftaran.nomor_tampil || '—';
                 const tiketUrl = '<?= base_url("pendaftaran/tiket") ?>/' + result.data.pendaftaran.id;
                 Swal.fire({
                     title: 'Check-In Berhasil',

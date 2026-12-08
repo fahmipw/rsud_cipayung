@@ -220,7 +220,7 @@ class Pendaftaran extends ResourceController
 
         return $this->respond([
             'status'  => 200,
-            'message' => 'Memanggil nomor antrian ' . str_pad((string) $row['nomor_antrian'], 3, '0', STR_PAD_LEFT) . ' — ' . $row['nama_pasien'] . '.',
+            'message' => 'Memanggil nomor antrian ' . $this->model->attachNomorTampil([$row])[0]['nomor_tampil'] . ' — ' . $row['nama_pasien'] . '.',
             'data'    => $row,
         ]);
     }
@@ -243,7 +243,7 @@ class Pendaftaran extends ResourceController
 
         return $this->respond([
             'status'  => 200,
-            'message' => 'Memanggil ulang nomor antrian ' . str_pad((string) $row['nomor_antrian'], 3, '0', STR_PAD_LEFT) . ' — ' . $row['nama_pasien'] . '.',
+            'message' => 'Memanggil ulang nomor antrian ' . $this->model->attachNomorTampil([$row])[0]['nomor_tampil'] . ' — ' . $row['nama_pasien'] . '.',
             'data'    => $row,
         ]);
     }
@@ -266,7 +266,7 @@ class Pendaftaran extends ResourceController
 
         return $this->respond([
             'status'  => 200,
-            'message' => 'Memanggil lagi nomor antrian ' . str_pad((string) $row['nomor_antrian'], 3, '0', STR_PAD_LEFT) . ' — ' . $row['nama_pasien'] . '.',
+            'message' => 'Memanggil lagi nomor antrian ' . $this->model->attachNomorTampil([$row])[0]['nomor_tampil'] . ' — ' . $row['nama_pasien'] . '.',
             'data'    => $row,
         ]);
     }
@@ -282,6 +282,7 @@ class Pendaftaran extends ResourceController
         if (! $data) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
+        $data = $this->model->attachNomorTampil([$data])[0];
 
         return view('pendaftaran/tiket', [
             'pendaftaran' => $data,
@@ -409,6 +410,8 @@ class Pendaftaran extends ResourceController
         if (!$data) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
+        $data = $this->model->attachNomorTampil([$data])[0];
+
         return view('pendaftaran/detail', [
             'pendaftaran' => $data,
             'pemeriksaan' => $this->model->getPemeriksaanByPendaftaranId((int) $id),
@@ -514,11 +517,11 @@ class Pendaftaran extends ResourceController
         if (! $hasil['ok']) {
             return $this->failValidationErrors($hasil['errors'] ?? ['Gagal menyimpan pendaftaran.']);
         }
-        $input = $hasil['data'];
+        $input = $this->model->attachNomorTampil([$hasil['data']])[0];
 
         return $this->respondCreated([
             'status' => 201,
-            'message' => 'Pendaftaran pasien berhasil. Nomor antrian: ' . str_pad((string) $input['nomor_antrian'], 3, '0', STR_PAD_LEFT) . '.',
+            'message' => 'Pendaftaran pasien berhasil. Nomor antrian: ' . $input['nomor_tampil'] . '.',
             'data' => $input
         ]);
     }

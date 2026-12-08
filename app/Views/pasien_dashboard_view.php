@@ -609,7 +609,7 @@
                                         <div class="text-end flex-shrink-0">
                                             <div class="small text-muted">Nomor Antrian</div>
                                             <div class="fw-bold" style="font-size: 1.6rem; color: var(--primary-color); line-height: 1;">
-                                                <?= $daftar['nomor_antrian'] ? str_pad($daftar['nomor_antrian'], 3, '0', STR_PAD_LEFT) : '—' ?>
+                                                <?= esc($daftar['nomor_tampil'] ?? '—') ?>
                                             </div>
                                             <span class="badge rounded-pill px-3 py-1 fw-medium mt-1"
                                                 style="background-color: <?= $st['bg'] ?>; color: <?= $st['fg'] ?>; font-size: 0.78rem;">

@@ -19,6 +19,11 @@ tanpa refresh halaman.
 - Pendaftaran pasien baru ke poliklinik, lengkap dengan bukti pendaftaran yang bisa dicetak
 - **Nomor antrian & status pendaftaran:** setiap pendaftaran otomatis mendapat
   nomor antrian (urut per poliklinik per hari, mulai dari 1 setiap hari).
+  Nomor tampil berhuruf per poli — Umum `A-001`, Gigi `B-001`, Anak `C-001`
+  (huruf diatur di halaman Poliklinik, 1 huruf A-Z unik antar poli; nomor
+  di database tetap angka, yang berubah hanya tampilannya — di tabel,
+  detail, tiket, portal, riwayat, ruang dokter, dan layar antrean, dan
+  panggilan suara menyebut hurufnya: "Nomor antrean A 001 ...").
   Status berjalan `menunggu` → `dipanggil` → `diperiksa` → `selesai`
   (atau `batal`); `terlewat` bisa dipanggil lagi; `diperiksa` tidak bisa
   terlewat. Petugas bisa memanggil pasien berikutnya per poliklinik dari
@@ -114,7 +119,14 @@ tanpa refresh halaman.
 - **Master data dokter:** menu Dokter di sidebar admin — tambah, ubah,
   hapus, dan aktif/nonaktifkan dokter beserta informasinya (kode, nama,
   spesialisasi, nomor telepon, alamat). Kode otomatis DOK-001, dst.
-  Dokter bisa ditautkan ke **poliklinik dan ruangan** (dipakai Ruang Dokter)
+  Dokter bisa ditautkan ke **poliklinik dan ruangan** (dipakai Ruang Dokter).
+  Tiap dokter punya **jadwal praktik** (tombol **Jadwal** di tiap baris —
+  tambah hari + jam mulai/selesai, hapus baris; satu hari hanya sekali per
+  dokter). Jadwal hari ini tampil di header **Ruang Dokter** ("Jadwal hari
+  ini: 08:00–16:00" atau "Tidak praktik hari ini"), dan form **Booking**
+  menampilkan dokter yang praktik di poli + tanggal yang dipilih (atau
+  peringatan bila tidak ada dokter yang praktik hari itu — booking tetap
+  bisa disimpan)
 - **Sidebar admin:** semua menu admin (Dashboard, Pendaftaran, Booking,
   Riwayat, Lap. Poli, Lap. Pasien, Poliklinik, Dokter, Ruang Dokter, Tutup
   Hari, Layar Antrian) ada di sidebar kiri;
@@ -127,6 +139,12 @@ tanpa refresh halaman.
   & antriannya sendiri** (nomor antrian, poliklinik, status, catatan pemeriksaan)
 - **Riwayat pemeriksaan sendiri:** semua diagnosa / tindakan dari
   pemeriksaan yang sudah selesai, dalam satu daftar kronologis
+- **Kios mandiri:** buka `/kios` (tautan "Ambil Nomor Antrean" di halaman
+  awal) — pasien mengambil nomor antrean sendiri tanpa login: pilih
+  poliklinik (tombol besar, lengkap dengan jumlah yang menunggu),
+  isi data (cari pasien terdaftar / pasien baru — NIK 16 digit, No. RM
+  dipakai ulang bila sudah terdaftar), lalu nomor antrean berhuruf
+  terbit beserta estimasi tunggu, bisa dicetak dan bisa ambil nomor lain
 
 **Keamanan**
 - Login admin memakai akun di database (`admins`) dengan password hash bcrypt —
@@ -142,11 +160,12 @@ tanpa refresh halaman.
 | Tabel | Isi |
 | --- | --- |
 | `pasien` | nama, No. RM, NIK (16 digit), tanggal kunjungan. Satu baris = satu kunjungan |
-| `pendaftaran` | No. pendaftaran (unik), nomor antrian (urut per poli per hari), status (menunggu/dipanggil/diperiksa/terlewat/selesai/batal), prioritas, No. RM, NIK, No. HP, alergi, kunjungan_id (tautan ke baris kunjungan di `pasien`), nama, tanggal lahir, alamat, jenis kelamin, kode & nama poliklinik, catatan pemeriksaan, dokter pemeriksa, tanggal pendaftaran |
+| `pendaftaran` | No. pendaftaran (unik), nomor antrian (urut per poli per hari), status (menunggu/dipanggil/diperiksa/terlewat/selesai/batal), prioritas, No. RM, NIK, No. HP, alergi, keluhan, kunjungan_id (tautan ke baris kunjungan di `pasien`), nama, tanggal lahir, alamat, jenis kelamin, kode & nama poliklinik, catatan pemeriksaan, dokter pemeriksa, tanggal pendaftaran |
 | `pemeriksaan` | rekam medis SOAP per pendaftaran (pendaftaran_id unik): nama dokter, S (keluhan), O (tanda vital), A (diagnosis), P (resep/rencana) |
 | `booking` | janji temu: kode booking (unik, BKG-YYYYMMDD-001 per hari), nama, NIK, No. RM, tanggal booking, poli, jam, tanggal lahir, alamat, jenis kelamin, keluhan, No. HP, status (terjadwal/check-in/batal), pendaftaran_id (diisi saat check-in) |
 | `arsip_harian` | arsip penutupan harian: tanggal (unik), total pendaftaran, selesai, dibatalkan |
-| `poliklinik` | master data poliklinik: kode (unik), nama, durasi rata-rata per pasien, aktif |
+| `jadwal_dokter` | jadwal praktik dokter: dokter_id, hari (Senin–Minggu), jam mulai, jam selesai, aktif (unik dokter_id + hari) |
+| `poliklinik` | master data poliklinik: kode (unik), nama, huruf antrean (unik, A/B/C), durasi rata-rata per pasien, aktif |
 | `dokter` | master data dokter: kode (unik), nama, spesialisasi, kode poliklinik, ruangan, nomor telepon, alamat, aktif |
 | `admins` | akun admin: username (unik), password (hash) |
 

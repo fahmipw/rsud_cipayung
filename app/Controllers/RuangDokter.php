@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use App\Models\DokterModel;
+use App\Models\JadwalDokterModel;
 use App\Models\PendaftaranModel;
 use App\Models\PemeriksaanModel;
 use App\Models\PoliklinikModel;
@@ -51,8 +52,10 @@ class RuangDokter extends BaseController
         $menunggu    = [];
         $aktif       = null;
         $selesaiHari = [];
+        $jadwalHariIni = null;
         if ($dokter && ! empty($dokter['kode_poliklinik'])) {
             $poli = $this->poliklinikModel->where('kode', $dokter['kode_poliklinik'])->first();
+            $jadwalHariIni = (new JadwalDokterModel())->getJadwalHariIni((int) $dokter['id'], $tanggal);
 
             // Daftar tunggu poli ini hari ini (prioritas dulu, lalu nomor).
             $menunggu = $this->pendaftaranModel
@@ -62,6 +65,7 @@ class RuangDokter extends BaseController
                 ->orderBy('prioritas', 'DESC')
                 ->orderBy('nomor_antrian', 'ASC')
                 ->findAll();
+            $menunggu = $this->pendaftaranModel->attachNomorTampil($menunggu);
 
             // Pasien aktif = yang dipanggil / diperiksa TERAKHIR di poli
             // ini hari ini (sama logikanya dengan hero layar antrian).
@@ -75,6 +79,7 @@ class RuangDokter extends BaseController
             if ($aktif) {
                 $aktif['pemeriksaan'] = $this->pendaftaranModel
                     ->getPemeriksaanByPendaftaranId((int) $aktif['id']);
+                $aktif = $this->pendaftaranModel->attachNomorTampil([$aktif])[0];
             }
 
             // Selesai hari ini oleh dokter ini (nama dokter sama).
@@ -85,16 +90,18 @@ class RuangDokter extends BaseController
                 ->where('dokter_pemeriksa', $dokter['nama_dokter'])
                 ->orderBy('updated_at', 'DESC')
                 ->findAll();
-            $selesaiHari = $this->pendaftaranModel->attachPemeriksaan($selesaiHari);
+            $selesaiHari = $this->pendaftaranModel->attachNomorTampil($this->pendaftaranModel->attachPemeriksaan($selesaiHari));
         }
 
         return view('ruang-dokter/index', [
-            'dokters'     => $dokters,
-            'dokter'      => $dokter,
-            'poli'        => $poli,
-            'menunggu'    => $menunggu,
-            'aktif'       => $aktif,
-            'selesaiHari' => $selesaiHari,
+            'dokters'       => $dokters,
+            'dokter'        => $dokter,
+            'poli'          => $poli,
+            'menunggu'      => $menunggu,
+            'aktif'         => $aktif,
+            'selesaiHari'   => $selesaiHari,
+            'jadwalHariIni' => $jadwalHariIni,
+            'hariIni'       => JadwalDokterModel::hariDariTanggal($tanggal),
         ]);
     }
 
@@ -117,7 +124,7 @@ class RuangDokter extends BaseController
         }
 
         return redirect()->to(base_url('ruang-dokter') . '?dokter_id=' . $dokterId)
-            ->with('success', 'Memanggil nomor ' . str_pad((string) $row['nomor_antrian'], 3, '0', STR_PAD_LEFT) . ' — ' . $row['nama_pasien'] . '.');
+            ->with('success', 'Memanggil nomor ' . PendaftaranModel::formatNomor($this->poliklinikModel->getHurufMap()[$row['kode_poliklinik']] ?? null, $row['nomor_antrian']) . ' — ' . $row['nama_pasien'] . '.');
     }
 
     /**

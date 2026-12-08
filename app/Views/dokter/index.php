@@ -150,6 +150,12 @@
                                     </td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
+                                            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 btn-jadwal-dokter"
+                                                data-id="<?= $dokter['id'] ?>"
+                                                data-nama="<?= esc($dokter['nama_dokter']) ?>"
+                                                data-bs-toggle="modal" data-bs-target="#modalJadwal">
+                                                <i class="bi bi-calendar-week"></i> Jadwal
+                                            </button>
                                             <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 btn-edit-dokter"
                                                 data-id="<?= $dokter['id'] ?>"
                                                 data-kode="<?= esc($dokter['kode_dokter']) ?>"
@@ -238,6 +244,47 @@
         </div>
     </div>
 
+    <!-- Modal jadwal praktik dokter -->
+    <div class="modal fade" id="modalJadwal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Jadwal Praktik — <span id="jadwalDokterNama"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="jadwalList"></div>
+                    <hr>
+                    <h6 class="fw-bold mb-2">Tambah Jadwal</h6>
+                    <form action="<?= base_url('dokter/jadwal/store') ?>" method="post">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="dokter_id" id="jadwalDokterId">
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <label class="form-label text-muted small">Hari</label>
+                                <select class="form-select" name="hari" required>
+                                    <?php foreach ($hariList as $h): ?>
+                                        <option value="<?= $h ?>"><?= $h ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label text-muted small">Jam Mulai</label>
+                                <input type="time" class="form-control" name="jam_mulai" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label text-muted small">Jam Selesai</label>
+                                <input type="time" class="form-control" name="jam_selesai" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-teal fw-semibold mt-3">Tambah Jadwal</button>
+                    </form>
+                    <p class="text-muted small mt-2 mb-0">Satu hari hanya bisa sekali per dokter. Jadwal dipakai di header Ruang Dokter dan form Booking.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Form hapus (disubmit setelah konfirmasi SweetAlert) -->
     <form id="formHapusDokter" method="post" class="d-none">
         <?= csrf_field() ?>
@@ -245,6 +292,35 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        const CSRF_TOKEN = '<?= csrf_hash() ?>';
+        const CSRF_NAME = '<?= csrf_token() ?>';
+        // Jadwal per dokter (id -> [{id, hari, jam_mulai, jam_selesai, aktif}]).
+        const JADWAL_BY_DOKTER = <?= json_encode($jadwalByDokter) ?>;
+
+        // Isi modal jadwal dari data tombol yang diklik.
+        document.querySelectorAll('.btn-jadwal-dokter').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const id = btn.dataset.id;
+                document.getElementById('jadwalDokterNama').textContent = btn.dataset.nama;
+                document.getElementById('jadwalDokterId').value = id;
+                const list = JADWAL_BY_DOKTER[id] || [];
+                const wadah = document.getElementById('jadwalList');
+                if (list.length === 0) {
+                    wadah.innerHTML = '<p class="text-muted small mb-3">Belum ada jadwal. Tambahkan di bawah.</p>';
+                    return;
+                }
+                wadah.innerHTML = list.map(function (j) {
+                    const jam = String(j.jam_mulai).substring(0, 5) + '–' + String(j.jam_selesai).substring(0, 5) + ' WIB';
+                    return '<div class="d-flex justify-content-between align-items-center border rounded-3 p-2 mb-2">'
+                        + '<div><span class="fw-semibold">' + j.hari + '</span> <span class="text-muted small">' + jam + '</span></div>'
+                        + '<form action="<?= base_url('dokter/jadwal/delete') ?>/' + j.id + '" method="post" class="d-inline">'
+                        + '<input type="hidden" name="' + CSRF_NAME + '" value="' + CSRF_TOKEN + '">'
+                        + '<button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Hapus jadwal"><i class="bi bi-trash"></i></button>'
+                        + '</form></div>';
+                }).join('');
+            });
+        });
+
         // Fallback bila CDN SweetAlert2 gagal dimuat: konfirmasi jadi alert() biasa.
         if (typeof Swal === 'undefined') {
             window.Swal = {

@@ -69,6 +69,11 @@
                             <input type="text" class="form-control" name="nama" placeholder="Contoh: Poli Kulit" required>
                         </div>
                         <div class="mb-3">
+                            <label class="form-label text-muted small">Huruf Antrean</label>
+                            <input type="text" class="form-control" name="huruf" maxlength="1" placeholder="Kosong = otomatis (A, B, C, ...)" style="text-transform: uppercase;">
+                            <div class="form-text">1 huruf A-Z, unik antar poli. Nomor antrean tampil sebagai huruf + nomor, contoh: A-001.</div>
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label text-muted small">Durasi Rata-Rata (menit/pasien)</label>
                             <input type="number" class="form-control" name="durasi_rata_rata" min="1" max="120" value="15" required>
                             <div class="form-text">Dipakai untuk estimasi waktu tunggu di tiket antrean.</div>
@@ -95,6 +100,7 @@
                                 <tr>
                                     <th>Kode</th>
                                     <th>Nama Poliklinik</th>
+                                    <th>Huruf</th>
                                     <th>Durasi</th>
                                     <th>Status</th>
                                     <th>Aksi</th>
@@ -103,13 +109,20 @@
                             <tbody>
                                 <?php if (empty($polis)): ?>
                                     <tr>
-                                        <td colspan="5" class="text-center text-muted py-4">Belum ada poliklinik.</td>
+                                        <td colspan="6" class="text-center text-muted py-4">Belum ada poliklinik.</td>
                                     </tr>
                                 <?php else: ?>
                                     <?php foreach ($polis as $poli): ?>
                                         <tr>
                                             <td><span class="badge bg-light text-dark border"><?= esc($poli['kode']) ?></span></td>
                                             <td class="fw-semibold"><?= esc($poli['nama']) ?></td>
+                                            <td>
+                                                <form action="<?= base_url('poliklinik/huruf') ?>/<?= $poli['id'] ?>" method="post" class="d-flex align-items-center gap-1">
+                                                    <?= csrf_field() ?>
+                                                    <input type="text" class="form-control form-control-sm text-center fw-bold" style="width: 48px; text-transform: uppercase;" name="huruf" maxlength="1" value="<?= esc($poli['huruf'] ?? '') ?>" title="Huruf antrean (1 huruf A-Z)">
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-2" title="Simpan huruf">Simpan</button>
+                                                </form>
+                                            </td>
                                             <td>
                                                 <form action="<?= base_url('poliklinik/durasi') ?>/<?= $poli['id'] ?>" method="post" class="d-flex align-items-center gap-1">
                                                     <?= csrf_field() ?>

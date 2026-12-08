@@ -81,6 +81,11 @@
                                     · <?= esc($poli['nama']) ?>
                                     <?php if (!empty($dokter['ruangan'])): ?> · <?= esc($dokter['ruangan']) ?><?php endif; ?>
                                 <?php endif; ?>
+                                <?php if ($jadwalHariIni): ?>
+                                    <br><span class="text-success fw-semibold"><i class="bi bi-clock"></i> Jadwal hari ini (<?= esc($hariIni) ?>): <?= substr($jadwalHariIni['jam_mulai'], 0, 5) ?>–<?= substr($jadwalHariIni['jam_selesai'], 0, 5) ?> WIB</span>
+                                <?php else: ?>
+                                    <br><span class="text-warning fw-semibold"><i class="bi bi-exclamation-circle"></i> Tidak praktik hari ini (<?= esc($hariIni) ?>)</span>
+                                <?php endif; ?>
                             </div>
                         <?php else: ?>
                             <h5 class="fw-bold mb-0">Ruang Dokter</h5>
@@ -137,13 +142,16 @@
                                 <div class="border rounded-3 p-3 mb-2 d-flex justify-content-between align-items-center gap-2" style="<?= $i === 0 ? 'border-color: #99f6e4 !important; background-color: #f0fdfa;' : '' ?>">
                                     <div>
                                         <div>
-                                            <span class="fw-bold" style="color: var(--primary-color);"><?= str_pad($item['nomor_antrian'], 3, '0', STR_PAD_LEFT) ?></span>
+                                            <span class="fw-bold" style="color: var(--primary-color);"><?= esc($item['nomor_tampil'] ?? '—') ?></span>
                                             <?php if (!empty($item['prioritas'])): ?>
                                                 <span class="badge rounded-pill ms-1" style="background-color: #fef3c7; color: #92400e;">Prioritas</span>
                                             <?php endif; ?>
                                         </div>
                                         <div class="fw-semibold"><?= esc($item['nama_pasien']) ?></div>
                                         <div class="small text-muted">RM: <?= esc($item['no_rm']) ?></div>
+                                        <?php if (!empty($item['keluhan'])): ?>
+                                            <div class="small text-muted">Keluhan: <?= esc($item['keluhan']) ?></div>
+                                        <?php endif; ?>
                                     </div>
                                     <?php if (empty($aktif)): ?>
                                         <form action="<?= base_url('ruang-dokter/mulai-periksa') ?>/<?= $item['id'] ?>" method="post" class="d-inline flex-shrink-0">
@@ -165,7 +173,7 @@
                             <?php foreach ($selesaiHari as $s): ?>
                                 <div class="border rounded-3 p-3 mb-2 small" style="background-color: #f8fafc;">
                                     <div class="d-flex justify-content-between fw-bold">
-                                        <span><?= str_pad($s['nomor_antrian'], 3, '0', STR_PAD_LEFT) ?> — <?= esc($s['nama_pasien']) ?></span>
+                                        <span><?= esc($s['nomor_tampil'] ?? '—') ?> — <?= esc($s['nama_pasien']) ?></span>
                                         <span class="text-success"><?= date('H:i', strtotime($s['updated_at'])) ?> WIB</span>
                                     </div>
                                     <div class="text-muted mt-1">Diagnosa: <strong class="text-dark"><?= esc($s['diagnosis'] ?? '-') ?></strong></div>
@@ -190,7 +198,7 @@
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="dokter_id" value="<?= $dokter['id'] ?>">
                                     <button type="submit" class="btn btn-teal px-4 py-2 fw-semibold">
-                                        <i class="bi bi-megaphone"></i> Panggil Pasien Berikutnya (<?= str_pad($menunggu[0]['nomor_antrian'], 3, '0', STR_PAD_LEFT) ?>)
+                                        <i class="bi bi-megaphone"></i> Panggil Pasien Berikutnya (<?= esc($menunggu[0]['nomor_tampil'] ?? '—') ?>)
                                     </button>
                                 </form>
                             <?php endif; ?>
@@ -202,7 +210,7 @@
                                 <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
                                     <div>
                                         <div class="d-flex align-items-center gap-2 mb-1">
-                                            <span class="badge bg-white fw-bold px-3 py-2" style="color: var(--primary-color); font-size: 1rem;"><?= str_pad($aktif['nomor_antrian'], 3, '0', STR_PAD_LEFT) ?></span>
+                                            <span class="badge bg-white fw-bold px-3 py-2" style="color: var(--primary-color); font-size: 1rem;"><?= esc($aktif['nomor_tampil'] ?? '—') ?></span>
                                             <span class="badge rounded-pill px-3 py-2" style="background-color: rgba(255,255,255,0.2);"><?= $aktif['status'] === 'diperiksa' ? 'Diperiksa' : 'Dipanggil' ?></span>
                                         </div>
                                         <h4 class="fw-bold mb-0"><?= esc($aktif['nama_pasien']) ?> <span class="fw-normal fs-6 opacity-75">(<?= esc($aktif['no_rm']) ?>)</span></h4>

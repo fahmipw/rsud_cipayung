@@ -13,7 +13,7 @@ class PendaftaranModel extends Model
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
     protected $allowedFields    = [
-        'no_pendaftaran', 'nomor_antrian', 'status', 'prioritas', 'no_rm', 'nik', 'no_hp', 'alergi', 'kunjungan_id',
+        'no_pendaftaran', 'nomor_antrian', 'status', 'prioritas', 'no_rm', 'nik', 'no_hp', 'alergi', 'keluhan', 'kunjungan_id',
         'nama_pasien', 'tanggal_lahir',
         'alamat', 'jenis_kelamin', 'kode_poliklinik', 'nama_poliklinik',
         'catatan_pemeriksaan', 'dokter_pemeriksa',
@@ -35,6 +35,7 @@ class PendaftaranModel extends Model
         'nik'                 => 'permit_empty|numeric|exact_length[16]',
         'no_hp'               => 'permit_empty|max_length[20]',
         'alergi'              => 'permit_empty|max_length[255]',
+        'keluhan'             => 'permit_empty',
         'kunjungan_id'        => 'permit_empty|integer',
         'nama_pasien'         => 'required|max_length[255]',
         'tanggal_lahir'       => 'required|valid_date[Y-m-d]',
@@ -104,7 +105,7 @@ class PendaftaranModel extends Model
 
         return [
             'laporan' => $laporan,
-            'data_tabel' => $data_tabel
+            'data_tabel' => $this->attachNomorTampil($data_tabel)
         ];
     }
     
@@ -149,7 +150,7 @@ class PendaftaranModel extends Model
         return [
             'total_unik' => $total_unik,
             'gender' => $gender,
-            'data_tabel' => $data_tabel
+            'data_tabel' => $this->attachNomorTampil($data_tabel)
         ];
     }
     
@@ -170,14 +171,87 @@ class PendaftaranModel extends Model
     public function getRiwayatKunjungan($keyword = null)
     {
         if ($keyword) {
-            return $this->groupStart()
+            $rows = $this->groupStart()
                         ->like('no_rm', $keyword)
                         ->orLike('nama_pasien', $keyword)
                         ->groupEnd()
                         ->orderBy('tanggal_pendaftaran', 'DESC')
                         ->findAll();
+        } else {
+            $rows = $this->orderBy('tanggal_pendaftaran', 'DESC')->findAll();
         }
-        return $this->orderBy('tanggal_pendaftaran', 'DESC')->findAll();
+
+        return $this->attachNomorTampil($rows);
+    }
+
+    // -----------------------------------------------------------------
+    // Nomor Antrian Berhuruf ("A-001")
+    // -----------------------------------------------------------------
+
+    /**
+     * Format tampilan nomor antrean: huruf poli + nomor 3 digit
+     * ("A-001"). Kalau poli belum punya huruf, tampil nomor saja
+     * ("001"). Kalau nomor kosong, tampil "—".
+     */
+    public static function formatNomor(?string $huruf, $nomor): string
+    {
+        if ($nomor === null || $nomor === '' || (int) $nomor <= 0) {
+            return '—';
+        }
+        $angka = str_pad((string) (int) $nomor, 3, '0', STR_PAD_LEFT);
+        $huruf = strtoupper(trim((string) $huruf));
+
+        return $huruf !== '' ? $huruf . '-' . $angka : $angka;
+    }
+
+    /**
+     * Bentuk nomor yang diucapkan TTS: huruf + tiap digit dipisah
+     * spasi ("A 0 0 1") supaya dibaca "A nol nol satu", bukan
+     * "A seribu satu". Tanpa huruf: "0 0 1".
+     */
+    public static function formatNomorSuara(?string $huruf, $nomor): string
+    {
+        if ($nomor === null || $nomor === '' || (int) $nomor <= 0) {
+            return '';
+        }
+        $digit = str_split(str_pad((string) (int) $nomor, 3, '0', STR_PAD_LEFT));
+        $huruf = strtoupper(trim((string) $huruf));
+        $bagian = $huruf !== '' ? array_merge([$huruf], $digit) : $digit;
+
+        return implode(' ', $bagian);
+    }
+
+    /**
+     * Peta kode poli -> huruf antrean (cache per request, supaya
+     * attachNomorTampil tidak query berulang-ulang).
+     */
+    private ?array $petaHuruf = null;
+
+    public function getHurufMap(): array
+    {
+        if ($this->petaHuruf === null) {
+            $this->petaHuruf = (new PoliklinikModel())->getHurufMap();
+        }
+
+        return $this->petaHuruf;
+    }
+
+    /**
+     * Tempelkan nomor tampilan berhuruf ke tiap baris pendaftaran:
+     * 'nomor_tampil' ("A-001") dan 'nomor_suara' ("A 0 0 1").
+     * Dipakai semua endpoint/view supaya formatnya satu sumber.
+     */
+    public function attachNomorTampil(array $rows): array
+    {
+        $peta = $this->getHurufMap();
+        foreach ($rows as &$row) {
+            $huruf = $peta[$row['kode_poliklinik'] ?? ''] ?? null;
+            $row['nomor_tampil'] = self::formatNomor($huruf, $row['nomor_antrian'] ?? null);
+            $row['nomor_suara']  = self::formatNomorSuara($huruf, $row['nomor_antrian'] ?? null);
+        }
+        unset($row);
+
+        return $rows;
     }
 
     // -----------------------------------------------------------------
@@ -232,11 +306,11 @@ class PendaftaranModel extends Model
             $builder->where('status', $status);
         }
 
-        return $builder->orderBy('kode_poliklinik', 'ASC')
+        return $this->attachNomorTampil($builder->orderBy('kode_poliklinik', 'ASC')
             ->orderBy('prioritas', 'DESC')
             ->orderBy('nomor_antrian', 'ASC')
             ->orderBy('tanggal_pendaftaran', 'ASC')
-            ->findAll();
+            ->findAll());
     }
 
     /**
@@ -250,7 +324,7 @@ class PendaftaranModel extends Model
     public function getRingkasanAntrian(string $tanggal): array
     {
         $polis = $this->db->table('poliklinik')
-            ->select('kode AS kode_poliklinik, nama AS nama_poliklinik')
+            ->select('kode AS kode_poliklinik, nama AS nama_poliklinik, huruf')
             ->where('aktif', 1)
             ->orderBy('kode', 'ASC')
             ->get()->getResultArray();
@@ -291,9 +365,11 @@ class PendaftaranModel extends Model
                 ->orderBy('nomor_antrian', 'ASC')
                 ->first();
 
+            $nomorBerikutnya = $this->nomorAntrianBerikutnyaTanpaKunci($poli['kode_poliklinik'], $tanggal);
             $ringkasan[] = [
                 'kode_poliklinik'    => $poli['kode_poliklinik'],
                 'nama_poliklinik'    => $poli['nama_poliklinik'],
+                'huruf'              => $poli['huruf'] ?? null,
                 'menunggu'           => $jumlah['menunggu'],
                 'dipanggil'          => $jumlah['dipanggil'],
                 'diperiksa'          => $jumlah['diperiksa'],
@@ -301,12 +377,15 @@ class PendaftaranModel extends Model
                 'selesai'            => $jumlah['selesai'],
                 'batal'              => $jumlah['batal'],
                 'sedang_dipanggil'   => $sedang['nomor_antrian'] ?? null,
+                'sedang_tampil'      => self::formatNomor($poli['huruf'] ?? null, $sedang['nomor_antrian'] ?? null),
                 'berikutnya_dipanggil' => $berikutnya ? [
                     'nomor_antrian' => (int) $berikutnya['nomor_antrian'],
+                    'nomor_tampil'  => self::formatNomor($poli['huruf'] ?? null, $berikutnya['nomor_antrian']),
                     'nama'          => $this->namaDepan($berikutnya['nama_pasien']),
                     'prioritas'     => (int) ($berikutnya['prioritas'] ?? 0) === 1,
                 ] : null,
-                'nomor_berikutnya'   => $this->nomorAntrianBerikutnyaTanpaKunci($poli['kode_poliklinik'], $tanggal),
+                'nomor_berikutnya'   => $nomorBerikutnya,
+                'nomor_berikutnya_tampil' => self::formatNomor($poli['huruf'] ?? null, $nomorBerikutnya),
             ];
         }
 
@@ -322,7 +401,7 @@ class PendaftaranModel extends Model
      * Input harus sudah lengkap dan tervalidasi: no_pendaftaran (unik),
      * no_rm, nik, nama_pasien, tanggal_lahir, alamat, jenis_kelamin,
      * kode_poliklinik, nama_poliklinik, tanggal_pendaftaran (Y-m-d H:i:s).
-     * Field opsional: prioritas, no_hp, alergi.
+     * Field opsional: prioritas, no_hp, alergi, keluhan.
      * Kembalikan ['ok' => bool, 'data' => row] atau ['ok' => false,
      * 'errors' => ...].
      */
@@ -409,7 +488,7 @@ class PendaftaranModel extends Model
     public function getLayarAntrian(string $tanggal): array
     {
         $polis = $this->db->table('poliklinik')
-            ->select('kode AS kode_poliklinik, nama AS nama_poliklinik')
+            ->select('kode AS kode_poliklinik, nama AS nama_poliklinik, huruf')
             ->where('aktif', 1)
             ->orderBy('kode', 'ASC')
             ->get()->getResultArray();
@@ -417,6 +496,7 @@ class PendaftaranModel extends Model
         $daftar   = [];
         $terakhir = null;
         foreach ($polis as $poli) {
+            $huruf = $poli['huruf'] ?? null;
             $rows = $this->getAntrianHariIni($tanggal, $poli['kode_poliklinik']);
 
             $sedang   = null;
@@ -429,6 +509,8 @@ class PendaftaranModel extends Model
                 if ($row['status'] === 'dipanggil' || $row['status'] === 'diperiksa') {
                     $calon = [
                         'nomor_antrian' => (int) $row['nomor_antrian'],
+                        'nomor_tampil'  => self::formatNomor($huruf, $row['nomor_antrian']),
+                        'nomor_suara'   => self::formatNomorSuara($huruf, $row['nomor_antrian']),
                         'nama'          => $this->namaDepan($row['nama_pasien']),
                         'prioritas'     => (int) ($row['prioritas'] ?? 0) === 1,
                         'updated_at'    => $row['updated_at'] ?? null,
@@ -445,6 +527,7 @@ class PendaftaranModel extends Model
                 } elseif ($row['status'] === 'menunggu' && count($menunggu) < 5) {
                     $menunggu[] = [
                         'nomor_antrian' => (int) $row['nomor_antrian'],
+                        'nomor_tampil'  => self::formatNomor($huruf, $row['nomor_antrian']),
                         'nama'          => $this->namaDepan($row['nama_pasien']),
                         'prioritas'     => (int) ($row['prioritas'] ?? 0) === 1,
                     ];
@@ -464,7 +547,8 @@ class PendaftaranModel extends Model
             $daftar[] = [
                 'kode_poliklinik'  => $poli['kode_poliklinik'],
                 'nama_poliklinik'  => $poli['nama_poliklinik'],
-                'sedang_dipanggil' => $sedang ? ['nomor_antrian' => $sedang['nomor_antrian'], 'nama' => $sedang['nama'], 'prioritas' => $sedang['prioritas']] : null,
+                'huruf'            => $huruf,
+                'sedang_dipanggil' => $sedang ? ['nomor_antrian' => $sedang['nomor_antrian'], 'nomor_tampil' => $sedang['nomor_tampil'], 'nama' => $sedang['nama'], 'prioritas' => $sedang['prioritas']] : null,
                 'menunggu'         => $menunggu,
                 'jumlah_menunggu'  => count(array_filter($rows, static fn ($r) => $r['status'] === 'menunggu')),
                 'jumlah_selesai'   => $selesai,
@@ -805,7 +889,7 @@ class PendaftaranModel extends Model
             ->orderBy('tanggal_pendaftaran', 'DESC')
             ->findAll();
 
-        return $this->attachPemeriksaan($rows);
+        return $this->attachNomorTampil($this->attachPemeriksaan($rows));
     }
 
     /**
@@ -823,7 +907,7 @@ class PendaftaranModel extends Model
             ->orderBy('tanggal_pendaftaran', 'DESC')
             ->findAll();
 
-        return $this->attachPemeriksaan($rows);
+        return $this->attachNomorTampil($this->attachPemeriksaan($rows));
     }
 
     // -----------------------------------------------------------------

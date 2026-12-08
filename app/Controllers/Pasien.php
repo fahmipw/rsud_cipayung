@@ -264,6 +264,7 @@ class Pasien extends ResourceController
                 'nama_poliklinik'     => $p['nama_poliklinik'] ?? null,
                 'kode_poliklinik'     => $p['kode_poliklinik'] ?? null,
                 'nomor_antrian'       => $p['nomor_antrian'] ?? null,
+                'nomor_tampil'        => $p['nomor_tampil'] ?? null,
                 'status'              => $p['status'] ?? null,
                 'catatan_pemeriksaan' => $p['catatan_pemeriksaan'] ?? null,
                 'dokter_pemeriksa'    => $p['dokter_pemeriksa'] ?? null,

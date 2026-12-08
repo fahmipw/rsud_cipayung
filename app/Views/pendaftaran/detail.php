@@ -173,7 +173,7 @@
 
                     <div class="text-center mb-4">
                         <small class="text-muted text-uppercase fw-semibold">Nomor Antrian</small>
-                        <div class="display-3 fw-bold" style="color: var(--primary-color);"><?= $pendaftaran['nomor_antrian'] ? str_pad($pendaftaran['nomor_antrian'], 3, '0', STR_PAD_LEFT) : '—' ?></div>
+                        <div class="display-3 fw-bold" style="color: var(--primary-color);"><?= esc($pendaftaran['nomor_tampil'] ?? '—') ?></div>
                         <?php
                         $statusLabel = ['menunggu' => 'Menunggu', 'dipanggil' => 'Dipanggil', 'diperiksa' => 'Diperiksa', 'terlewat' => 'Terlewat', 'selesai' => 'Selesai', 'batal' => 'Batal'];
                         $statusClass = ['menunggu' => 'bg-warning text-dark', 'dipanggil' => 'bg-primary', 'diperiksa' => 'bg-info text-dark', 'terlewat' => 'bg-danger', 'selesai' => 'bg-success', 'batal' => 'bg-secondary'];
@@ -210,6 +210,12 @@
                                 <small class="text-muted">No. HP</small>
                                 <div class="fw-semibold"><?= esc($pendaftaran['no_hp'] ?? '-') ?></div>
                             </div>
+                            <?php if (!empty($pendaftaran['keluhan'])): ?>
+                                <div class="col-12">
+                                    <small class="text-muted">Keluhan</small>
+                                    <div class="fw-semibold"><?= nl2br(esc($pendaftaran['keluhan'])) ?></div>
+                                </div>
+                            <?php endif; ?>
                             <div class="col-md-6">
                                 <small class="text-muted">Alergi</small>
                                 <div class="fw-semibold <?= !empty($pendaftaran['alergi']) ? 'text-danger' : '' ?>"><?= !empty($pendaftaran['alergi']) ? esc($pendaftaran['alergi']) : 'Tidak ada' ?></div>

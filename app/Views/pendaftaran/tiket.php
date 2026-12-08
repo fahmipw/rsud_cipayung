@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tiket Antrean <?= $pendaftaran['nomor_antrian'] ? str_pad($pendaftaran['nomor_antrian'], 3, '0', STR_PAD_LEFT) : '' ?> | Fahmi-Klinik</title>
+    <title>Tiket Antrean <?= esc($pendaftaran['nomor_tampil'] ?? '') ?> | Fahmi-Klinik</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
@@ -83,7 +83,7 @@
             <p class="text-muted small mb-3">Tiket Nomor Antrean</p>
 
             <p class="text-muted small text-uppercase mb-1">Nomor Antrean Anda</p>
-            <div class="tiket-nomor"><?= $pendaftaran['nomor_antrian'] ? str_pad($pendaftaran['nomor_antrian'], 3, '0', STR_PAD_LEFT) : '—' ?></div>
+            <div class="tiket-nomor"><?= esc($pendaftaran['nomor_tampil'] ?? '—') ?></div>
 
             <?php if (!empty($pendaftaran['prioritas'])): ?>
                 <span class="badge rounded-pill px-3 py-2 mt-2" style="background-color: #fef3c7; color: #92400e;">Jalur Prioritas</span>
