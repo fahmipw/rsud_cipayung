@@ -136,7 +136,9 @@ database.default.port = 3306
 ```cmd
 php spark serve
 ```
-Server aktif di 👉 **`http://localhost:8080`**
+Server aktif di 👉 **`http://localhost:8080`** — halaman awalnya landing publik
+(tanpa login) dengan menu Cek Pendaftaran; dashboard admin ada di
+**`/dashboard**` (setelah login).
 
 ## 🔑 Akun demo
 
@@ -176,7 +178,7 @@ Pasien tidak perlu akun: buka `/pasien` lalu masukkan NIK atau No. RM.
    Poli Kulit), dan poli itu langsung muncul di form pendaftaran.
 9. **Laporan & riwayat:** buka `/pendaftaran/laporan` dan
    `/pendaftaran/riwayat`.
-10. **Statistik dashboard:** di halaman utama, kartu ringkasan menampilkan
+10. **Statistik dashboard:** di dashboard (`/dashboard`), kartu ringkasan menampilkan
     total pasien, kunjungan hari ini, dan status antrian hari ini; grafik
     batang menunjukkan kunjungan 7 hari terakhir.
 11. **Riwayat pemeriksaan:** di tabel pasien, klik tombol jam di baris Andi

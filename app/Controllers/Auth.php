@@ -22,7 +22,7 @@ class Auth extends BaseController
     {
         // Jika sudah login, otomatis alihkan ke dashboard utama
         if (session()->get('isLoggedIn')) {
-            return redirect()->to(base_url('/'));
+            return redirect()->to(base_url('dashboard'));
         }
 
         return view('login_view');

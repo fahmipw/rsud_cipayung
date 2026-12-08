@@ -282,7 +282,7 @@
     <script>
         const LOGIN_API_URL = '<?= base_url("login") ?>';
         const CSRF_TOKEN = '<?= csrf_hash() ?>';
-        const DASHBOARD_URL = '<?= base_url("/") ?>';
+        const DASHBOARD_URL = '<?= base_url("dashboard") ?>';
 
         const loginForm = document.getElementById('login-form');
         const usernameInput = document.getElementById('username');

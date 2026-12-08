@@ -4,6 +4,8 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 // Rute publik terbuka (tidak terproteksi)
+// Halaman awal: landing publik (tanpa login) dengan menu cek pendaftaran.
+$routes->get('/', 'Home::index');
 $routes->get('login', 'Auth::login');
 $routes->post('login', 'Auth::attemptLogin');
 $routes->get('logout', 'Auth::logout');
@@ -22,7 +24,7 @@ $routes->get('pasien/dashboard', function () {
 
 // Rute yang memerlukan login Admin (terproteksi filter auth)
 $routes->group('', ['filter' => 'auth'], function ($routes) {
-    $routes->get('/', 'Pasien::view');
+    $routes->get('dashboard', 'Pasien::view');
     $routes->resource('api/pasien', ['controller' => 'Pasien']);
     
     // Fitur Pendaftaran
