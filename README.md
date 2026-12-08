@@ -62,8 +62,11 @@ tanpa refresh halaman.
   menunggu, selesai hari ini) dan grafik kunjungan 7 hari terakhir beserta
   rincian per poli hari ini
 - REST API JSON `/api/pasien` (CRUD), terlindungi login admin
+- **Master data dokter:** menu Dokter di sidebar admin — tambah, ubah,
+  hapus, dan aktif/nonaktifkan dokter beserta informasinya (kode, nama,
+  spesialisasi, nomor telepon, alamat). Kode otomatis DOK-001, dst.
 - **Sidebar admin:** semua menu admin (Dashboard, Pendaftaran, Riwayat,
-  Lap. Poli, Lap. Pasien, Poliklinik, Layar Antrian) ada di sidebar kiri;
+  Lap. Poli, Lap. Pasien, Poliklinik, Dokter, Layar Antrian) ada di sidebar kiri;
   di layar kecil sidebar disembunyikan dan dibuka lewat tombol hamburger
 
 **Pasien (portal publik — tanpa akun, tanpa login)**

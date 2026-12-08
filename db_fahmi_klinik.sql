@@ -144,6 +144,32 @@ INSERT INTO `poliklinik` (`id`, `kode`, `nama`, `aktif`, `created_at`, `updated_
 (2, 'POL-002', 'Poli Gigi', 1, '2026-12-02 00:00:00', '2026-12-02 00:00:00'),
 (3, 'POL-003', 'Poli Anak', 1, '2026-12-02 00:00:00', '2026-12-02 00:00:00');
 
+--
+-- Table structure for table `dokter`
+--
+
+CREATE TABLE `dokter` (
+  `id` int UNSIGNED NOT NULL,
+  `kode_dokter` varchar(20) NOT NULL,
+  `nama_dokter` varchar(100) NOT NULL,
+  `spesialisasi` varchar(100) NOT NULL,
+  `no_telepon` varchar(20) DEFAULT NULL,
+  `alamat` text DEFAULT NULL,
+  `aktif` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `dokter`
+--
+
+INSERT INTO `dokter` (`id`, `kode_dokter`, `nama_dokter`, `spesialisasi`, `no_telepon`, `alamat`, `aktif`, `created_at`, `updated_at`) VALUES
+(1, 'DOK-001', 'dr. Ahmad Hidayat', 'Dokter Umum', '0812-3456-7890', 'Jl. Contoh No. 1, Jakarta Timur', 1, '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+(2, 'DOK-002', 'drg. Maya Kusuma', 'Dokter Gigi', '0812-3456-7891', 'Jl. Contoh No. 2, Jakarta Timur', 1, '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+(3, 'DOK-003', 'dr. Sari Wijaya', 'Dokter Anak', '0812-3456-7892', 'Jl. Contoh No. 3, Jakarta Timur', 1, '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+(4, 'DOK-004', 'dr. Budi Santoso', 'Dokter Umum', '0812-3456-7893', 'Jl. Contoh No. 4, Jakarta Timur', 1, '2026-12-01 09:00:00', '2026-12-01 09:00:00');
+
 -- --------------------------------------------------------
 
 --

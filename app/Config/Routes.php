@@ -54,4 +54,11 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->get('poliklinik', 'Poliklinik::index');
     $routes->post('poliklinik/store', 'Poliklinik::store');
     $routes->post('poliklinik/toggle/(:num)', 'Poliklinik::toggle/$1');
+
+    // Master Data Dokter
+    $routes->get('dokter', 'Dokter::index');
+    $routes->post('dokter/store', 'Dokter::store');
+    $routes->post('dokter/update/(:num)', 'Dokter::update/$1');
+    $routes->post('dokter/delete/(:num)', 'Dokter::delete/$1');
+    $routes->post('dokter/toggle/(:num)', 'Dokter::toggle/$1');
 });

@@ -72,6 +72,21 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // Master data dokter demo.
+        foreach ([
+            ['kode_dokter' => 'DOK-001', 'nama_dokter' => 'dr. Ahmad Hidayat', 'spesialisasi' => 'Dokter Umum', 'no_telepon' => '0812-3456-7890', 'alamat' => 'Jl. Contoh No. 1, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-002', 'nama_dokter' => 'drg. Maya Kusuma', 'spesialisasi' => 'Dokter Gigi', 'no_telepon' => '0812-3456-7891', 'alamat' => 'Jl. Contoh No. 2, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-003', 'nama_dokter' => 'dr. Sari Wijaya', 'spesialisasi' => 'Dokter Anak', 'no_telepon' => '0812-3456-7892', 'alamat' => 'Jl. Contoh No. 3, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-004', 'nama_dokter' => 'dr. Budi Santoso', 'spesialisasi' => 'Dokter Umum', 'no_telepon' => '0812-3456-7893', 'alamat' => 'Jl. Contoh No. 4, Jakarta Timur'],
+        ] as $dokter) {
+            if (! $this->db->table('dokter')->where('kode_dokter', $dokter['kode_dokter'])->get()->getRow()) {
+                $dokter['aktif'] = 1;
+                $dokter['created_at'] = date('Y-m-d H:i:s');
+                $dokter['updated_at'] = date('Y-m-d H:i:s');
+                $this->db->table('dokter')->insert($dokter);
+            }
+        }
+
         // Master data poliklinik demo (dipakai form, filter, ringkasan).
         $sekarang = date('Y-m-d H:i:s');
         foreach ([

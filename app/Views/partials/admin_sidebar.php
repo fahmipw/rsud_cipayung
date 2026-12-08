@@ -11,6 +11,7 @@ $aktifRiwayat     = $menuAktif('pendaftaran/riwayat') || $menuAktif('pasien/riwa
 $aktifLapPoli     = $uri === 'pendaftaran/laporan';
 $aktifLapPasien   = $uri === 'pendaftaran/laporan-pasien';
 $aktifPoliklinik  = $menuAktif('poliklinik');
+$aktifDokter     = $menuAktif('dokter');
 ?>
 <style>
     /* Sidebar admin (kiri) */
@@ -191,6 +192,10 @@ $aktifPoliklinik  = $menuAktif('poliklinik');
         <a href="<?= base_url('poliklinik') ?>"
             class="sidebar-link<?= $aktifPoliklinik ? ' active' : '' ?>">
             <i class="bi bi-building"></i> Poliklinik
+        </a>
+        <a href="<?= base_url('dokter') ?>"
+            class="sidebar-link<?= $aktifDokter ? ' active' : '' ?>">
+            <i class="bi bi-person-badge"></i> Dokter
         </a>
 
         <div class="sidebar-label">Ruang Tunggu</div>
