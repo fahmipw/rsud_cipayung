@@ -31,7 +31,7 @@ CREATE TABLE `admins` (
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -144,16 +144,16 @@ CREATE TABLE `dokter` (
 LOCK TABLES `dokter` WRITE;
 /*!40000 ALTER TABLE `dokter` DISABLE KEYS */;
 INSERT INTO `dokter` VALUES
-(1,'DOK-001','dr. Ahmad Hidayat','Dokter Umum','POL-001','Ruang 1','0812-3456-7890','Jl. Contoh No. 1, Jakarta Timur',1,'2026-12-01 09:00:00','2026-12-01 09:00:00'),
-(2,'DOK-002','drg. Maya Kusuma','Dokter Gigi','POL-002','Ruang 2','0812-3456-7891','Jl. Contoh No. 2, Jakarta Timur',1,'2026-12-01 09:00:00','2026-12-01 09:00:00'),
-(3,'DOK-003','dr. Sari Wijaya','Dokter Anak','POL-003','Ruang 3','0812-3456-7892','Jl. Contoh No. 3, Jakarta Timur',1,'2026-12-01 09:00:00','2026-12-01 09:00:00'),
-(4,'DOK-004','dr. Budi Santoso','Dokter Umum','POL-001','Ruang 4','0812-3456-7893','Jl. Contoh No. 4, Jakarta Timur',1,'2026-12-01 09:00:00','2026-12-01 09:00:00'),
-(5,'DOK-005','dr. Rina Marlina','Dokter Umum','POL-001','Ruang 5','0812-3456-7894','Jl. Contoh No. 5, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42'),
-(6,'DOK-006','drg. Andi Firmansyah','Dokter Gigi','POL-002','Ruang 6','0812-3456-7895','Jl. Contoh No. 6, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42'),
-(7,'DOK-007','dr. Dewi Anggraini','Dokter Anak','POL-003','Ruang 7','0812-3456-7896','Jl. Contoh No. 7, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42'),
-(8,'DOK-008','dr. Eko Prasetyo','Dokter Umum','POL-001','Ruang 8','0812-3456-7897','Jl. Contoh No. 8, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42'),
-(9,'DOK-009','drg. Sinta Puspita','Dokter Gigi','POL-002','Ruang 9','0812-3456-7898','Jl. Contoh No. 9, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42'),
-(10,'DOK-010','dr. Fajar Nugroho','Dokter Anak','POL-003','Ruang 10','0812-3456-7899','Jl. Contoh No. 10, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42');
+(1,'DOK-001','dr. Ahmad Hidayat','Dokter Umum','POL-001','Ruang Melati','0812-3456-7890','Jl. Contoh No. 1, Jakarta Timur',1,'2026-12-01 09:00:00','2026-12-01 09:00:00'),
+(2,'DOK-002','drg. Maya Kusuma','Dokter Gigi','POL-002','Ruang Mawar','0812-3456-7891','Jl. Contoh No. 2, Jakarta Timur',1,'2026-12-01 09:00:00','2026-12-01 09:00:00'),
+(3,'DOK-003','dr. Sari Wijaya','Dokter Anak','POL-003','Ruang Anggrek','0812-3456-7892','Jl. Contoh No. 3, Jakarta Timur',1,'2026-12-01 09:00:00','2026-12-01 09:00:00'),
+(4,'DOK-004','dr. Budi Santoso','Dokter Umum','POL-001','Ruang Dahlia','0812-3456-7893','Jl. Contoh No. 4, Jakarta Timur',1,'2026-12-01 09:00:00','2026-12-01 09:00:00'),
+(5,'DOK-005','dr. Rina Marlina','Dokter Umum','POL-001','Ruang Kenanga','0812-3456-7894','Jl. Contoh No. 5, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42'),
+(6,'DOK-006','drg. Andi Firmansyah','Dokter Gigi','POL-002','Ruang Asoka','0812-3456-7895','Jl. Contoh No. 6, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42'),
+(7,'DOK-007','dr. Dewi Anggraini','Dokter Anak','POL-003','Ruang Flamboyan','0812-3456-7896','Jl. Contoh No. 7, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42'),
+(8,'DOK-008','dr. Eko Prasetyo','Dokter Umum','POL-001','Ruang Teratai','0812-3456-7897','Jl. Contoh No. 8, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42'),
+(9,'DOK-009','drg. Sinta Puspita','Dokter Gigi','POL-002','Ruang Kamboja','0812-3456-7898','Jl. Contoh No. 9, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42'),
+(10,'DOK-010','dr. Fajar Nugroho','Dokter Anak','POL-003','Ruang Alamanda','0812-3456-7899','Jl. Contoh No. 10, Jakarta Timur',1,'2026-12-08 06:25:42','2026-12-08 06:25:42');
 /*!40000 ALTER TABLE `dokter` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -434,4 +434,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-08 13:25:55
+-- Dump completed on 2026-12-08 14:02:44

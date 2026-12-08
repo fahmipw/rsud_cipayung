@@ -82,7 +82,7 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label text-muted small">Ruangan</label>
-                        <input type="text" class="form-control" name="ruangan" placeholder="Contoh: Ruang 1">
+                        <input type="text" class="form-control" name="ruangan" placeholder="Contoh: Ruang Melati">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label text-muted small">No. Telepon</label>
