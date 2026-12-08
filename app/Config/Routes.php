@@ -12,12 +12,13 @@ $routes->get('logout', 'Auth::logout');
 $routes->get('layar-antrian', 'Pendaftaran::layarAntrian');
 $routes->get('layar-antrian/data', 'Pendaftaran::layarAntrianData');
 
-// Rute Autentikasi Pasien
-$routes->get('pasien/login', 'PasienAuth::login');
-$routes->post('pasien/login', 'PasienAuth::attemptLogin');
-$routes->get('pasien/register', 'PasienAuth::register');
-$routes->post('pasien/register', 'PasienAuth::attemptRegister');
-$routes->get('pasien/logout', 'PasienAuth::logout');
+// Portal pasien publik — cek antrean & riwayat pakai NIK / No. RM,
+// tanpa akun dan tanpa login.
+$routes->get('pasien', 'PasienPortal::index');
+// Alamat lama portal (dulu butuh login) diarahkan ke portal baru.
+$routes->get('pasien/dashboard', function () {
+    return redirect()->to(base_url('pasien'));
+});
 
 // Rute yang memerlukan login Admin (terproteksi filter auth)
 $routes->group('', ['filter' => 'auth'], function ($routes) {
@@ -51,9 +52,4 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->get('poliklinik', 'Poliklinik::index');
     $routes->post('poliklinik/store', 'Poliklinik::store');
     $routes->post('poliklinik/toggle/(:num)', 'Poliklinik::toggle/$1');
-});
-
-// Rute yang memerlukan login Pasien (terproteksi filter pasien_auth)
-$routes->group('pasien', ['filter' => 'pasien_auth'], function ($routes) {
-    $routes->get('dashboard', 'PasienPortal::index');
 });

@@ -293,16 +293,18 @@
                     <span>Fahmi-Klinik <span class="fw-light text-muted">| Portal Pasien</span></span>
                 </a>
                 <div class="d-flex align-items-center gap-2">
-                    <span
-                        class="badge bg-teal-subtle text-teal rounded-pill px-3 py-2 text-uppercase fs-7 fw-semibold border border-teal-subtle"
-                        style="background-color: var(--primary-light); color: var(--primary-color);">
-                        <i class="bi bi-person-circle me-1"></i> <?= esc($pasien['nama_pasien']) ?>
-                    </span>
-                    <a href="<?= base_url('pasien/logout') ?>"
-                        class="btn btn-outline-danger shadow-sm d-flex align-items-center gap-1 fw-medium px-3 py-2"
+                    <?php if ($pasien): ?>
+                        <span
+                            class="badge bg-teal-subtle text-teal rounded-pill px-3 py-2 text-uppercase fs-7 fw-semibold border border-teal-subtle"
+                            style="background-color: var(--primary-light); color: var(--primary-color);">
+                            <i class="bi bi-person-circle me-1"></i> <?= esc($pasien['nama_pasien']) ?>
+                        </span>
+                    <?php endif; ?>
+                    <a href="<?= base_url('layar-antrian') ?>"
+                        class="btn btn-outline-secondary shadow-sm d-flex align-items-center gap-1 fw-medium px-3 py-2"
                         style="border-radius: 10px; font-size: 0.85rem; transition: all 0.2s;"
-                        title="Keluar dari Portal">
-                        <i class="bi bi-box-arrow-right"></i> Keluar
+                        title="Lihat layar antrian ruang tunggu">
+                        <i class="bi bi-display me-1"></i> Layar Antrian
                     </a>
                 </div>
             </div>
@@ -311,6 +313,35 @@
 
     <!-- Main Content Container -->
     <main class="container my-5 flex-grow-1">
+        <!-- Pencarian pasien: NIK 16 digit atau No. RM — tanpa akun, tanpa login -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card custom-card">
+                    <div class="card-body p-4">
+                        <h5 class="card-title-custom mb-1">
+                            <i class="bi bi-search text-teal" style="color: var(--primary-color);"></i>
+                            Cek Antrean &amp; Riwayat Saya
+                        </h5>
+                        <p class="text-muted mb-3" style="font-size: 0.9rem;">Masukkan NIK (16 digit) atau Nomor Rekam Medis (mis. RM-00001) untuk melihat nomor antrean, status pendaftaran, dan riwayat kunjungan Anda. Tidak perlu akun atau kata sandi.</p>
+                        <form action="<?= base_url('pasien') ?>" method="get" class="d-flex flex-column flex-sm-row gap-2">
+                            <input type="text" name="q" class="form-control" placeholder="Contoh: 3171010101900001 atau RM-00001"
+                                value="<?= esc($q) ?>" required style="border-radius: 10px;">
+                            <button type="submit" class="btn btn-teal px-4 text-nowrap">
+                                <i class="bi bi-search me-1"></i> Cek Data Saya
+                            </button>
+                        </form>
+                        <?php if ($tidak_ditemukan): ?>
+                            <div class="alert alert-warning mt-3 mb-0" role="alert">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Data untuk <strong><?= esc($q) ?></strong> tidak ditemukan. Periksa kembali NIK / No. RM Anda, atau tanyakan ke petugas loket.
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <?php if ($pasien): ?>
         <!-- Welcome Alert Message -->
         <div class="row mb-4">
             <div class="col-12">
@@ -323,8 +354,8 @@
                         </div>
                         <div>
                             <h4 class="mb-1 fw-bold">Selamat Datang, <?= esc($pasien['nama_pasien']) ?>!</h4>
-                            <p class="mb-0 text-white-50" style="font-size: 0.9rem;">Anda masuk ke Portal Pasien
-                                Fahmi-Klinik. Pantau rekam medis dan kunjungan Anda di sini.</p>
+                            <p class="mb-0 text-white-50" style="font-size: 0.9rem;">Pantau nomor antrean, rekam medis,
+                                dan riwayat kunjungan Anda di Portal Pasien Fahmi-Klinik.</p>
                         </div>
                     </div>
                     <div class="d-none d-md-block">
@@ -386,18 +417,10 @@
                     <div class="card-header-custom">
                         <h5 class="card-title-custom">
                             <i class="bi bi-person-gear text-teal" style="color: var(--primary-color);"></i>
-                            <span>Informasi Akun Portal</span>
+                            <span>Informasi Pasien</span>
                         </h5>
                     </div>
                     <div class="card-body p-4">
-                        <div class="mb-3 border-bottom pb-2">
-                            <small class="text-muted d-block" style="font-size: 0.75rem;">Username</small>
-                            <span class="fw-semibold text-dark"><?= esc($username) ?></span>
-                        </div>
-                        <div class="mb-3 border-bottom pb-2">
-                            <small class="text-muted d-block" style="font-size: 0.75rem;">Email Terdaftar</small>
-                            <span class="fw-semibold text-dark"><?= esc($email) ?></span>
-                        </div>
                         <div class="mb-3 border-bottom pb-2">
                             <small class="text-muted d-block" style="font-size: 0.75rem;">Kunjungan Terakhir</small>
                             <span class="fw-semibold text-dark">
@@ -591,6 +614,7 @@
             </div>
 
         </div>
+        <?php endif; ?>
     </main>
 
     <!-- Footer -->

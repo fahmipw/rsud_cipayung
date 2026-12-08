@@ -4,36 +4,58 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use App\Models\PasienModel;
-use App\Models\PasienAkunModel;
 use App\Models\PendaftaranModel;
 
 class PasienPortal extends BaseController
 {
     protected $pasienModel;
-    protected $pasienAkunModel;
 
     public function __construct()
     {
         $this->pasienModel = new PasienModel();
-        $this->pasienAkunModel = new PasienAkunModel();
     }
 
     /**
-     * Tampilkan Dashboard Portal Pasien.
-     * GET /pasien/dashboard
+     * Portal pasien publik — cek antrean & riwayat tanpa akun/login.
+     * GET /pasien            : form pencarian (NIK 16 digit / No. RM)
+     * GET /pasien?q=...      : hasil pencarian untuk NIK / No. RM tersebut
      */
     public function index()
     {
-        $patientId = session()->get('patientId');
-        $nik = session()->get('patientNik');
+        $q = trim($this->request->getGet('q') ?? '');
 
-        // Ambil data profil terbaru pasien dari database
-        $pasien = $this->pasienModel->find($patientId);
+        $data = [
+            'pasien'              => null,
+            'visits'              => [],
+            'pendaftaran'         => [],
+            'riwayat_pemeriksaan' => [],
+            'q'                   => $q,
+            'tidak_ditemukan'     => false,
+        ];
 
-        // Jika data pasien tidak ditemukan di tabel pasien (misalnya terhapus)
-        if (!$pasien) {
-            session()->destroy();
-            return redirect()->to(base_url('pasien/login'))->with('error', 'Data Rekam Medis Anda tidak ditemukan.');
+        if ($q === '') {
+            return view('pasien_dashboard_view', $data);
+        }
+
+        // NIK = 16 digit angka; selain itu dianggap No. RM (mis. RM-00001).
+        if (preg_match('/^\d{16}$/', $q)) {
+            $pasien = $this->pasienModel
+                ->where('nik', $q)
+                ->orderBy('tgl_kunjungan', 'DESC')
+                ->first();
+            $nik = $q;
+        } else {
+            $pasien = $this->pasienModel
+                ->where('no_rm', $q)
+                ->orderBy('tgl_kunjungan', 'DESC')
+                ->first();
+            $nik = $pasien['nik'] ?? null;
+        }
+
+        if (! $pasien || ! $nik) {
+            $data['tidak_ditemukan'] = true;
+
+            return view('pasien_dashboard_view', $data);
         }
 
         // Ambil riwayat kunjungan berdasarkan NIK
@@ -50,14 +72,10 @@ class PasienPortal extends BaseController
         // Riwayat pemeriksaan: pendaftaran selesai yang punya catatan.
         $riwayatPemeriksaan = (new PendaftaranModel())->getRiwayatPemeriksaanByNik($nik);
 
-        $data = [
-            'pasien' => $pasien,
-            'visits' => $visits,
-            'pendaftaran' => $pendaftaran,
-            'riwayat_pemeriksaan' => $riwayatPemeriksaan,
-            'username' => session()->get('patientUsername'),
-            'email' => session()->get('patientEmail')
-        ];
+        $data['pasien']              = $pasien;
+        $data['visits']              = $visits;
+        $data['pendaftaran']         = $pendaftaran;
+        $data['riwayat_pemeriksaan'] = $riwayatPemeriksaan;
 
         return view('pasien_dashboard_view', $data);
     }

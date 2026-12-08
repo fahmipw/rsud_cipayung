@@ -63,11 +63,10 @@ tanpa refresh halaman.
   rincian per poli hari ini
 - REST API JSON `/api/pasien` (CRUD), terlindungi login admin
 
-**Pasien**
-- Registrasi akun portal pasien (terhubung ke data pasien berdasarkan NIK)
-- Login portal pasien, lalu melihat profil, riwayat kunjungannya sendiri,
-  **dan pendaftaran & antriannya sendiri** (nomor antrian, poliklinik,
-  status, catatan pemeriksaan)
+**Pasien (portal publik — tanpa akun, tanpa login)**
+- Buka `/pasien`, masukkan NIK (16 digit) atau No. RM — lalu melihat profil,
+  riwayat kunjungannya sendiri, **dan pendaftaran & antriannya sendiri**
+  (nomor antrian, poliklinik, status, catatan pemeriksaan)
 - **Riwayat pemeriksaan sendiri:** semua diagnosa / tindakan dari
   pemeriksaan yang sudah selesai, dalam satu daftar kronologis
 
@@ -85,7 +84,6 @@ tanpa refresh halaman.
 | Tabel | Isi |
 | --- | --- |
 | `pasien` | nama, No. RM, NIK (16 digit), tanggal kunjungan. Satu baris = satu kunjungan |
-| `pasien_akun` | akun portal pasien: username, email, password (hash), terhubung ke `pasien` |
 | `pendaftaran` | No. pendaftaran (unik), nomor antrian (urut per poli per hari), status (menunggu/dipanggil/selesai/batal), No. RM, NIK, kunjungan_id (tautan ke baris kunjungan di `pasien`), nama, tanggal lahir, alamat, jenis kelamin, kode & nama poliklinik, catatan pemeriksaan, tanggal pendaftaran |
 | `poliklinik` | master data poliklinik: kode (unik), nama, aktif |
 | `admins` | akun admin: username (unik), password (hash) |
@@ -124,15 +122,15 @@ database.default.port = 3306
    php spark db:seed DemoSeeder
    php spark db:seed PoliklinikSeeder
    ```
-   `AdminSeeder` membuat akun admin awal, `DemoSeeder` mengisi data pasien,
-   pendaftaran, dan satu akun portal pasien demo (semua data fiktif),
+   `AdminSeeder` membuat akun admin awal, `DemoSeeder` mengisi data pasien
+   dan pendaftaran demo (semua data fiktif),
    `PoliklinikSeeder` mengisi master data poliklinik (Poli Umum, Poli Gigi,
    Poli Anak). `DemoSeeder` juga memastikan ketiga poli itu ada, jadi
    `PoliklinikSeeder` boleh dilewati kalau `DemoSeeder` sudah dijalankan.
 
    Alternatif: import file `db_fahmi_klinik.sql` di phpMyAdmin untuk membuat
-   tabel beserta data demo (akun admin dan akun pasien demo tetap dibuat
-   lewat seeder di atas, agar password tersimpan sebagai hash).
+   tabel beserta data demo (akun admin tetap dibuat lewat seeder di atas,
+   agar password tersimpan sebagai hash).
 
 ### 4. Jalankan server
 ```cmd
@@ -147,7 +145,8 @@ Server aktif di 👉 **`http://localhost:8080`**
 | Peran | Login |
 | --- | --- |
 | Admin | Username `admin` / password `admin123` (dibuat `AdminSeeder`) |
-| Pasien | Username `andi_pratama` / password `pasien123` (dibuat `DemoSeeder`) |
+
+Pasien tidak perlu akun: buka `/pasien` lalu masukkan NIK atau No. RM.
 
 ## 🧪 Fitur untuk diuji
 
@@ -167,8 +166,8 @@ Server aktif di 👉 **`http://localhost:8080`**
    Cari Pasien — pilih Andi Pratama, dan form terisi otomatis dari datanya.
    Daftarkan pasien baru tanpa mengisi No. RM — No. RM dibuat otomatis.
    Setelah mendaftar, cek dashboard: kunjungan pasien itu bertambah, dan
-   login sebagai `andi_pratama` — pendaftaran dan nomor antriannya tampil
-   di portal pasien.
+   buka `/pasien` lalu masukkan NIK pasien itu — pendaftaran dan nomor
+   antriannya tampil di portal pasien.
 7. **Edit & catatan:** pendaftaran yang masih `Menunggu` punya tombol
    **Edit** — ubah polinya dan nomor antriannya dihitung ulang. Saat klik
    **Selesai**, isi catatan pemeriksaan; catatan tampil di detail
@@ -182,9 +181,9 @@ Server aktif di 👉 **`http://localhost:8080`**
     batang menunjukkan kunjungan 7 hari terakhir.
 11. **Riwayat pemeriksaan:** di tabel pasien, klik tombol jam di baris Andi
     Pratama — halaman timeline menampilkan kunjungannya (20 Nov 2026:
-    selesai + catatan batuk ringan; 1 Des 2026: dipanggil). Login portal
-    sebagai `andi_pratama` — kartu "Riwayat Pemeriksaan Saya" menampilkan
-    catatan pemeriksaannya.
+    selesai + catatan batuk ringan; 1 Des 2026: dipanggil). Buka `/pasien`
+    lalu masukkan NIK Andi Pratama — kartu "Riwayat Pemeriksaan Saya"
+    menampilkan catatan pemeriksaannya.
 12. **Export CSV:** di `/pendaftaran/laporan`, atur filter tanggal lalu klik
     **Export CSV** — file `.csv` terunduh dan terbuka rapi di Excel.
 13. **Nama dokter pemeriksa:** selesaikan satu pendaftaran yang masih

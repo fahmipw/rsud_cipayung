@@ -22,35 +22,15 @@ class DemoSeeder extends Seeder
             ['nama_pasien' => 'Agus Wijaya',  'no_rm' => 'RM-00005', 'nik' => '3171010505950005', 'tgl_kunjungan' => '2026-12-01'],
         ];
 
-        $andiId = null;
         foreach ($patients as $patient) {
             $exists = $this->db->table('pasien')
                 ->where('nik', $patient['nik'])
                 ->where('tgl_kunjungan', $patient['tgl_kunjungan'])
                 ->get()->getRow();
             if ($exists) {
-                if ($patient['nama_pasien'] === 'Andi Pratama' && $andiId === null) {
-                    $andiId = $exists->id;
-                }
                 continue;
             }
             $this->db->table('pasien')->insert($patient);
-            if ($patient['nama_pasien'] === 'Andi Pratama' && $andiId === null) {
-                $andiId = $this->db->insertID();
-            }
-        }
-
-        // Akun portal pasien demo untuk Andi Pratama.
-        // Login: username andi_pratama / password pasien123
-        if (! $this->db->table('pasien_akun')->where('username', 'andi_pratama')->get()->getRow()) {
-            $this->db->table('pasien_akun')->insert([
-                'pasien_id'  => $andiId,
-                'username'   => 'andi_pratama',
-                'email'      => 'andi@example.com',
-                'password'   => password_hash('pasien123', PASSWORD_DEFAULT),
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
         }
 
         // Pendaftaran demo: satu baris per pasien, No. pendaftaran unik.

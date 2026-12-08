@@ -496,7 +496,6 @@ class Pendaftaran extends ResourceController
 
     /**
      * Generate No. RM unik dengan format RM-XXXXX.
-     * Pola yang sama dengan pendaftaran akun pasien (PasienAuth).
      */
     private function generateUniqueNoRm(PasienModel $pasienModel)
     {

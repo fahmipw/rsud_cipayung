@@ -43,7 +43,6 @@ CREATE TABLE `migrations` (
 
 INSERT INTO `migrations` (`id`, `version`, `class`, `group`, `namespace`, `time`, `batch`) VALUES
 (1, '2026-05-26-000001', 'App\\Database\\Migrations\\CreatePasienTable', 'default', 'App', 1779776013, 1),
-(2, '2026-06-04-000001', 'App\\Database\\Migrations\\CreatePasienAkunTable', 'default', 'App', 1780548817, 2),
 (3, '2026-07-22-035754', 'App\\Database\\Migrations\\CreatePendaftaranTable', 'default', 'App', 1784692715, 3),
 (4, '2026-12-01-000001', 'App\\Database\\Migrations\\CreateAdminsTable', 'default', 'App', 1764595200, 4),
 (5, '2026-12-01-000002', 'App\\Database\\Migrations\\AddAntrianToPendaftaran', 'default', 'App', 1764595200, 5),
@@ -83,26 +82,6 @@ INSERT INTO `pasien` (`id`, `nama_pasien`, `no_rm`, `nik`, `tgl_kunjungan`) VALU
 (8, 'Budi Hartono', 'RM-00003', '3171010303930003', '2026-12-01');
 
 -- --------------------------------------------------------
-
---
--- Table structure for table `pasien_akun`
---
-
-CREATE TABLE `pasien_akun` (
-  `id` int UNSIGNED NOT NULL,
-  `pasien_id` int UNSIGNED DEFAULT NULL,
-  `username` varchar(100) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `created_at` datetime DEFAULT NULL,
-  `updated_at` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `pasien_akun`
---
--- (Tidak ada data: akun demo dibuat oleh DemoSeeder agar password
--- tersimpan sebagai hash bcrypt, bukan hash statis di file SQL.)
 
 -- --------------------------------------------------------
 
@@ -198,15 +177,6 @@ ALTER TABLE `pasien`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `pasien_akun`
---
-ALTER TABLE `pasien_akun`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `username` (`username`),
-  ADD UNIQUE KEY `email` (`email`),
-  ADD UNIQUE KEY `pasien_id` (`pasien_id`);
-
---
 -- Indexes for table `pendaftaran`
 --
 ALTER TABLE `pendaftaran`
@@ -246,12 +216,6 @@ ALTER TABLE `pasien`
   MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
--- AUTO_INCREMENT for table `pasien_akun`
---
-ALTER TABLE `pasien_akun`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
---
 -- AUTO_INCREMENT for table `pendaftaran`
 --
 ALTER TABLE `pendaftaran`
@@ -273,11 +237,6 @@ ALTER TABLE `admins`
 -- Constraints for dumped tables
 --
 
---
--- Constraints for table `pasien_akun`
---
-ALTER TABLE `pasien_akun`
-  ADD CONSTRAINT `pasien_akun_pasien_id_foreign` FOREIGN KEY (`pasien_id`) REFERENCES `pasien` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

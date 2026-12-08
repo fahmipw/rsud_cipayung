@@ -264,10 +264,10 @@
             </form>
 
             <div class="mt-4 text-center">
-                <a href="<?= base_url('pasien/login') ?>" class="text-white-50 text-decoration-none"
+                <a href="<?= base_url('pasien') ?>" class="text-white-50 text-decoration-none"
                     style="font-size: 0.8rem; transition: color 0.2s;" onmouseover="this.style.color='#fff'"
                     onmouseout="this.style.color='rgba(255,255,255,0.5)'">
-                    <i class="bi bi-person-check-fill me-1"></i> Masuk sebagai Pasien
+                    <i class="bi bi-person-check-fill me-1"></i> Pasien: Cek Antrean &amp; Riwayat (tanpa login)
                 </a>
             </div>
 
