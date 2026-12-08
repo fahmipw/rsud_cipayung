@@ -129,24 +129,6 @@
                     </div>
                     <span>Fahmi-Klinik <span class="fw-light text-muted">| Sistem Antrean</span></span>
                 </a>
-                <div class="d-flex align-items-center gap-2">
-                    <a href="<?= base_url('layar-antrian') ?>"
-                        class="btn btn-outline-secondary shadow-sm d-flex align-items-center gap-1 fw-medium px-3 py-2"
-                        style="border-radius: 10px; font-size: 0.85rem;">
-                        <i class="bi bi-display me-1"></i> Layar Antrian
-                    </a>
-                    <?php if (session()->get('isLoggedIn')): ?>
-                        <a href="<?= base_url('dashboard') ?>" class="btn btn-teal shadow-sm px-3 py-2"
-                            style="font-size: 0.85rem;">
-                            <i class="bi bi-speedometer2 me-1"></i> Dashboard Admin
-                        </a>
-                    <?php else: ?>
-                        <a href="<?= base_url('login') ?>" class="btn btn-teal shadow-sm px-3 py-2"
-                            style="font-size: 0.85rem;">
-                            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Admin
-                        </a>
-                    <?php endif; ?>
-                </div>
             </div>
         </nav>
     </header>
@@ -191,49 +173,6 @@
                         </form>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Menu -->
-        <div class="row g-4 mb-4">
-            <div class="col-md-4">
-                <a href="<?= base_url('pasien') ?>" class="text-decoration-none text-dark">
-                    <div class="card menu-card">
-                        <div class="card-body p-4">
-                            <div class="menu-icon mb-3"><i class="bi bi-ticket-detailed"></i></div>
-                            <h6 class="fw-bold mb-1">Cek Pendaftaran</h6>
-                            <p class="text-muted mb-0" style="font-size: 0.9rem;">
-                                Lihat nomor antrean, status, dan riwayat kunjungan pakai NIK / No. RM.
-                            </p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-md-4">
-                <a href="<?= base_url('layar-antrian') ?>" class="text-decoration-none text-dark">
-                    <div class="card menu-card">
-                        <div class="card-body p-4">
-                            <div class="menu-icon mb-3"><i class="bi bi-display"></i></div>
-                            <h6 class="fw-bold mb-1">Layar Antrian</h6>
-                            <p class="text-muted mb-0" style="font-size: 0.9rem;">
-                                Tampilan TV ruang tunggu: nomor yang sedang dipanggil per poliklinik.
-                            </p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-md-4">
-                <a href="<?= base_url('login') ?>" class="text-decoration-none text-dark">
-                    <div class="card menu-card">
-                        <div class="card-body p-4">
-                            <div class="menu-icon mb-3"><i class="bi bi-shield-lock"></i></div>
-                            <h6 class="fw-bold mb-1">Masuk Admin</h6>
-                            <p class="text-muted mb-0" style="font-size: 0.9rem;">
-                                Untuk petugas loket: kelola pasien, pendaftaran, dan antrian.
-                            </p>
-                        </div>
-                    </div>
-                </a>
             </div>
         </div>
 
