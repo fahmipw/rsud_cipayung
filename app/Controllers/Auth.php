@@ -84,4 +84,52 @@ class Auth extends BaseController
         session()->destroy();
         return redirect()->to(base_url('login'))->with('success', 'Anda telah berhasil keluar sistem.');
     }
+
+    /**
+     * Tampilkan form ganti password admin.
+     * GET /ganti-password
+     */
+    public function gantiPassword()
+    {
+        $admin = $this->adminModel->find((int) (session()->get('adminId') ?? 0));
+        if (! $admin) {
+            return redirect()->to(base_url('login'));
+        }
+
+        return view('ganti_password', ['admin' => $admin]);
+    }
+
+    /**
+     * Simpan password admin baru.
+     * POST /ganti-password
+     */
+    public function simpanPasswordBaru()
+    {
+        $admin = $this->adminModel->find((int) (session()->get('adminId') ?? 0));
+        if (! $admin) {
+            return redirect()->to(base_url('login'));
+        }
+
+        $lama       = $this->request->getPost('password_lama') ?? '';
+        $baru       = $this->request->getPost('password_baru') ?? '';
+        $konfirmasi = $this->request->getPost('password_konfirmasi') ?? '';
+
+        if (! password_verify($lama, $admin['password'])) {
+            return redirect()->to(base_url('ganti-password'))
+                ->with('error', 'Password lama salah.');
+        }
+        if (strlen($baru) < 6) {
+            return redirect()->to(base_url('ganti-password'))
+                ->with('error', 'Password baru minimal 6 karakter.');
+        }
+        if ($baru !== $konfirmasi) {
+            return redirect()->to(base_url('ganti-password'))
+                ->with('error', 'Konfirmasi password baru tidak cocok.');
+        }
+
+        $this->adminModel->update((int) $admin['id'], ['password' => password_hash($baru, PASSWORD_DEFAULT)]);
+
+        return redirect()->to(base_url('dashboard'))
+            ->with('success', 'Password berhasil diganti. Gunakan password baru saat login berikutnya.');
+    }
 }

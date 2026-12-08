@@ -243,6 +243,19 @@ Server aktif di 👉 **`http://localhost:8080`** — halaman awalnya landing pub
 (tanpa login) dengan menu Cek Pendaftaran; dashboard admin ada di
 **`/dashboard**` (setelah login).
 
+## ☁️ Deploy ke InfinityFree
+
+Untuk memindahkan aplikasi ke hosting gratis InfinityFree supaya bisa
+dibuka dari internet, ikuti panduan lengkap di
+**[`DEPLOY-INFINITYFREE.md`](DEPLOY-INFINITYFREE.md)** (buat subdomain,
+buat database, import `db_fahmi_klinik.sql` + `deploy/admin_awal.sql`,
+upload file, isi `.env`, lalu ganti password admin). File zip deploy
+(`fahmi-klinik-infinityfree.zip`) berisi seluruh aplikasi yang siap
+upload. Ringkasnya: di server **tidak perlu** `php spark migrate` —
+dump sudah berisi skema lengkap; admin pertama dibuat lewat
+`deploy/admin_awal.sql` di phpMyAdmin, lalu passwordnya diganti
+lewat menu **Ganti Password** di sidebar admin.
+
 ## 🔑 Akun demo
 
 > ⚠️ **Segera ganti password akun demo setelah instalasi pertama.**

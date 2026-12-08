@@ -393,6 +393,12 @@
 
     <!-- Main Content Container -->
     <main class="container my-5 flex-grow-1">
+        <?php if (session()->getFlashdata('success')): ?>
+            <div class="alert alert-success"><?= esc(session()->getFlashdata('success')) ?></div>
+        <?php endif; ?>
+        <?php if (session()->getFlashdata('error')): ?>
+            <div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div>
+        <?php endif; ?>
         <!-- Welcome Alert Message for Admin -->
         <div class="row mb-4">
             <div class="col-12">

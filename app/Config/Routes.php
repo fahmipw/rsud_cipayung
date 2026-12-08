@@ -97,6 +97,10 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Tutup Hari (arsip harian)
     $routes->get('tutup-hari', 'TutupHari::index');
     $routes->post('tutup-hari', 'TutupHari::tutup');
+
+    // Ganti Password Admin
+    $routes->get('ganti-password', 'Auth::gantiPassword');
+    $routes->post('ganti-password', 'Auth::simpanPasswordBaru');
 });
 
 // Rute dokter (login sendiri lewat /login-dokter, filter dokterAuth).

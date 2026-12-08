@@ -1,0 +1,28 @@
+# Fahmi-Klinik di shared hosting (InfinityFree) — document root
+# hosting mengarah ke folder ini, BUKAN ke public/. File ini
+# meneruskan semua request ke public/ supaya aplikasi jalan
+# tanpa perlu mengubah document root (yang tidak bisa diubah
+# di InfinityFree gratis).
+#
+# Aturan di public/.htaccess tetap berlaku untuk routing
+# CodeIgniter di dalam folder public/.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Tolak akses langsung ke folder sensitif lewat browser.
+    # File .env dilindungi terpisah di bawah (FilesMatch).
+    RewriteRule ^(app|system|writable|tests)/ - [F,L]
+
+    # Semua request yang belum mengarah ke public/ diteruskan ke sana.
+    # Kondisi ini mencegah pengulangan rewrite (loop) setelah URL
+    # sudah berbentuk /public/... .
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# File .env (dan contohnya) tidak boleh bisa diunduh lewat browser —
+# di dalamnya ada kredensial database.
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
