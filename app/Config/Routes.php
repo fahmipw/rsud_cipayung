@@ -64,4 +64,21 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('dokter/update/(:num)', 'Dokter::update/$1');
     $routes->post('dokter/delete/(:num)', 'Dokter::delete/$1');
     $routes->post('dokter/toggle/(:num)', 'Dokter::toggle/$1');
+
+    // Ruang Dokter (SOAP)
+    $routes->get('ruang-dokter', 'RuangDokter::index');
+    $routes->post('ruang-dokter/panggil-berikutnya', 'RuangDokter::panggilBerikutnya');
+    $routes->post('ruang-dokter/mulai-periksa/(:num)', 'RuangDokter::mulaiPeriksa/$1');
+    $routes->post('ruang-dokter/selesai-periksa/(:num)', 'RuangDokter::selesaiPeriksa/$1');
+
+    // Booking / Janji Temu + Check-In
+    $routes->get('booking', 'Booking::index');
+    $routes->get('booking/hari-ini', 'Booking::hariIni');
+    $routes->post('booking/store', 'Booking::store');
+    $routes->post('booking/batal/(:num)', 'Booking::batal/$1');
+    $routes->post('booking/check-in/(:num)', 'Booking::checkIn/$1');
+
+    // Tutup Hari (arsip harian)
+    $routes->get('tutup-hari', 'TutupHari::index');
+    $routes->post('tutup-hari', 'TutupHari::tutup');
 });

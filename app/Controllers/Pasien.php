@@ -173,7 +173,7 @@ class Pasien extends ResourceController
             ->select('status, COUNT(id) AS total')
             ->where('DATE(tanggal_pendaftaran)', $hariIni)
             ->groupBy('status')->get()->getResultArray();
-        $jumlahStatus = ['menunggu' => 0, 'dipanggil' => 0, 'terlewat' => 0, 'selesai' => 0, 'batal' => 0];
+        $jumlahStatus = ['menunggu' => 0, 'dipanggil' => 0, 'diperiksa' => 0, 'terlewat' => 0, 'selesai' => 0, 'batal' => 0];
         foreach ($perStatus as $baris) {
             if (isset($jumlahStatus[$baris['status']])) {
                 $jumlahStatus[$baris['status']] = (int) $baris['total'];
@@ -208,6 +208,8 @@ class Pasien extends ResourceController
                 'kunjungan_hari_ini' => $kunjunganHariIni,
                 'menunggu'          => $jumlahStatus['menunggu'],
                 'dipanggil'         => $jumlahStatus['dipanggil'],
+                'diperiksa'         => $jumlahStatus['diperiksa'],
+                'terlewat'          => $jumlahStatus['terlewat'],
                 'selesai'           => $jumlahStatus['selesai'],
                 'batal'             => $jumlahStatus['batal'],
                 'poli_tersibuk'     => $poliTersibuk,
@@ -244,10 +246,13 @@ class Pasien extends ResourceController
 
         $pendaftaran = $pendaftaranModel->getPendaftaranByNik($nik);
         $byKunjungan = [];
+        $diagnosisById = [];
         foreach ($pendaftaran as $p) {
             if (! empty($p['kunjungan_id'])) {
                 $byKunjungan[(int) $p['kunjungan_id']] = $p;
             }
+            // Diagnosis dari SOAP (kalau ada), supaya tampil di timeline.
+            $diagnosisById[(int) $p['id']] = $p['diagnosis'] ?? null;
         }
 
         $timeline = [];
@@ -262,6 +267,7 @@ class Pasien extends ResourceController
                 'status'              => $p['status'] ?? null,
                 'catatan_pemeriksaan' => $p['catatan_pemeriksaan'] ?? null,
                 'dokter_pemeriksa'    => $p['dokter_pemeriksa'] ?? null,
+                'diagnosis'           => $p ? ($diagnosisById[(int) $p['id']] ?? null) : null,
                 'no_pendaftaran'      => $p['no_pendaftaran'] ?? null,
                 'pendaftaran_id'      => $p['id'] ?? null,
             ];
@@ -277,6 +283,7 @@ class Pasien extends ResourceController
                     'status'              => $p['status'],
                     'catatan_pemeriksaan' => $p['catatan_pemeriksaan'],
                     'dokter_pemeriksa'    => $p['dokter_pemeriksa'] ?? null,
+                    'diagnosis'           => $diagnosisById[(int) $p['id']] ?? null,
                     'no_pendaftaran'      => $p['no_pendaftaran'],
                     'pendaftaran_id'      => $p['id'],
                 ];

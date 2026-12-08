@@ -71,6 +71,20 @@
                         <input type="text" class="form-control" name="spesialisasi" placeholder="Contoh: Dokter Umum" required>
                     </div>
                     <div class="col-md-4">
+                        <label class="form-label text-muted small">Poliklinik</label>
+                        <select class="form-select" name="kode_poliklinik">
+                            <option value="">- Belum ditautkan -</option>
+                            <?php foreach ($polis as $p): ?>
+                                <option value="<?= esc($p['kode']) ?>"><?= esc($p['nama']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div class="form-text">Ditautkan supaya antrean polinya tampil di Ruang Dokter.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">Ruangan</label>
+                        <input type="text" class="form-control" name="ruangan" placeholder="Contoh: Ruang 1">
+                    </div>
+                    <div class="col-md-4">
                         <label class="form-label text-muted small">No. Telepon</label>
                         <input type="text" class="form-control" name="no_telepon" placeholder="Contoh: 0812-3456-7890">
                     </div>
@@ -100,6 +114,8 @@
                             <th>Kode</th>
                             <th>Nama Dokter</th>
                             <th>Spesialisasi</th>
+                            <th>Poliklinik</th>
+                            <th>Ruangan</th>
                             <th>No. Telepon</th>
                             <th>Alamat</th>
                             <th>Status</th>
@@ -109,14 +125,20 @@
                     <tbody>
                         <?php if (empty($dokters)): ?>
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4">Belum ada dokter.</td>
+                                <td colspan="9" class="text-center text-muted py-4">Belum ada dokter.</td>
                             </tr>
                         <?php else: ?>
+                            <?php
+                            $namaPoli = [];
+                            foreach ($polis as $p) $namaPoli[$p['kode']] = $p['nama'];
+                            ?>
                             <?php foreach ($dokters as $dokter): ?>
                                 <tr>
                                     <td><span class="badge bg-light text-dark border"><?= esc($dokter['kode_dokter']) ?></span></td>
                                     <td class="fw-semibold text-nowrap"><?= esc($dokter['nama_dokter']) ?></td>
                                     <td class="text-nowrap"><?= esc($dokter['spesialisasi']) ?></td>
+                                    <td class="text-nowrap"><?= !empty($dokter['kode_poliklinik']) ? esc($namaPoli[$dokter['kode_poliklinik']] ?? $dokter['kode_poliklinik']) : '<span class="text-muted">Belum ditautkan</span>' ?></td>
+                                    <td class="text-nowrap"><?= esc($dokter['ruangan'] ?? '-') ?></td>
                                     <td class="text-nowrap"><?= esc($dokter['no_telepon'] ?? '-') ?></td>
                                     <td class="small"><?= esc($dokter['alamat'] ?? '-') ?></td>
                                     <td>
@@ -133,6 +155,8 @@
                                                 data-kode="<?= esc($dokter['kode_dokter']) ?>"
                                                 data-nama="<?= esc($dokter['nama_dokter']) ?>"
                                                 data-spesialisasi="<?= esc($dokter['spesialisasi']) ?>"
+                                                data-poli="<?= esc($dokter['kode_poliklinik'] ?? '') ?>"
+                                                data-ruangan="<?= esc($dokter['ruangan'] ?? '') ?>"
                                                 data-telepon="<?= esc($dokter['no_telepon'] ?? '') ?>"
                                                 data-alamat="<?= esc($dokter['alamat'] ?? '') ?>"
                                                 data-bs-toggle="modal" data-bs-target="#modalEditDokter">
@@ -184,6 +208,19 @@
                             <input type="text" class="form-control" name="spesialisasi" id="editSpesialisasi" required>
                         </div>
                         <div class="mb-3">
+                            <label class="form-label text-muted small">Poliklinik</label>
+                            <select class="form-select" name="kode_poliklinik" id="editPoli">
+                                <option value="">- Belum ditautkan -</option>
+                                <?php foreach ($polis as $p): ?>
+                                    <option value="<?= esc($p['kode']) ?>"><?= esc($p['nama']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Ruangan</label>
+                            <input type="text" class="form-control" name="ruangan" id="editRuangan">
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label text-muted small">No. Telepon</label>
                             <input type="text" class="form-control" name="no_telepon" id="editNoTelepon">
                         </div>
@@ -222,6 +259,8 @@
                 document.getElementById('editKodeDokter').value = btn.dataset.kode;
                 document.getElementById('editNamaDokter').value = btn.dataset.nama;
                 document.getElementById('editSpesialisasi').value = btn.dataset.spesialisasi;
+                document.getElementById('editPoli').value = btn.dataset.poli || '';
+                document.getElementById('editRuangan').value = btn.dataset.ruangan;
                 document.getElementById('editNoTelepon').value = btn.dataset.telepon;
                 document.getElementById('editAlamat').value = btn.dataset.alamat;
             });

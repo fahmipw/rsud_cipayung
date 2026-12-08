@@ -175,8 +175,8 @@
                         <small class="text-muted text-uppercase fw-semibold">Nomor Antrian</small>
                         <div class="display-3 fw-bold" style="color: var(--primary-color);"><?= $pendaftaran['nomor_antrian'] ? str_pad($pendaftaran['nomor_antrian'], 3, '0', STR_PAD_LEFT) : '—' ?></div>
                         <?php
-                        $statusLabel = ['menunggu' => 'Menunggu', 'dipanggil' => 'Dipanggil', 'terlewat' => 'Terlewat', 'selesai' => 'Selesai', 'batal' => 'Batal'];
-                        $statusClass = ['menunggu' => 'bg-warning text-dark', 'dipanggil' => 'bg-primary', 'terlewat' => 'bg-danger', 'selesai' => 'bg-success', 'batal' => 'bg-secondary'];
+                        $statusLabel = ['menunggu' => 'Menunggu', 'dipanggil' => 'Dipanggil', 'diperiksa' => 'Diperiksa', 'terlewat' => 'Terlewat', 'selesai' => 'Selesai', 'batal' => 'Batal'];
+                        $statusClass = ['menunggu' => 'bg-warning text-dark', 'dipanggil' => 'bg-primary', 'diperiksa' => 'bg-info text-dark', 'terlewat' => 'bg-danger', 'selesai' => 'bg-success', 'batal' => 'bg-secondary'];
                         $status = $pendaftaran['status'] ?? 'menunggu';
                         ?>
                         <span class="badge <?= $statusClass[$status] ?? 'bg-secondary' ?> rounded-pill px-3 py-2"><?= $statusLabel[$status] ?? esc($status) ?></span>
@@ -206,6 +206,14 @@
                                 <small class="text-muted">Tanggal Lahir</small>
                                 <div class="fw-semibold"><?= esc($pendaftaran['tanggal_lahir'] ?? '-') ?></div>
                             </div>
+                            <div class="col-md-6">
+                                <small class="text-muted">No. HP</small>
+                                <div class="fw-semibold"><?= esc($pendaftaran['no_hp'] ?? '-') ?></div>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted">Alergi</small>
+                                <div class="fw-semibold <?= !empty($pendaftaran['alergi']) ? 'text-danger' : '' ?>"><?= !empty($pendaftaran['alergi']) ? esc($pendaftaran['alergi']) : 'Tidak ada' ?></div>
+                            </div>
                             <div class="col-12">
                                 <small class="text-muted">Alamat</small>
                                 <div class="fw-semibold"><?= nl2br(esc($pendaftaran['alamat'] ?? '-')) ?></div>
@@ -218,6 +226,34 @@
                         <h6 class="text-white-50 text-uppercase letter-spacing-1 mb-1">Tujuan Pemeriksaan</h6>
                         <h2 class="fw-bold mb-0"><?= esc($pendaftaran['nama_poliklinik']) ?></h2>
                     </div>
+
+                    <!-- Rekam medis SOAP: terisi dari Ruang Dokter saat Selesai Periksa -->
+                    <?php if (!empty($pemeriksaan)): ?>
+                        <div class="border rounded-4 p-4 mt-4 text-start">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-clipboard2-pulse"></i> Rekam Medis (SOAP)</h6>
+                            <p class="mb-2"><i class="bi bi-person-badge me-1"></i>Diperiksa oleh: <strong><?= esc($pemeriksaan['nama_dokter']) ?></strong>
+                                <span class="text-muted small ms-2"><?= date('d M Y H:i', strtotime($pemeriksaan['created_at'])) ?></span>
+                            </p>
+                            <div class="row g-3 small">
+                                <div class="col-md-6">
+                                    <div class="fw-bold">S — Subjektif (Keluhan)</div>
+                                    <div><?= nl2br(esc($pemeriksaan['soap_s'] ?? '-')) ?></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="fw-bold">O — Objektif (Tanda Vital &amp; Fisik)</div>
+                                    <div><?= nl2br(esc($pemeriksaan['soap_o'] ?? '-')) ?></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="fw-bold">A — Asesmen / Diagnosis</div>
+                                    <div class="fw-semibold"><?= esc($pemeriksaan['soap_a']) ?></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="fw-bold">P — Plan &amp; Resep</div>
+                                    <div><?= nl2br(esc($pemeriksaan['soap_p'] ?? '-')) ?></div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
 
                     <!-- Catatan pemeriksaan: terisi saat status menjadi Selesai -->
                     <div class="border rounded-4 p-4 mt-4 text-start">

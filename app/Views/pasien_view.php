@@ -457,6 +457,17 @@
             <div class="col-6 col-lg-3">
                 <div class="card custom-card stat-card">
                     <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <span class="stat-icon" style="background-color: #ede9fe; color: #7c3aed;"><i class="bi bi-stethoscope"></i></span>
+                        <div>
+                            <div class="stat-number" id="stat-diperiksa">–</div>
+                            <div class="stat-label">Sedang Diperiksa</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card custom-card stat-card">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
                         <span class="stat-icon" style="background-color: #d1fae5; color: #059669;"><i class="bi bi-check-circle"></i></span>
                         <div>
                             <div class="stat-number" id="stat-selesai">–</div>
@@ -767,6 +778,7 @@
             setText('stat-total-pasien', d.total_pasien);
             setText('stat-kunjungan-hari-ini', d.kunjungan_hari_ini);
             setText('stat-menunggu', d.menunggu);
+            setText('stat-diperiksa', d.diperiksa);
             setText('stat-selesai', d.selesai);
 
             const tersibuk = document.getElementById('stat-poli-tersibuk');

@@ -121,7 +121,7 @@ class Pendaftaran extends ResourceController
         $input  = $this->request->getJSON(true) ?? $this->request->getPost();
         $status = $input['status'] ?? null;
 
-        if (! in_array($status, ['menunggu', 'dipanggil', 'terlewat', 'selesai', 'batal'], true)) {
+        if (! in_array($status, ['menunggu', 'dipanggil', 'diperiksa', 'terlewat', 'selesai', 'batal'], true)) {
             return $this->failValidationErrors(['status' => 'Status tidak valid.']);
         }
 
@@ -165,7 +165,7 @@ class Pendaftaran extends ResourceController
         $input = $this->request->getJSON(true) ?? $this->request->getPost();
 
         $data = [];
-        foreach (['nama_pasien', 'tanggal_lahir', 'alamat', 'jenis_kelamin', 'kode_poliklinik', 'tanggal_pendaftaran'] as $field) {
+        foreach (['nama_pasien', 'tanggal_lahir', 'alamat', 'jenis_kelamin', 'kode_poliklinik', 'tanggal_pendaftaran', 'no_hp', 'alergi'] as $field) {
             if (isset($input[$field])) {
                 $data[$field] = $input[$field];
             }
@@ -409,7 +409,10 @@ class Pendaftaran extends ResourceController
         if (!$data) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
-        return view('pendaftaran/detail', ['pendaftaran' => $data]);
+        return view('pendaftaran/detail', [
+            'pendaftaran' => $data,
+            'pemeriksaan' => $this->model->getPemeriksaanByPendaftaranId((int) $id),
+        ]);
     }
 
     /**
@@ -470,7 +473,7 @@ class Pendaftaran extends ResourceController
         $pasienModel = new PasienModel();
         if ($noRm === '') {
             $lama = $pasienModel->where('nik', $nik)->first();
-            $noRm = $lama ? $lama['no_rm'] : $this->generateUniqueNoRm($pasienModel);
+            $noRm = $lama ? $lama['no_rm'] : $this->model->generateNoRm();
         } else {
             $pemilik = $pasienModel->where('no_rm', $noRm)->first();
             if ($pemilik && $pemilik['nik'] !== $nik) {
@@ -488,7 +491,6 @@ class Pendaftaran extends ResourceController
             $tanggal = date('Y-m-d H:i:s');
         }
         $input['tanggal_pendaftaran'] = $tanggal;
-        $tanggalHari = substr($tanggal, 0, 10);
 
         // Autogenerate if empty. Tambah suffix acak jika nomor yang
         // dihasilkan sudah dipakai (dua pendaftaran di detik yang sama),
@@ -500,68 +502,24 @@ class Pendaftaran extends ResourceController
             $input['no_pendaftaran'] = 'REG-' . date('YmdHis') . '-' . str_pad((string) mt_rand(0, 999), 3, '0', STR_PAD_LEFT);
         }
 
-        $this->model->db->transStart();
+        // No. HP dan alergi (opsional) diteruskan apa adanya.
+        $input['no_hp']  = trim($input['no_hp'] ?? '') !== '' ? trim($input['no_hp']) : null;
+        $input['alergi'] = trim($input['alergi'] ?? '') !== '' ? trim($input['alergi']) : null;
+        $input['nik']    = $nik;
 
-        // 1) Baris kunjungan di tabel pasien — inilah yang membuat
-        // pendaftaran langsung tercatat sebagai kunjungan.
-        $kunjungan = [
-            'nama_pasien'   => $input['nama_pasien'],
-            'no_rm'         => $noRm,
-            'nik'           => $nik,
-            'tgl_kunjungan' => $tanggalHari,
-        ];
-        if (! $pasienModel->insert($kunjungan)) {
-            $this->model->db->transRollback();
-
-            return $this->failValidationErrors($pasienModel->errors());
+        // Simpan lewat model — transaksi kunjungan + nomor antrian ada
+        // di PendaftaranModel::daftarPasien (dipakai juga check-in
+        // booking, supaya logika nomor tidak ditulis dua kali).
+        $hasil = $this->model->daftarPasien($input);
+        if (! $hasil['ok']) {
+            return $this->failValidationErrors($hasil['errors'] ?? ['Gagal menyimpan pendaftaran.']);
         }
-        $input['kunjungan_id'] = $pasienModel->getInsertID();
-        $input['nik'] = $nik;
-
-        // 2) Nomor antrian dihitung di dalam transaksi: SELECT ... FOR UPDATE
-        // mengunci baris poli hari itu supaya dua pendaftaran bersamaan
-        // tidak mendapat nomor yang sama. Status awal selalu 'menunggu'.
-        $input['nomor_antrian'] = $this->model->nomorAntrianBerikutnya($input['kode_poliklinik'], $tanggalHari);
-        $input['status'] = 'menunggu';
-
-        if (!$this->model->insert($input)) {
-            $this->model->db->transRollback();
-
-            return $this->failValidationErrors($this->model->errors());
-        }
-
-        $input['id'] = $this->model->getInsertID();
-        $this->model->db->transComplete();
-
-        if (! $this->model->db->transStatus()) {
-            return $this->fail('Gagal menyimpan pendaftaran, silakan coba lagi.', 500);
-        }
+        $input = $hasil['data'];
 
         return $this->respondCreated([
             'status' => 201,
             'message' => 'Pendaftaran pasien berhasil. Nomor antrian: ' . str_pad((string) $input['nomor_antrian'], 3, '0', STR_PAD_LEFT) . '.',
             'data' => $input
         ]);
-    }
-
-    /**
-     * Generate No. RM unik dengan format RM-XXXXX.
-     */
-    private function generateUniqueNoRm(PasienModel $pasienModel)
-    {
-        $isUnique = false;
-        $newNoRm = '';
-
-        while (!$isUnique) {
-            $randomNum = str_pad(mt_rand(1, 99999), 5, '0', STR_PAD_LEFT);
-            $newNoRm = 'RM-' . $randomNum;
-
-            $check = $pasienModel->where('no_rm', $newNoRm)->first();
-            if (!$check) {
-                $isUnique = true;
-            }
-        }
-
-        return $newNoRm;
     }
 }

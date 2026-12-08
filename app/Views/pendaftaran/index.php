@@ -68,6 +68,11 @@
             color: #1e40af;
         }
 
+        .badge-status-diperiksa {
+            background-color: #ede9fe;
+            color: #5b21b6;
+        }
+
         .badge-status-terlewat {
             background-color: #ffe4e6;
             color: #9f1239;
@@ -153,6 +158,14 @@
                             </select>
                         </div>
                         <div class="mb-3">
+                            <label class="form-label text-muted small">No. HP</label>
+                            <input type="text" class="form-control" name="no_hp" id="inputHp" placeholder="Contoh: 0812-3456-7890">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Alergi</label>
+                            <input type="text" class="form-control" name="alergi" id="inputAlergi" placeholder="Contoh: Alergi penisilin (kosongkan bila tidak ada)">
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label text-muted small">Poliklinik Tujuan *</label>
                             <select class="form-select" name="kode_poliklinik" id="selectPoli" required>
                                 <option value="">- Pilih Poli -</option>
@@ -180,6 +193,12 @@
             <div class="col-lg-8">
                 <!-- Ringkasan antrian hari ini -->
                 <div id="ringkasanAntrian" class="row g-3 mb-4"></div>
+
+                <!-- Check-in janji temu hari ini -->
+                <div id="bookingHariIni" class="custom-card p-4 mb-4" style="display:none;">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-calendar-check text-teal"></i> Check-In Janji Temu Hari Ini</h5>
+                    <div id="bookingHariIniList"></div>
+                </div>
                 <div class="custom-card p-4 h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="fw-bold m-0"><i class="bi bi-list-task text-teal"></i> Daftar Pendaftaran Hari Ini
@@ -200,6 +219,7 @@
                                 <option value="">Semua Status</option>
                                 <option value="menunggu">Menunggu</option>
                                 <option value="dipanggil">Dipanggil</option>
+                                <option value="diperiksa">Diperiksa</option>
                                 <option value="terlewat">Terlewat</option>
                                 <option value="selesai">Selesai</option>
                                 <option value="batal">Batal</option>
@@ -260,6 +280,14 @@
                                 <option value="L">Laki-Laki</option>
                                 <option value="P">Perempuan</option>
                             </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">No. HP</label>
+                            <input type="text" class="form-control" id="editHp">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Alergi</label>
+                            <input type="text" class="form-control" id="editAlergi">
                         </div>
                         <div class="mb-3">
                             <label class="form-label text-muted small">Poliklinik Tujuan *</label>
@@ -441,7 +469,7 @@
         });
 
         // Label dan warna badge untuk tiap status pendaftaran.
-        const STATUS_LABEL = { menunggu: 'Menunggu', dipanggil: 'Dipanggil', terlewat: 'Terlewat', selesai: 'Selesai', batal: 'Batal' };
+        const STATUS_LABEL = { menunggu: 'Menunggu', dipanggil: 'Dipanggil', diperiksa: 'Diperiksa', terlewat: 'Terlewat', selesai: 'Selesai', batal: 'Batal' };
         // Warna badge per poliklinik: tiap poli beda warna, stabil per kode.
         // POL-001 -> teal, POL-002 -> biru, POL-003 -> kuning, dst (berulang tiap 6).
         const POLI_WARNA = [
@@ -485,6 +513,10 @@
             } else if (item.status === 'dipanggil') {
                 html += '<button class="btn btn-sm btn-success rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'selesai\')">Selesai</button> ';
                 html += '<button class="btn btn-sm btn-outline-warning rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'terlewat\')">Terlewat</button> ';
+                html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button> ';
+                html += tiketBtn;
+            } else if (item.status === 'diperiksa') {
+                html += '<button class="btn btn-sm btn-success rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'selesai\')">Selesai</button> ';
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button> ';
                 html += tiketBtn;
             } else if (item.status === 'terlewat') {
@@ -581,6 +613,8 @@
                     document.getElementById('editTglLahir').value = item.tanggal_lahir || '';
                     document.getElementById('editAlamat').value = item.alamat || '';
                     document.getElementById('editJk').value = item.jenis_kelamin || 'L';
+                    document.getElementById('editHp').value = item.no_hp || '';
+                    document.getElementById('editAlergi').value = item.alergi || '';
                     document.getElementById('editPoli').value = item.kode_poliklinik;
                     document.getElementById('editTanggal').value = (item.tanggal_pendaftaran || '').substring(0, 10);
                     document.getElementById('editPrioritas').checked = (item.prioritas == 1);
@@ -596,6 +630,8 @@
                 tanggal_lahir: document.getElementById('editTglLahir').value,
                 alamat: document.getElementById('editAlamat').value,
                 jenis_kelamin: document.getElementById('editJk').value,
+                no_hp: document.getElementById('editHp').value,
+                alergi: document.getElementById('editAlergi').value,
                 kode_poliklinik: document.getElementById('editPoli').value,
                 tanggal_pendaftaran: document.getElementById('editTanggal').value,
                 prioritas: document.getElementById('editPrioritas').checked ? 1 : 0
@@ -686,6 +722,8 @@
                                 </div>
                                 <div class="small mt-2">
                                     <span class="badge badge-status-menunggu rounded-pill">Menunggu: ${poli.menunggu}</span>
+                                    <span class="badge badge-status-dipanggil rounded-pill">Dipanggil: ${poli.dipanggil || 0}</span>
+                                    <span class="badge badge-status-diperiksa rounded-pill">Diperiksa: ${poli.diperiksa || 0}</span>
                                     <span class="badge badge-status-terlewat rounded-pill">Terlewat: ${poli.terlewat || 0}</span>
                                     <span class="badge badge-status-selesai rounded-pill">Selesai: ${poli.selesai}</span>
                                     <span class="badge bg-light text-dark border rounded-pill">Berikutnya: ${String(poli.nomor_berikutnya).padStart(3, '0')}</span>
@@ -737,12 +775,69 @@
 
         document.getElementById('filterTanggal').valueAsDate = new Date();
         ['filterTanggal', 'filterPoli', 'filterStatus'].forEach(id => {
-            document.getElementById(id).addEventListener('change', () => { loadData(); loadRingkasan(); });
+            document.getElementById(id).addEventListener('change', () => { loadData(); loadRingkasan(); loadBookingHariIni(); });
         });
+
+        // ---- Check-in janji temu hari ini ----
+        async function loadBookingHariIni() {
+            const tanggal = document.getElementById('filterTanggal').value;
+            let res = await fetch('<?= base_url("booking/hari-ini") ?>?tanggal=' + tanggal);
+            let result = await res.json();
+            const list = result.data || [];
+            const kartu = document.getElementById('bookingHariIni');
+            const wadah = document.getElementById('bookingHariIniList');
+            if (list.length === 0) {
+                kartu.style.display = 'none';
+                wadah.innerHTML = '';
+                return;
+            }
+            kartu.style.display = 'block';
+            wadah.innerHTML = list.map(b => {
+                const jam = b.jam ? ' · ' + escapeHtml(b.jam.substring(0, 5)) + ' WIB' : '';
+                const keluhan = b.keluhan ? '<div class="small text-muted">Keluhan: ' + escapeHtml(b.keluhan) + '</div>' : '';
+                return '<div class="border rounded-3 p-3 mb-2 d-flex justify-content-between align-items-center gap-3 flex-wrap">'
+                    + '<div><div class="fw-semibold">' + escapeHtml(b.nama_pasien) + ' <span class="badge bg-light text-dark border ms-1">' + escapeHtml(b.kode_booking) + '</span></div>'
+                    + '<div class="small text-muted">' + escapeHtml(b.nama_poliklinik) + jam + ' · RM: ' + escapeHtml(b.no_rm || '-') + '</div>' + keluhan + '</div>'
+                    + '<button class="btn btn-sm btn-teal rounded-pill px-3" onclick="checkInBooking(' + b.id + ')"><i class="bi bi-box-arrow-in-right"></i> Check-In</button>'
+                    + '</div>';
+            }).join('');
+        }
+
+        async function checkInBooking(id) {
+            try {
+                let res = await fetch('<?= base_url("booking/check-in") ?>/' + id, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': CSRF_TOKEN }
+                });
+                let result = await res.json();
+                if (!res.ok) {
+                    Swal.fire('Tidak Bisa Check-In', result.message || 'Gagal check-in.', 'error');
+                    return;
+                }
+                const nomor = String(result.data.pendaftaran.nomor_antrian).padStart(3, '0');
+                const tiketUrl = '<?= base_url("pendaftaran/tiket") ?>/' + result.data.pendaftaran.id;
+                Swal.fire({
+                    title: 'Check-In Berhasil',
+                    html: 'Nomor antrian <b style="font-size:1.8rem">' + nomor + '</b><br>' + escapeHtml(result.data.pendaftaran.nama_poliklinik),
+                    icon: 'success',
+                    showCancelButton: true,
+                    confirmButtonText: 'Cetak Tiket',
+                    cancelButtonText: 'Tutup'
+                }).then((r) => {
+                    if (r.isConfirmed) window.open(tiketUrl, '_blank');
+                    loadData();
+                    loadRingkasan();
+                    loadBookingHariIni();
+                });
+            } catch (e) {
+                Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+            }
+        }
 
         loadPoli();
         loadData();
         loadRingkasan();
+        loadBookingHariIni();
     </script>
 </body>
 

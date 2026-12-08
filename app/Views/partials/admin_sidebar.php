@@ -12,6 +12,9 @@ $aktifLapPoli     = $uri === 'pendaftaran/laporan';
 $aktifLapPasien   = $uri === 'pendaftaran/laporan-pasien';
 $aktifPoliklinik  = $menuAktif('poliklinik');
 $aktifDokter     = $menuAktif('dokter');
+$aktifRuangDokter = $menuAktif('ruang-dokter');
+$aktifBooking    = $menuAktif('booking');
+$aktifTutupHari  = $menuAktif('tutup-hari');
 ?>
 <style>
     /* Sidebar admin (kiri) */
@@ -177,6 +180,10 @@ $aktifDokter     = $menuAktif('dokter');
             class="sidebar-link<?= $aktifPendaftaran ? ' active' : '' ?>">
             <i class="bi bi-person-plus"></i> Pendaftaran
         </a>
+        <a href="<?= base_url('booking') ?>"
+            class="sidebar-link<?= $aktifBooking ? ' active' : '' ?>">
+            <i class="bi bi-calendar-check"></i> Booking
+        </a>
         <a href="<?= base_url('pendaftaran/riwayat') ?>"
             class="sidebar-link<?= $aktifRiwayat ? ' active' : '' ?>">
             <i class="bi bi-clock-history"></i> Riwayat
@@ -196,6 +203,14 @@ $aktifDokter     = $menuAktif('dokter');
         <a href="<?= base_url('dokter') ?>"
             class="sidebar-link<?= $aktifDokter ? ' active' : '' ?>">
             <i class="bi bi-person-badge"></i> Dokter
+        </a>
+        <a href="<?= base_url('ruang-dokter') ?>"
+            class="sidebar-link<?= $aktifRuangDokter ? ' active' : '' ?>">
+            <i class="bi bi-stethoscope"></i> Ruang Dokter
+        </a>
+        <a href="<?= base_url('tutup-hari') ?>"
+            class="sidebar-link<?= $aktifTutupHari ? ' active' : '' ?>">
+            <i class="bi bi-power"></i> Tutup Hari
         </a>
 
         <div class="sidebar-label">Ruang Tunggu</div>

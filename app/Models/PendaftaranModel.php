@@ -13,7 +13,7 @@ class PendaftaranModel extends Model
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
     protected $allowedFields    = [
-        'no_pendaftaran', 'nomor_antrian', 'status', 'prioritas', 'no_rm', 'nik', 'kunjungan_id',
+        'no_pendaftaran', 'nomor_antrian', 'status', 'prioritas', 'no_rm', 'nik', 'no_hp', 'alergi', 'kunjungan_id',
         'nama_pasien', 'tanggal_lahir',
         'alamat', 'jenis_kelamin', 'kode_poliklinik', 'nama_poliklinik',
         'catatan_pemeriksaan', 'dokter_pemeriksa',
@@ -29,10 +29,12 @@ class PendaftaranModel extends Model
     protected $validationRules      = [
         'no_pendaftaran'      => 'required|max_length[50]',
         'nomor_antrian'       => 'permit_empty|integer|greater_than[0]',
-        'status'              => 'required|in_list[menunggu,dipanggil,terlewat,selesai,batal]',
+        'status'              => 'required|in_list[menunggu,dipanggil,diperiksa,terlewat,selesai,batal]',
         'prioritas'           => 'permit_empty|in_list[0,1]',
         'no_rm'               => 'required|max_length[50]',
         'nik'                 => 'permit_empty|numeric|exact_length[16]',
+        'no_hp'               => 'permit_empty|max_length[20]',
+        'alergi'              => 'permit_empty|max_length[255]',
         'kunjungan_id'        => 'permit_empty|integer',
         'nama_pasien'         => 'required|max_length[255]',
         'tanggal_lahir'       => 'required|valid_date[Y-m-d]',
@@ -186,10 +188,13 @@ class PendaftaranModel extends Model
      * Alur status yang diizinkan. 'selesai' bersifat terminal.
      * 'terlewat' = pasien dipanggil tapi tidak datang: bisa dipanggil
      * lagi ('dipanggil') atau dibatalkan — tidak bisa langsung selesai.
+     * 'diperiksa' = pasien sudah masuk ruang dokter: hanya bisa selesai
+     * atau batal — tidak bisa terlewat lagi.
      */
     private const STATUS_TRANSISI = [
         'menunggu' => ['dipanggil', 'terlewat', 'batal'],
-        'dipanggil' => ['selesai', 'terlewat', 'batal'],
+        'dipanggil' => ['diperiksa', 'selesai', 'terlewat', 'batal'],
+        'diperiksa' => ['selesai', 'batal'],
         'terlewat' => ['dipanggil', 'batal'],
         'selesai'  => [],
         'batal'    => [],
@@ -259,15 +264,20 @@ class PendaftaranModel extends Model
                 ->groupBy('status')
                 ->get()->getResultArray();
 
-            $jumlah = ['menunggu' => 0, 'dipanggil' => 0, 'terlewat' => 0, 'selesai' => 0, 'batal' => 0];
+            $jumlah = ['menunggu' => 0, 'dipanggil' => 0, 'diperiksa' => 0, 'terlewat' => 0, 'selesai' => 0, 'batal' => 0];
             foreach ($hitung as $baris) {
                 $jumlah[$baris['status']] = (int) $baris['total'];
             }
 
+            // Yang sedang dilayani = dipanggil atau diperiksa yang
+            // TERAKHIR diperbarui (updated_at terbaru; mulai periksa
+            // memperbarui updated_at). Seri di detik yang sama
+            // dimenangkan nomor terbesar.
             $sedang = $this->where('kode_poliklinik', $poli['kode_poliklinik'])
                 ->where('DATE(tanggal_pendaftaran)', $tanggal)
-                ->where('status', 'dipanggil')
-                ->orderBy('nomor_antrian', 'ASC')
+                ->whereIn('status', ['dipanggil', 'diperiksa'])
+                ->orderBy('updated_at', 'DESC')
+                ->orderBy('nomor_antrian', 'DESC')
                 ->first();
 
             // Yang akan dipanggil berikutnya (prioritas dulu, lalu nomor
@@ -286,6 +296,7 @@ class PendaftaranModel extends Model
                 'nama_poliklinik'    => $poli['nama_poliklinik'],
                 'menunggu'           => $jumlah['menunggu'],
                 'dipanggil'          => $jumlah['dipanggil'],
+                'diperiksa'          => $jumlah['diperiksa'],
                 'terlewat'           => $jumlah['terlewat'],
                 'selesai'            => $jumlah['selesai'],
                 'batal'              => $jumlah['batal'],
@@ -300,6 +311,76 @@ class PendaftaranModel extends Model
         }
 
         return $ringkasan;
+    }
+
+    /**
+     * Buat satu pendaftaran baru beserta baris kunjungannya di tabel
+     * `pasien`, dalam satu transaksi — dipakai loket (Pendaftaran::store)
+     * dan check-in booking (Booking::checkIn) supaya logika nomor
+     * antrian tidak ditulis dua kali.
+     *
+     * Input harus sudah lengkap dan tervalidasi: no_pendaftaran (unik),
+     * no_rm, nik, nama_pasien, tanggal_lahir, alamat, jenis_kelamin,
+     * kode_poliklinik, nama_poliklinik, tanggal_pendaftaran (Y-m-d H:i:s).
+     * Field opsional: prioritas, no_hp, alergi.
+     * Kembalikan ['ok' => bool, 'data' => row] atau ['ok' => false,
+     * 'errors' => ...].
+     */
+    public function daftarPasien(array $input): array
+    {
+        $tanggalHari = substr($input['tanggal_pendaftaran'], 0, 10);
+
+        $this->db->transStart();
+
+        // 1) Baris kunjungan di tabel pasien — inilah yang membuat
+        // pendaftaran langsung tercatat sebagai kunjungan.
+        $pasienModel = new PasienModel();
+        $kunjungan = [
+            'nama_pasien'   => $input['nama_pasien'],
+            'no_rm'         => $input['no_rm'],
+            'nik'           => $input['nik'],
+            'tgl_kunjungan' => $tanggalHari,
+        ];
+        if (! $pasienModel->insert($kunjungan)) {
+            $this->db->transRollback();
+
+            return ['ok' => false, 'errors' => $pasienModel->errors()];
+        }
+        $input['kunjungan_id'] = $pasienModel->getInsertID();
+
+        // 2) Nomor antrian dihitung di dalam transaksi: SELECT ... FOR UPDATE
+        // mengunci baris poli hari itu supaya dua pendaftaran bersamaan
+        // tidak mendapat nomor yang sama. Status awal selalu 'menunggu'.
+        $input['nomor_antrian'] = $this->nomorAntrianBerikutnya($input['kode_poliklinik'], $tanggalHari);
+        $input['status'] = 'menunggu';
+
+        if (! $this->insert($input)) {
+            $this->db->transRollback();
+
+            return ['ok' => false, 'errors' => $this->errors()];
+        }
+
+        $input['id'] = $this->getInsertID();
+        $this->db->transComplete();
+
+        if (! $this->db->transStatus()) {
+            return ['ok' => false, 'errors' => ['Gagal menyimpan pendaftaran.']];
+        }
+
+        return ['ok' => true, 'data' => $input];
+    }
+
+    /**
+     * Generate No. RM unik dengan format RM-XXXXX.
+     */
+    public function generateNoRm(): string
+    {
+        $pasienModel = new PasienModel();
+        do {
+            $noRm = 'RM-' . str_pad((string) mt_rand(1, 99999), 5, '0', STR_PAD_LEFT);
+        } while ($pasienModel->where('no_rm', $noRm)->first());
+
+        return $noRm;
     }
 
     /**
@@ -342,7 +423,10 @@ class PendaftaranModel extends Model
             $menunggu = [];
             $selesai  = 0;
             foreach ($rows as $row) {
-                if ($row['status'] === 'dipanggil') {
+                // 'diperiksa' dihitung sebagai sedang dilayani juga:
+                // pasien sudah masuk ruang dokter, jadi nomornya tetap
+                // tampil di layar sampai selesai.
+                if ($row['status'] === 'dipanggil' || $row['status'] === 'diperiksa') {
                     $calon = [
                         'nomor_antrian' => (int) $row['nomor_antrian'],
                         'nama'          => $this->namaDepan($row['nama_pasien']),
@@ -472,7 +556,7 @@ class PendaftaranModel extends Model
             return null;
         }
         if (($row['status'] ?? '') !== 'menunggu') {
-            return ($row['status'] ?? '') === 'dipanggil'
+            return in_array($row['status'] ?? '', ['dipanggil', 'diperiksa'], true)
                 ? ['di_depan' => 0, 'menit' => 0, 'durasi_per_pasien' => 0]
                 : null;
         }
@@ -717,9 +801,11 @@ class PendaftaranModel extends Model
      */
     public function getPendaftaranByNik(string $nik): array
     {
-        return $this->where('nik', $nik)
+        $rows = $this->where('nik', $nik)
             ->orderBy('tanggal_pendaftaran', 'DESC')
             ->findAll();
+
+        return $this->attachPemeriksaan($rows);
     }
 
     /**
@@ -730,11 +816,56 @@ class PendaftaranModel extends Model
      */
     public function getRiwayatPemeriksaanByNik(string $nik): array
     {
-        return $this->where('nik', $nik)
+        $rows = $this->where('nik', $nik)
             ->where('status', 'selesai')
             ->where('catatan_pemeriksaan IS NOT NULL')
             ->where('catatan_pemeriksaan !=', '')
             ->orderBy('tanggal_pendaftaran', 'DESC')
             ->findAll();
+
+        return $this->attachPemeriksaan($rows);
+    }
+
+    // -----------------------------------------------------------------
+    // Rekam medis SOAP (tabel pemeriksaan)
+    // -----------------------------------------------------------------
+
+    /**
+     * Satu baris SOAP untuk satu pendaftaran, atau null.
+     */
+    public function getPemeriksaanByPendaftaranId(int $pendaftaranId): ?array
+    {
+        return $this->db->table('pemeriksaan')
+            ->where('pendaftaran_id', $pendaftaranId)
+            ->get()->getRowArray();
+    }
+
+    /**
+     * Tempelkan data SOAP (soap_s/o/a/p + nama_dokter + waktu) ke
+     * tiap baris pendaftaran — dipakai detail, riwayat, dan portal
+     * supaya diagnosis tampil tanpa query tambahan di view.
+     */
+    public function attachPemeriksaan(array $rows): array
+    {
+        if (empty($rows)) {
+            return $rows;
+        }
+
+        $ids = array_column($rows, 'id');
+        $soap = $this->db->table('pemeriksaan')
+            ->whereIn('pendaftaran_id', $ids)
+            ->get()->getResultArray();
+        $byId = [];
+        foreach ($soap as $s) {
+            $byId[(int) $s['pendaftaran_id']] = $s;
+        }
+
+        foreach ($rows as &$row) {
+            $row['pemeriksaan'] = $byId[(int) ($row['id'] ?? 0)] ?? null;
+            $row['diagnosis']   = $row['pemeriksaan']['soap_a'] ?? null;
+        }
+        unset($row);
+
+        return $rows;
     }
 }

@@ -19,10 +19,11 @@ tanpa refresh halaman.
 - Pendaftaran pasien baru ke poliklinik, lengkap dengan bukti pendaftaran yang bisa dicetak
 - **Nomor antrian & status pendaftaran:** setiap pendaftaran otomatis mendapat
   nomor antrian (urut per poliklinik per hari, mulai dari 1 setiap hari).
-  Status berjalan `menunggu` → `dipanggil` → `selesai` (atau `batal`);
-  petugas bisa memanggil pasien berikutnya per poliklinik dari halaman
-  pendaftaran, dan bukti pendaftaran menampilkan nomor antrian besar beserta
-  statusnya. Kalau pasien kelewat saat dipanggil, tombol **Panggil Ulang**
+  Status berjalan `menunggu` → `dipanggil` → `diperiksa` → `selesai`
+  (atau `batal`); `terlewat` bisa dipanggil lagi; `diperiksa` tidak bisa
+  terlewat. Petugas bisa memanggil pasien berikutnya per poliklinik dari
+  halaman pendaftaran, dan bukti pendaftaran menampilkan nomor antrian
+  besar beserta statusnya. Kalau pasien kelewat saat dipanggil, tombol **Panggil Ulang**
   memanggil lagi nomor yang sama tanpa mengubah urutan antrian
 - **Tiket antrean cetak:** setiap pendaftaran bisa dicetak tiketnya (dari
   tombol **Tiket** di tabel, dari halaman detail, atau langsung setelah
@@ -38,6 +39,35 @@ tanpa refresh halaman.
   lewat tombol **Panggil Lagi** — tanpa kehilangan tempatnya di antrean.
   Terlewat tidak bisa langsung Selesai; pilihannya hanya Panggil Lagi atau
   Batal
+- **Status Diperiksa & Ruang Dokter (SOAP):** pasien yang sudah masuk ruang
+  dokter berstatus **Diperiksa** (dari Dipanggil, tidak bisa Terlewat lagi).
+  Menu **Ruang Dokter** di sidebar: pilih dokter bertugas (dropdown) —
+  antrean polinya tampil di kolom kiri (prioritas dulu, lalu nomor), tombol
+  **Panggil Berikutnya** dan **Periksa** per baris. Pasien aktif tampil di
+  kolom kanan lengkap dengan No. HP dan alergi, lalu dokter mengisi catatan
+  **SOAP** (S keluhan dan A diagnosis wajib) dan klik **Selesai Periksa** —
+  rekam medis tersimpan dan status menjadi Selesai dengan nama dokter itu.
+  Dokter yang belum ditautkan ke poliklinik + ruangan di menu **Dokter**
+  tidak menampilkan antrean sampai ditautkan. SOAP tampil di halaman
+  detail pendaftaran, riwayat pasien, dan portal pasien (diagnosis)
+- **No. HP & alergi pasien:** form pendaftaran punya field No. HP dan
+  Alergi (opsional) — tampil di halaman detail, kartu Informasi Pasien di
+  portal (bila ada), dan banner pasien aktif di Ruang Dokter
+- **Booking janji temu + check-in:** menu **Booking** — buat janji temu
+  (kode `BKG-YYYYMMDD-001` per hari; NIK 16 digit, tanggal tidak boleh
+  lampau, cari pasien terdaftar untuk isi otomatis). Di halaman
+  **Pendaftaran** ada seksi **Check-In Janji Temu Hari Ini** dan di halaman
+  Booking ada tombol **Check-In** — hanya pada tanggal booking — yang
+  membuat pendaftaran baru hari itu dengan nomor antrian (logika nomor
+  yang sama seperti loket) dan menampilkan nomornya beserta tombol Tiket.
+  Booking yang sudah check-in atau batal tidak bisa check-in lagi
+- **Tutup Hari:** menu **Tutup Hari** — ringkasan hari ini (total,
+  menunggu, dipanggil, diperiksa, terlewat, selesai, batal) dan tombol
+  **Tutup Hari** (konfirmasi dulu). Semua antrean yang masih menggantung
+  dibatalkan dan ringkasannya disimpan ke arsip harian; satu hari hanya
+  bisa ditutup sekali — setelah itu tombol nonaktif dan tertulis "Hari Ini
+  Sudah Ditutup". Daftar arsip penutupan sebelumnya tampil di halaman yang
+  sama
 - **Layar antrian ruang tunggu:** halaman publik `/layar-antrian` untuk TV /
   monitor — nomor yang sedang dipanggil ditampilkan besar, lengkap dengan
   daftar tunggu per poliklinik; diperbarui otomatis tiap 5 detik, tanpa perlu
@@ -84,8 +114,10 @@ tanpa refresh halaman.
 - **Master data dokter:** menu Dokter di sidebar admin — tambah, ubah,
   hapus, dan aktif/nonaktifkan dokter beserta informasinya (kode, nama,
   spesialisasi, nomor telepon, alamat). Kode otomatis DOK-001, dst.
-- **Sidebar admin:** semua menu admin (Dashboard, Pendaftaran, Riwayat,
-  Lap. Poli, Lap. Pasien, Poliklinik, Dokter, Layar Antrian) ada di sidebar kiri;
+  Dokter bisa ditautkan ke **poliklinik dan ruangan** (dipakai Ruang Dokter)
+- **Sidebar admin:** semua menu admin (Dashboard, Pendaftaran, Booking,
+  Riwayat, Lap. Poli, Lap. Pasien, Poliklinik, Dokter, Ruang Dokter, Tutup
+  Hari, Layar Antrian) ada di sidebar kiri;
   di layar kecil sidebar disembunyikan dan dibuka lewat tombol hamburger
 
 **Pasien (portal publik — tanpa akun, tanpa login)**
@@ -110,8 +142,12 @@ tanpa refresh halaman.
 | Tabel | Isi |
 | --- | --- |
 | `pasien` | nama, No. RM, NIK (16 digit), tanggal kunjungan. Satu baris = satu kunjungan |
-| `pendaftaran` | No. pendaftaran (unik), nomor antrian (urut per poli per hari), status (menunggu/dipanggil/selesai/batal), No. RM, NIK, kunjungan_id (tautan ke baris kunjungan di `pasien`), nama, tanggal lahir, alamat, jenis kelamin, kode & nama poliklinik, catatan pemeriksaan, tanggal pendaftaran |
-| `poliklinik` | master data poliklinik: kode (unik), nama, aktif |
+| `pendaftaran` | No. pendaftaran (unik), nomor antrian (urut per poli per hari), status (menunggu/dipanggil/diperiksa/terlewat/selesai/batal), prioritas, No. RM, NIK, No. HP, alergi, kunjungan_id (tautan ke baris kunjungan di `pasien`), nama, tanggal lahir, alamat, jenis kelamin, kode & nama poliklinik, catatan pemeriksaan, dokter pemeriksa, tanggal pendaftaran |
+| `pemeriksaan` | rekam medis SOAP per pendaftaran (pendaftaran_id unik): nama dokter, S (keluhan), O (tanda vital), A (diagnosis), P (resep/rencana) |
+| `booking` | janji temu: kode booking (unik, BKG-YYYYMMDD-001 per hari), nama, NIK, No. RM, tanggal booking, poli, jam, tanggal lahir, alamat, jenis kelamin, keluhan, No. HP, status (terjadwal/check-in/batal), pendaftaran_id (diisi saat check-in) |
+| `arsip_harian` | arsip penutupan harian: tanggal (unik), total pendaftaran, selesai, dibatalkan |
+| `poliklinik` | master data poliklinik: kode (unik), nama, durasi rata-rata per pasien, aktif |
+| `dokter` | master data dokter: kode (unik), nama, spesialisasi, kode poliklinik, ruangan, nomor telepon, alamat, aktif |
 | `admins` | akun admin: username (unik), password (hash) |
 
 ## 🛠️ Persyaratan
@@ -244,6 +280,30 @@ Pasien tidak perlu akun: buka `/pasien` lalu masukkan NIK atau No. RM.
     antrian berkedip dan berbunyi lagi), urutan antrian tidak berubah.
     Kalau belum ada nomor yang dipanggil di poli itu, tampil pesan
     "Belum ada nomor yang dipanggil di poliklinik ini."
+19. **Ruang Dokter + SOAP:** buka `/ruang-dokter` — pilih dr. Ahmad Hidayat
+    (Poli Umum, Ruang 1). Daftarkan dua pasien ke Poli Umum, satu
+    prioritas. Klik **Panggil Berikutnya** — pasien prioritas dipanggil
+    dulu. Klik **Periksa** di baris pasien (atau **Mulai Periksa** di
+    banner) — status menjadi `Diperiksa` dan layar antrian tetap
+    menampilkan nomornya sebagai sedang dilayani. Isi form SOAP (S dan A
+    wajib — coba kosongkan: muncul pesan wajib diisi dan status tidak
+    berubah), lalu klik **Simpan Rekam Medis & Selesaikan Konsultasi** —
+    status menjadi Selesai, dokter pemeriksa terisi, dan SOAP tampil di
+    halaman detail pendaftaran. Coba ubah status Diperiksa jadi Terlewat
+    dari halaman pendaftaran — ditolak.
+20. **Booking + check-in:** buka `/booking` — sudah ada satu booking demo
+    (Siti Rahma, Poli Gigi, hari ini, Terjadwal). Buat booking baru dengan
+    NIK salah (ditolak) dan tanggal lampau (ditolak). Klik **Check-In**
+    pada booking hari ini — nomor antrian terbit beserta tombol Tiket;
+    klik Check-In lagi pada booking yang sama — ditolak. Booking besok
+    tidak bisa check-in hari ini. Di halaman `/pendaftaran`, seksi
+    **Check-In Janji Temu Hari Ini** menampilkan booking hari ini yang
+    masih terjadwal.
+21. **Tutup Hari:** buka `/tutup-hari` — ringkasan hari ini tampil per
+    status (termasuk Diperiksa). Klik **Tutup Hari** dan konfirmasi —
+    semua antrean yang masih menggantung menjadi Batal, arsip tersimpan,
+    dan tombol berubah menjadi "Hari Ini Sudah Ditutup". Klik lagi —
+    ditolak. Pendaftaran yang sudah Selesai tetap Selesai.
 
 ## ⚠️ Troubleshooting
 - **"Database connection failed":** pastikan MySQL di XAMPP aktif dan nama

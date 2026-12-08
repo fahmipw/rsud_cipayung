@@ -27,6 +27,7 @@ class Dokter extends BaseController
     {
         return view('dokter/index', [
             'dokters' => $this->dokterModel->orderBy('kode_dokter', 'ASC')->findAll(),
+            'polis'   => (new \App\Models\PoliklinikModel())->getAktif(),
         ]);
     }
 
@@ -39,6 +40,8 @@ class Dokter extends BaseController
         $kode         = strtoupper(trim($this->request->getPost('kode_dokter') ?? ''));
         $nama         = trim($this->request->getPost('nama_dokter') ?? '');
         $spesialisasi = trim($this->request->getPost('spesialisasi') ?? '');
+        $kodePoli     = trim($this->request->getPost('kode_poliklinik') ?? '');
+        $ruangan      = trim($this->request->getPost('ruangan') ?? '');
         $noTelepon    = trim($this->request->getPost('no_telepon') ?? '');
         $alamat       = trim($this->request->getPost('alamat') ?? '');
 
@@ -50,6 +53,8 @@ class Dokter extends BaseController
             'kode_dokter'  => $kode,
             'nama_dokter'  => $nama,
             'spesialisasi' => $spesialisasi,
+            'kode_poliklinik' => $kodePoli !== '' ? $kodePoli : null,
+            'ruangan'      => $ruangan !== '' ? $ruangan : null,
             'no_telepon'   => $noTelepon !== '' ? $noTelepon : null,
             'alamat'       => $alamat !== '' ? $alamat : null,
             'aktif'        => 1,
@@ -76,12 +81,16 @@ class Dokter extends BaseController
         $kode         = strtoupper(trim($this->request->getPost('kode_dokter') ?? ''));
         $nama         = trim($this->request->getPost('nama_dokter') ?? '');
         $spesialisasi = trim($this->request->getPost('spesialisasi') ?? '');
+        $kodePoli     = trim($this->request->getPost('kode_poliklinik') ?? '');
+        $ruangan      = trim($this->request->getPost('ruangan') ?? '');
         $noTelepon    = trim($this->request->getPost('no_telepon') ?? '');
         $alamat       = trim($this->request->getPost('alamat') ?? '');
 
         $data = [
             'nama_dokter'  => $nama,
             'spesialisasi' => $spesialisasi,
+            'kode_poliklinik' => $kodePoli !== '' ? $kodePoli : null,
+            'ruangan'      => $ruangan !== '' ? $ruangan : null,
             'no_telepon'   => $noTelepon !== '' ? $noTelepon : null,
             'alamat'       => $alamat !== '' ? $alamat : null,
         ];

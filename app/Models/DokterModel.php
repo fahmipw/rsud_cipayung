@@ -16,7 +16,7 @@ class DokterModel extends Model
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
-    protected $allowedFields    = ['kode_dokter', 'nama_dokter', 'spesialisasi', 'no_telepon', 'alamat', 'aktif'];
+    protected $allowedFields    = ['kode_dokter', 'nama_dokter', 'spesialisasi', 'kode_poliklinik', 'ruangan', 'no_telepon', 'alamat', 'aktif'];
 
     protected $useTimestamps = true;
     protected $dateFormat    = 'datetime';
@@ -27,6 +27,8 @@ class DokterModel extends Model
         'kode_dokter'  => 'required|max_length[20]|is_unique[dokter.kode_dokter]',
         'nama_dokter'  => 'required|max_length[100]',
         'spesialisasi' => 'required|max_length[100]',
+        'kode_poliklinik' => 'permit_empty|max_length[20]',
+        'ruangan'      => 'permit_empty|max_length[50]',
         'no_telepon'   => 'permit_empty|max_length[20]',
         'alamat'       => 'permit_empty',
         'aktif'        => 'permit_empty|in_list[0,1]',

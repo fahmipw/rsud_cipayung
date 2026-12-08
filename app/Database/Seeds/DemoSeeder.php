@@ -72,19 +72,52 @@ class DemoSeeder extends Seeder
             }
         }
 
-        // Master data dokter demo.
+        // Master data dokter demo — ditautkan ke poliklinik + ruangan
+        // supaya Ruang Dokter langsung bisa dipakai demo.
         foreach ([
-            ['kode_dokter' => 'DOK-001', 'nama_dokter' => 'dr. Ahmad Hidayat', 'spesialisasi' => 'Dokter Umum', 'no_telepon' => '0812-3456-7890', 'alamat' => 'Jl. Contoh No. 1, Jakarta Timur'],
-            ['kode_dokter' => 'DOK-002', 'nama_dokter' => 'drg. Maya Kusuma', 'spesialisasi' => 'Dokter Gigi', 'no_telepon' => '0812-3456-7891', 'alamat' => 'Jl. Contoh No. 2, Jakarta Timur'],
-            ['kode_dokter' => 'DOK-003', 'nama_dokter' => 'dr. Sari Wijaya', 'spesialisasi' => 'Dokter Anak', 'no_telepon' => '0812-3456-7892', 'alamat' => 'Jl. Contoh No. 3, Jakarta Timur'],
-            ['kode_dokter' => 'DOK-004', 'nama_dokter' => 'dr. Budi Santoso', 'spesialisasi' => 'Dokter Umum', 'no_telepon' => '0812-3456-7893', 'alamat' => 'Jl. Contoh No. 4, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-001', 'nama_dokter' => 'dr. Ahmad Hidayat', 'spesialisasi' => 'Dokter Umum', 'kode_poliklinik' => 'POL-001', 'ruangan' => 'Ruang 1', 'no_telepon' => '0812-3456-7890', 'alamat' => 'Jl. Contoh No. 1, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-002', 'nama_dokter' => 'drg. Maya Kusuma', 'spesialisasi' => 'Dokter Gigi', 'kode_poliklinik' => 'POL-002', 'ruangan' => 'Ruang 2', 'no_telepon' => '0812-3456-7891', 'alamat' => 'Jl. Contoh No. 2, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-003', 'nama_dokter' => 'dr. Sari Wijaya', 'spesialisasi' => 'Dokter Anak', 'kode_poliklinik' => 'POL-003', 'ruangan' => 'Ruang 3', 'no_telepon' => '0812-3456-7892', 'alamat' => 'Jl. Contoh No. 3, Jakarta Timur'],
+            ['kode_dokter' => 'DOK-004', 'nama_dokter' => 'dr. Budi Santoso', 'spesialisasi' => 'Dokter Umum', 'kode_poliklinik' => 'POL-001', 'ruangan' => 'Ruang 4', 'no_telepon' => '0812-3456-7893', 'alamat' => 'Jl. Contoh No. 4, Jakarta Timur'],
         ] as $dokter) {
-            if (! $this->db->table('dokter')->where('kode_dokter', $dokter['kode_dokter'])->get()->getRow()) {
+            $ada = $this->db->table('dokter')->where('kode_dokter', $dokter['kode_dokter'])->get()->getRow();
+            if (! $ada) {
                 $dokter['aktif'] = 1;
                 $dokter['created_at'] = date('Y-m-d H:i:s');
                 $dokter['updated_at'] = date('Y-m-d H:i:s');
                 $this->db->table('dokter')->insert($dokter);
+            } else {
+                // Seeder idempotent: dokter lama ikut ditautkan ke poli.
+                $this->db->table('dokter')->where('kode_dokter', $dokter['kode_dokter'])->update([
+                    'kode_poliklinik' => $dokter['kode_poliklinik'],
+                    'ruangan'         => $dokter['ruangan'],
+                ]);
             }
+        }
+
+        // Booking demo hari ini (terjadwal) supaya tombol Check-In
+        // langsung terlihat di halaman pendaftaran.
+        $hariIni = date('Y-m-d');
+        $kodeBooking = 'BKG-' . date('Ymd') . '-001';
+        if (! $this->db->table('booking')->where('kode_booking', $kodeBooking)->get()->getRow()) {
+            $this->db->table('booking')->insert([
+                'kode_booking'    => $kodeBooking,
+                'nama_pasien'     => 'Siti Rahma',
+                'nik'             => '3171010202920002',
+                'no_rm'           => 'RM-00002',
+                'tanggal_booking' => $hariIni,
+                'kode_poliklinik' => 'POL-002',
+                'nama_poliklinik' => 'Poli Gigi',
+                'jam'             => '10:00:00',
+                'tanggal_lahir'   => '1992-02-02',
+                'alamat'          => 'Jl. Contoh No. 2, Jakarta Timur',
+                'jenis_kelamin'   => 'P',
+                'keluhan'         => 'Sakit gigi sejak kemarin',
+                'no_hp'           => '0812-3456-7891',
+                'status'          => 'terjadwal',
+                'created_at'      => date('Y-m-d H:i:s'),
+                'updated_at'      => date('Y-m-d H:i:s'),
+            ]);
         }
 
         // Master data poliklinik demo (dipakai form, filter, ringkasan).

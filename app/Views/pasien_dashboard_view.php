@@ -441,6 +441,18 @@
                             <small class="text-muted d-block" style="font-size: 0.75rem;">Alamat</small>
                             <span class="fw-semibold text-dark"><?= !empty($profil['alamat']) ? esc($profil['alamat']) : '-' ?></span>
                         </div>
+                        <?php if (!empty($profil['no_hp'])): ?>
+                            <div class="mb-3 border-bottom pb-2">
+                                <small class="text-muted d-block" style="font-size: 0.75rem;">No. HP</small>
+                                <span class="fw-semibold text-dark"><?= esc($profil['no_hp']) ?></span>
+                            </div>
+                        <?php endif; ?>
+                        <?php if (!empty($profil['alergi'])): ?>
+                            <div class="mb-3 border-bottom pb-2">
+                                <small class="text-muted d-block" style="font-size: 0.75rem;">Alergi</small>
+                                <span class="fw-semibold text-danger"><?= esc($profil['alergi']) ?></span>
+                            </div>
+                        <?php endif; ?>
                         <div class="mb-3 border-bottom pb-2">
                             <small class="text-muted d-block" style="font-size: 0.75rem;">Kunjungan Terakhir</small>
                             <span class="fw-semibold text-dark">
@@ -565,6 +577,7 @@
                             $statusWarna = [
                                 'menunggu' => ['bg' => '#fef3c7', 'fg' => '#92400e', 'label' => 'Menunggu'],
                                 'dipanggil' => ['bg' => '#dbeafe', 'fg' => '#1e40af', 'label' => 'Dipanggil'],
+                                'diperiksa' => ['bg' => '#ede9fe', 'fg' => '#5b21b6', 'label' => 'Diperiksa'],
                                 'terlewat' => ['bg' => '#ffe4e6', 'fg' => '#9f1239', 'label' => 'Terlewat'],
                                 'selesai'  => ['bg' => '#d1fae5', 'fg' => '#065f46', 'label' => 'Selesai'],
                                 'batal'    => ['bg' => '#e2e8f0', 'fg' => '#475569', 'label' => 'Batal'],
@@ -588,6 +601,9 @@
                                                         <div class="text-muted mt-1"><i class="bi bi-person-badge me-1"></i>Diperiksa oleh: <?= esc($daftar['dokter_pemeriksa']) ?></div>
                                                     <?php endif; ?>
                                                 </div>
+                                            <?php endif; ?>
+                                            <?php if (!empty($daftar['diagnosis'])): ?>
+                                                <div class="small mt-2"><i class="bi bi-clipboard2-pulse me-1"></i><strong>Diagnosa:</strong> <?= esc($daftar['diagnosis']) ?></div>
                                             <?php endif; ?>
                                         </div>
                                         <div class="text-end flex-shrink-0">
@@ -641,6 +657,9 @@
                                             <div class="text-muted mt-1"><i class="bi bi-person-badge me-1"></i>Diperiksa oleh: <?= esc($periksa['dokter_pemeriksa']) ?></div>
                                         <?php endif; ?>
                                     </div>
+                                    <?php if (!empty($periksa['diagnosis'])): ?>
+                                        <div class="small mt-2"><i class="bi bi-clipboard2-pulse me-1"></i><strong>Diagnosa:</strong> <?= esc($periksa['diagnosis']) ?></div>
+                                    <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
                         <?php endif; ?>
