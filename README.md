@@ -62,11 +62,15 @@ tanpa refresh halaman.
   menunggu, selesai hari ini) dan grafik kunjungan 7 hari terakhir beserta
   rincian per poli hari ini
 - REST API JSON `/api/pasien` (CRUD), terlindungi login admin
+- **Sidebar admin:** semua menu admin (Dashboard, Pendaftaran, Riwayat,
+  Lap. Poli, Lap. Pasien, Poliklinik, Layar Antrian) ada di sidebar kiri;
+  di layar kecil sidebar disembunyikan dan dibuka lewat tombol hamburger
 
 **Pasien (portal publik — tanpa akun, tanpa login)**
-- Buka `/pasien`, masukkan NIK (16 digit) atau No. RM — lalu melihat profil,
-  riwayat kunjungannya sendiri, **dan pendaftaran & antriannya sendiri**
-  (nomor antrian, poliklinik, status, catatan pemeriksaan)
+- Buka `/pasien`, masukkan NIK saja (16 digit angka) — lalu melihat profil
+  lengkap (nama, No. RM, NIK, tanggal lahir, jenis kelamin, alamat),
+  riwayat kunjungannya sendiri (bisa difilter per bulan), **dan pendaftaran
+  & antriannya sendiri** (nomor antrian, poliklinik, status, catatan pemeriksaan)
 - **Riwayat pemeriksaan sendiri:** semua diagnosa / tindakan dari
   pemeriksaan yang sudah selesai, dalam satu daftar kronologis
 

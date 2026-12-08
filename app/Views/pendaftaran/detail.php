@@ -146,18 +146,8 @@
     </style>
 </head>
 
-<body>
-    <header class="main-header shadow-sm py-3 sticky-top no-print">
-        <div class="container d-flex justify-content-between align-items-center">
-            <a href="<?= base_url('pendaftaran') ?>"
-                class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2"
-                style="color: var(--primary-color);">
-                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Detail Pendaftaran
-            </a>
-            <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary rounded-pill px-4"><i
-                    class="bi bi-arrow-left"></i> Kembali</a>
-        </div>
-    </header>
+<body class="admin-layout">
+    <?= $this->include('partials/admin_sidebar') ?>
 
     <main class="container my-5">
         <div class="row justify-content-center">

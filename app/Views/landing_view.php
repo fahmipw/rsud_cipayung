@@ -161,12 +161,13 @@
                             <h5 class="fw-bold mb-0">Cek Pendaftaran &amp; Antrean Saya</h5>
                         </div>
                         <p class="text-muted mb-3" style="font-size: 0.9rem;">
-                            Masukkan NIK (16 digit) atau Nomor Rekam Medis (mis. RM-00001) untuk melihat
+                            Masukkan NIK Anda (16 digit angka) untuk melihat
                             nomor antrean, status pendaftaran, dan riwayat kunjungan Anda.
                         </p>
                         <form action="<?= base_url('pasien') ?>" method="get" class="d-flex flex-column flex-sm-row gap-2">
-                            <input type="text" name="q" class="form-control" placeholder="Contoh: 3171010101900001 atau RM-00001"
-                                required style="border-radius: 10px;">
+                            <input type="text" name="q" class="form-control" placeholder="Contoh: 3171010101900001"
+                                required inputmode="numeric" maxlength="16" pattern="[0-9]{16}"
+                                title="Masukkan NIK 16 digit angka" style="border-radius: 10px;">
                             <button type="submit" class="btn btn-teal px-4 text-nowrap">
                                 <i class="bi bi-search me-1"></i> Cek Pendaftaran
                             </button>

@@ -38,24 +38,8 @@
         .timeline-dot.muted { background: #94a3b8; box-shadow: 0 0 0 2px #e2e8f0; }
     </style>
 </head>
-<body>
-    <header class="main-header shadow-sm sticky-top">
-        <nav class="navbar navbar-expand-lg container py-2">
-            <a href="<?= base_url('dashboard') ?>" class="navbar-brand text-decoration-none fw-bold fs-5 d-flex align-items-center gap-2" style="color: var(--primary-color);">
-                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Riwayat Pasien
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
-                aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarMenu">
-                <div class="navbar-nav ms-auto gap-1 py-2 py-lg-0">
-                    <a href="<?= base_url('dashboard') ?>" class="btn btn-outline-secondary border-0 text-start"><i class="bi bi-people"></i> Daftar Pasien</a>
-                    <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary border-0 text-start"><i class="bi bi-person-plus"></i> Pendaftaran</a>
-                </div>
-            </div>
-        </nav>
-    </header>
+<body class="admin-layout">
+    <?= $this->include('partials/admin_sidebar') ?>
 
     <main class="container my-5">
         <?php

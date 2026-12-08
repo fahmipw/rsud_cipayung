@@ -386,45 +386,10 @@
     </style>
 </head>
 
-<body>
+<body class="admin-layout">
 
     <!-- Main Navigation Bar -->
-    <header class="main-header shadow-sm sticky-top">
-        <nav class="navbar navbar-expand-lg container py-2">
-            <a href="#" class="navbar-brand-custom text-decoration-none">
-                <div class="bg-teal text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
-                    style="width: 38px; height: 38px;">
-                    <i class="bi bi-heart-pulse"></i>
-                </div>
-                <span>Fahmi-Klinik <span class="fw-light text-muted">| Pasien</span></span>
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
-                aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarMenu">
-                <div class="navbar-nav ms-auto align-items-lg-center gap-2 py-2 py-lg-0">
-                    <span
-                        class="badge bg-teal-subtle text-teal rounded-pill px-3 py-2 text-uppercase fs-7 fw-semibold border border-teal-subtle"
-                        style="background-color: var(--primary-light); color: var(--primary-color);">
-                        <i class="bi bi-activity me-1"></i> Dashboard Pasien
-                    </span>
-                    <a href="<?= base_url('pendaftaran') ?>"
-                        class="btn btn-teal shadow-sm d-flex align-items-center gap-1 fw-medium px-3 py-2"
-                        style="border-radius: 10px; font-size: 0.85rem; transition: all 0.2s;"
-                        title="Buka Halaman Pendaftaran">
-                        <i class="bi bi-journal-medical"></i> Pendaftaran
-                    </a>
-                    <a href="<?= base_url('logout') ?>"
-                        class="btn btn-outline-danger shadow-sm d-flex align-items-center gap-1 fw-medium px-3 py-2"
-                        style="border-radius: 10px; font-size: 0.85rem; transition: all 0.2s;"
-                        title="Keluar dari Sistem">
-                        <i class="bi bi-box-arrow-right"></i> Keluar
-                    </a>
-                </div>
-            </div>
-        </nav>
-    </header>
+    <?= $this->include('partials/admin_sidebar') ?>
 
     <!-- Main Content Container -->
     <main class="container my-5 flex-grow-1">

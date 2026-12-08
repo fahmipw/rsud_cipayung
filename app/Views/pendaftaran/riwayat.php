@@ -37,20 +37,8 @@ function poliWarna($kode) {
         .custom-card { background: #ffffff; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
     </style>
 </head>
-<body>
-    <header class="main-header shadow-sm py-3 sticky-top">
-        <div class="container d-flex justify-content-between align-items-center">
-            <a href="<?= base_url('pendaftaran') ?>" class="text-decoration-none fw-bold fs-5 text-teal d-flex align-items-center gap-2" style="color: var(--primary-color);">
-                <i class="bi bi-heart-pulse bg-teal text-white p-2 rounded"></i> Fahmi-Klinik | Riwayat Kunjungan
-            </a>
-            <div class="d-flex gap-2">
-                <a href="<?= base_url('pendaftaran') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-person-plus"></i> Pendaftaran</a>
-                <a href="<?= base_url('pendaftaran/laporan') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-bar-chart"></i> Lap. Poli</a>
-                <a href="<?= base_url('pendaftaran/laporan-pasien') ?>" class="btn btn-outline-secondary border-0"><i class="bi bi-people"></i> Lap. Pasien</a>
-                <a href="<?= base_url('pendaftaran/riwayat') ?>" class="btn btn-outline-secondary border-0 active"><i class="bi bi-clock-history"></i> Riwayat</a>
-            </div>
-        </div>
-    </header>
+<body class="admin-layout">
+    <?= $this->include('partials/admin_sidebar') ?>
 
     <main class="container my-5">
         <div class="custom-card p-4">

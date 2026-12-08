@@ -300,12 +300,6 @@
                             <i class="bi bi-person-circle me-1"></i> <?= esc($pasien['nama_pasien']) ?>
                         </span>
                     <?php endif; ?>
-                    <a href="<?= base_url('layar-antrian') ?>"
-                        class="btn btn-outline-secondary shadow-sm d-flex align-items-center gap-1 fw-medium px-3 py-2"
-                        style="border-radius: 10px; font-size: 0.85rem; transition: all 0.2s;"
-                        title="Lihat layar antrian ruang tunggu">
-                        <i class="bi bi-display me-1"></i> Layar Antrian
-                    </a>
                 </div>
             </div>
         </nav>
@@ -313,7 +307,7 @@
 
     <!-- Main Content Container -->
     <main class="container my-5 flex-grow-1">
-        <!-- Pencarian pasien: NIK 16 digit atau No. RM — tanpa akun, tanpa login -->
+        <!-- Pencarian pasien: NIK 16 digit saja — tanpa akun, tanpa login -->
         <div class="row mb-4">
             <div class="col-12">
                 <div class="card custom-card">
@@ -322,18 +316,25 @@
                             <i class="bi bi-search text-teal" style="color: var(--primary-color);"></i>
                             Cek Antrean &amp; Riwayat Saya
                         </h5>
-                        <p class="text-muted mb-3" style="font-size: 0.9rem;">Masukkan NIK (16 digit) atau Nomor Rekam Medis (mis. RM-00001) untuk melihat nomor antrean, status pendaftaran, dan riwayat kunjungan Anda. Tidak perlu akun atau kata sandi.</p>
+                        <p class="text-muted mb-3" style="font-size: 0.9rem;">Masukkan NIK Anda (16 digit angka) untuk melihat nomor antrean, status pendaftaran, dan riwayat kunjungan Anda. Tidak perlu akun atau kata sandi.</p>
                         <form action="<?= base_url('pasien') ?>" method="get" class="d-flex flex-column flex-sm-row gap-2">
-                            <input type="text" name="q" class="form-control" placeholder="Contoh: 3171010101900001 atau RM-00001"
-                                value="<?= esc($q) ?>" required style="border-radius: 10px;">
+                            <input type="text" name="q" class="form-control" placeholder="Contoh: 3171010101900001"
+                                value="<?= esc($q) ?>" required inputmode="numeric" maxlength="16" pattern="[0-9]{16}"
+                                title="Masukkan NIK 16 digit angka" style="border-radius: 10px;">
                             <button type="submit" class="btn btn-teal px-4 text-nowrap">
                                 <i class="bi bi-search me-1"></i> Cek Data Saya
                             </button>
                         </form>
+                        <?php if ($nik_tidak_valid): ?>
+                            <div class="alert alert-warning mt-3 mb-0" role="alert">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Masukkan NIK 16 digit angka (contoh: 3171010101900001).
+                            </div>
+                        <?php endif; ?>
                         <?php if ($tidak_ditemukan): ?>
                             <div class="alert alert-warning mt-3 mb-0" role="alert">
                                 <i class="bi bi-exclamation-triangle me-1"></i>
-                                Data untuk <strong><?= esc($q) ?></strong> tidak ditemukan. Periksa kembali NIK / No. RM Anda, atau tanyakan ke petugas loket.
+                                Data untuk NIK <strong><?= esc($q) ?></strong> tidak ditemukan. Periksa kembali NIK Anda, atau tanyakan ke petugas loket.
                             </div>
                         <?php endif; ?>
                     </div>
@@ -403,12 +404,7 @@
                                 <?= esc($pasien['nik']) ?>
                             </div>
                         </div>
-                        <div class="text-end">
-                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fw-bold"
-                                style="font-size: 0.72rem; background-color: rgba(20, 184, 166, 0.15); color: #2dd4bf !important;">
-                                <i class="bi bi-shield-check me-1"></i> Kartu Aktif
-                            </span>
-                        </div>
+
                     </div>
                 </div>
 
@@ -421,6 +417,30 @@
                         </h5>
                     </div>
                     <div class="card-body p-4">
+                        <div class="mb-3 border-bottom pb-2">
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Nama Lengkap</small>
+                            <span class="fw-semibold text-dark"><?= esc($pasien['nama_pasien']) ?></span>
+                        </div>
+                        <div class="mb-3 border-bottom pb-2">
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Nomor Rekam Medis (RM)</small>
+                            <span class="fw-semibold text-dark"><?= esc($pasien['no_rm']) ?></span>
+                        </div>
+                        <div class="mb-3 border-bottom pb-2">
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">NIK</small>
+                            <span class="fw-semibold text-dark"><?= esc($pasien['nik']) ?></span>
+                        </div>
+                        <div class="mb-3 border-bottom pb-2">
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Tanggal Lahir</small>
+                            <span class="fw-semibold text-dark"><?= !empty($profil['tanggal_lahir']) ? date('d-m-Y', strtotime($profil['tanggal_lahir'])) : '-' ?></span>
+                        </div>
+                        <div class="mb-3 border-bottom pb-2">
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Jenis Kelamin</small>
+                            <span class="fw-semibold text-dark"><?= !empty($profil['jenis_kelamin']) ? esc(ucfirst($profil['jenis_kelamin'])) : '-' ?></span>
+                        </div>
+                        <div class="mb-3 border-bottom pb-2">
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Alamat</small>
+                            <span class="fw-semibold text-dark"><?= !empty($profil['alamat']) ? esc($profil['alamat']) : '-' ?></span>
+                        </div>
                         <div class="mb-3 border-bottom pb-2">
                             <small class="text-muted d-block" style="font-size: 0.75rem;">Kunjungan Terakhir</small>
                             <span class="fw-semibold text-dark">
@@ -462,13 +482,27 @@
                     </div>
 
                     <div class="card-body p-4">
+                        <!-- Filter riwayat kunjungan per bulan -->
+                        <form action="<?= base_url('pasien') ?>" method="get" class="d-flex flex-column flex-sm-row gap-2 mb-3">
+                            <input type="hidden" name="q" value="<?= esc($q) ?>">
+                            <input type="month" name="bulan" class="form-control" value="<?= esc($bulan) ?>"
+                                style="border-radius: 10px; max-width: 220px;">
+                            <button type="submit" class="btn btn-teal px-3 text-nowrap">
+                                <i class="bi bi-funnel me-1"></i> Filter
+                            </button>
+                            <?php if ($bulan !== ''): ?>
+                                <a href="<?= base_url('pasien?q=' . urlencode($q)) ?>" class="btn btn-outline-secondary px-3 text-nowrap" style="border-radius: 10px;">Tampilkan Semua</a>
+                            <?php endif; ?>
+                        </form>
+                        <?php if ($bulan !== '' && !empty($visits)): ?>
+                            <p class="text-muted small mb-3">Menampilkan <?= count($visits) ?> kunjungan pada bulan <?= date('F Y', strtotime($bulan . '-01')) ?>.</p>
+                        <?php endif; ?>
                         <?php if (empty($visits)): ?>
                             <!-- Empty State -->
                             <div class="empty-state">
                                 <i class="bi bi-calendar-x empty-state-icon"></i>
                                 <h6 class="empty-state-title">Belum Ada Riwayat Kunjungan</h6>
-                                <p class="empty-state-desc">Sistem tidak mendeteksi riwayat kunjungan berobat atas nama NIK
-                                    Anda. Silakan melakukan registrasi kunjungan di loket klinik.</p>
+                                <p class="empty-state-desc"><?php if ($bulan !== ''): ?>Tidak ada kunjungan pada bulan yang dipilih. Coba bulan lain atau tampilkan semua riwayat.<?php else: ?>Sistem tidak mendeteksi riwayat kunjungan berobat atas nama NIK Anda. Silakan melakukan registrasi kunjungan di loket klinik.<?php endif; ?></p>
                             </div>
                         <?php else: ?>
                             <!-- Data Table -->
