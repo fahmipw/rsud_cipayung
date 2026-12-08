@@ -175,8 +175,8 @@
                         <small class="text-muted text-uppercase fw-semibold">Nomor Antrian</small>
                         <div class="display-3 fw-bold" style="color: var(--primary-color);"><?= $pendaftaran['nomor_antrian'] ? str_pad($pendaftaran['nomor_antrian'], 3, '0', STR_PAD_LEFT) : '—' ?></div>
                         <?php
-                        $statusLabel = ['menunggu' => 'Menunggu', 'dipanggil' => 'Dipanggil', 'selesai' => 'Selesai', 'batal' => 'Batal'];
-                        $statusClass = ['menunggu' => 'bg-warning text-dark', 'dipanggil' => 'bg-primary', 'selesai' => 'bg-success', 'batal' => 'bg-secondary'];
+                        $statusLabel = ['menunggu' => 'Menunggu', 'dipanggil' => 'Dipanggil', 'terlewat' => 'Terlewat', 'selesai' => 'Selesai', 'batal' => 'Batal'];
+                        $statusClass = ['menunggu' => 'bg-warning text-dark', 'dipanggil' => 'bg-primary', 'terlewat' => 'bg-danger', 'selesai' => 'bg-success', 'batal' => 'bg-secondary'];
                         $status = $pendaftaran['status'] ?? 'menunggu';
                         ?>
                         <span class="badge <?= $statusClass[$status] ?? 'bg-secondary' ?> rounded-pill px-3 py-2"><?= $statusLabel[$status] ?? esc($status) ?></span>
@@ -244,7 +244,12 @@
                     </div>
 
                     <div class="text-center mt-5 no-print">
-                        <button onclick="window.print()" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                        <?php if (in_array($pendaftaran['status'] ?? '', ['menunggu', 'dipanggil', 'terlewat'], true)): ?>
+                            <a href="<?= base_url('pendaftaran/tiket') ?>/<?= $pendaftaran['id'] ?>" target="_blank" class="btn btn-primary rounded-pill px-4 shadow-sm me-2" style="background-color: var(--primary-color); border-color: var(--primary-color);">
+                                <i class="bi bi-printer me-2"></i> Cetak Tiket Antrean
+                            </a>
+                        <?php endif; ?>
+                        <button onclick="window.print()" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
                             <i class="bi bi-printer me-2"></i> Cetak Bukti Pendaftaran
                         </button>
                     </div>

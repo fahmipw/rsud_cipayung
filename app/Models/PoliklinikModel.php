@@ -18,7 +18,7 @@ class PoliklinikModel extends Model
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
-    protected $allowedFields    = ['kode', 'nama', 'aktif'];
+    protected $allowedFields    = ['kode', 'nama', 'durasi_rata_rata', 'aktif'];
 
     protected $useTimestamps = true;
     protected $dateFormat    = 'datetime';
@@ -26,9 +26,10 @@ class PoliklinikModel extends Model
     protected $updatedField  = 'updated_at';
 
     protected $validationRules = [
-        'kode'  => 'required|max_length[50]|is_unique[poliklinik.kode]',
-        'nama'  => 'required|max_length[100]',
-        'aktif' => 'permit_empty|in_list[0,1]',
+        'kode'             => 'required|max_length[50]|is_unique[poliklinik.kode]',
+        'nama'             => 'required|max_length[100]',
+        'durasi_rata_rata' => 'permit_empty|integer|greater_than[0]|less_than_equal_to[120]',
+        'aktif'            => 'permit_empty|in_list[0,1]',
     ];
     protected $validationMessages = [
         'kode' => [
@@ -52,10 +53,20 @@ class PoliklinikModel extends Model
     }
 
     /**
-     * Balik status aktif/nonaktif satu poliklinik.
-     * Poli yang dinonaktifkan tidak muncul di form, tapi data
-     * pendaftaran lamanya tetap tersimpan.
+     * Ubah durasi rata-rata per pasien (menit) satu poliklinik.
+     * Durasi dipakai estimasi waktu tunggu di tiket antrean.
      */
+    public function ubahDurasi(int $id, int $menit): ?array
+    {
+        $row = $this->find($id);
+        if (! $row) {
+            return null;
+        }
+        $menit = max(1, min(120, $menit));
+        $this->update($id, ['durasi_rata_rata' => $menit]);
+
+        return $this->find($id);
+    }
     public function toggleAktif(int $id): ?array
     {
         $row = $this->find($id);

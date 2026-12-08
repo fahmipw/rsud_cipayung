@@ -43,7 +43,7 @@ class DemoSeeder extends Seeder
         $registrations = [
             ['no_pendaftaran' => 'REG-20261120090001', 'nomor_antrian' => 1, 'status' => 'selesai', 'no_rm' => 'RM-00001', 'nik' => '3171010101900001', 'nama_pasien' => 'Andi Pratama', 'tanggal_lahir' => '1990-01-01', 'alamat' => 'Jl. Contoh No. 1, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-001', 'nama_poliklinik' => 'Poli Umum', 'tanggal_pendaftaran' => '2026-11-20 09:00:00', 'catatan_pemeriksaan' => 'Diagnosa: batuk ringan. Tindakan: pemeriksaan umum, resep obat batuk.', 'dokter_pemeriksa' => 'dr. Ahmad Hidayat'],
             ['no_pendaftaran' => 'REG-20261201090001', 'nomor_antrian' => 1, 'status' => 'dipanggil', 'no_rm' => 'RM-00001', 'nik' => '3171010101900001', 'nama_pasien' => 'Andi Pratama', 'tanggal_lahir' => '1990-01-01', 'alamat' => 'Jl. Contoh No. 1, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-001', 'nama_poliklinik' => 'Poli Umum', 'tanggal_pendaftaran' => '2026-12-01 09:00:00'],
-            ['no_pendaftaran' => 'REG-20261201090002', 'nomor_antrian' => 1, 'status' => 'menunggu', 'no_rm' => 'RM-00002', 'nik' => '3171010202920002', 'nama_pasien' => 'Siti Rahma',   'tanggal_lahir' => '1992-02-02', 'alamat' => 'Jl. Contoh No. 2, Jakarta Timur', 'jenis_kelamin' => 'P', 'kode_poliklinik' => 'POL-002', 'nama_poliklinik' => 'Poli Gigi',  'tanggal_pendaftaran' => '2026-12-01 09:05:00'],
+            ['no_pendaftaran' => 'REG-20261201090002', 'nomor_antrian' => 1, 'status' => 'menunggu', 'prioritas' => 1, 'no_rm' => 'RM-00002', 'nik' => '3171010202920002', 'nama_pasien' => 'Siti Rahma',   'tanggal_lahir' => '1992-02-02', 'alamat' => 'Jl. Contoh No. 2, Jakarta Timur', 'jenis_kelamin' => 'P', 'kode_poliklinik' => 'POL-002', 'nama_poliklinik' => 'Poli Gigi',  'tanggal_pendaftaran' => '2026-12-01 09:05:00'],
             ['no_pendaftaran' => 'REG-20261201090003', 'nomor_antrian' => 1, 'status' => 'selesai', 'no_rm' => 'RM-00003', 'nik' => '3171010303930003', 'nama_pasien' => 'Budi Hartono', 'tanggal_lahir' => '1993-03-03', 'alamat' => 'Jl. Contoh No. 3, Jakarta Timur', 'jenis_kelamin' => 'L', 'kode_poliklinik' => 'POL-003', 'nama_poliklinik' => 'Poli Anak',  'tanggal_pendaftaran' => '2026-12-01 09:10:00', 'catatan_pemeriksaan' => 'Diagnosa: ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk.', 'dokter_pemeriksa' => 'dr. Sari Wijaya'],
         ];
         foreach ($registrations as $row) {
@@ -90,9 +90,9 @@ class DemoSeeder extends Seeder
         // Master data poliklinik demo (dipakai form, filter, ringkasan).
         $sekarang = date('Y-m-d H:i:s');
         foreach ([
-            ['kode' => 'POL-001', 'nama' => 'Poli Umum'],
-            ['kode' => 'POL-002', 'nama' => 'Poli Gigi'],
-            ['kode' => 'POL-003', 'nama' => 'Poli Anak'],
+            ['kode' => 'POL-001', 'nama' => 'Poli Umum', 'durasi_rata_rata' => 15],
+            ['kode' => 'POL-002', 'nama' => 'Poli Gigi', 'durasi_rata_rata' => 20],
+            ['kode' => 'POL-003', 'nama' => 'Poli Anak', 'durasi_rata_rata' => 15],
         ] as $poli) {
             if (! $this->db->table('poliklinik')->where('kode', $poli['kode'])->get()->getRow()) {
                 $poli['aktif'] = 1;

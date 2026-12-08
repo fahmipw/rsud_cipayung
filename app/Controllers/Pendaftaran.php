@@ -111,17 +111,17 @@ class Pendaftaran extends ResourceController
     }
 
     /**
-     * API: Ubah status satu pendaftaran (menunggu/dipanggil/selesai/batal).
-     * Alur yang diizinkan dijaga di model; transisi tidak valid -> 422.
-     * Saat status menjadi 'selesai', field catatan_pemeriksaan (opsional)
-     * ikut disimpan.
+     * API: Ubah status satu pendaftaran (menunggu/dipanggil/terlewat/
+     * selesai/batal). Alur yang diizinkan dijaga di model; transisi
+     * tidak valid -> 422. Saat status menjadi 'selesai', field
+     * catatan_pemeriksaan (opsional) ikut disimpan.
      */
     public function updateStatus($id = null)
     {
         $input  = $this->request->getJSON(true) ?? $this->request->getPost();
         $status = $input['status'] ?? null;
 
-        if (! in_array($status, ['menunggu', 'dipanggil', 'selesai', 'batal'], true)) {
+        if (! in_array($status, ['menunggu', 'dipanggil', 'terlewat', 'selesai', 'batal'], true)) {
             return $this->failValidationErrors(['status' => 'Status tidak valid.']);
         }
 
@@ -169,6 +169,10 @@ class Pendaftaran extends ResourceController
             if (isset($input[$field])) {
                 $data[$field] = $input[$field];
             }
+        }
+        // Jalur prioritas boleh diubah selama masih menunggu.
+        if (isset($input['prioritas'])) {
+            $data['prioritas'] = ! empty($input['prioritas']) ? 1 : 0;
         }
 
         if (isset($data['kode_poliklinik'])) {
@@ -241,6 +245,47 @@ class Pendaftaran extends ResourceController
             'status'  => 200,
             'message' => 'Memanggil ulang nomor antrian ' . str_pad((string) $row['nomor_antrian'], 3, '0', STR_PAD_LEFT) . ' — ' . $row['nama_pasien'] . '.',
             'data'    => $row,
+        ]);
+    }
+
+    /**
+     * Panggil lagi pasien yang berstatus 'terlewat' di satu pendaftaran
+     * (mis. pasien tidak datang saat dipanggil pertama kali).
+     * POST /pendaftaran/panggil-terlewat/(:num)
+     */
+    public function panggilTerlewat($id = null)
+    {
+        $row = $this->model->panggilTerlewat((int) $id);
+
+        if (! $row) {
+            return $this->respond([
+                'status'  => 404,
+                'message' => 'Pendaftaran tidak ditemukan atau statusnya bukan Terlewat.',
+            ], 404);
+        }
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Memanggil lagi nomor antrian ' . str_pad((string) $row['nomor_antrian'], 3, '0', STR_PAD_LEFT) . ' — ' . $row['nama_pasien'] . '.',
+            'data'    => $row,
+        ]);
+    }
+
+    /**
+     * Tiket antrean untuk dicetak (halaman kecil, khusus print).
+     * GET /pendaftaran/tiket/(:num) — admin saja. Menampilkan nomor
+     * antrian besar, data pasien, poli, dan estimasi waktu tunggu.
+     */
+    public function tiket($id = null)
+    {
+        $data = $this->model->find($id);
+        if (! $data) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        return view('pendaftaran/tiket', [
+            'pendaftaran' => $data,
+            'estimasi'    => $this->model->estimasiTunggu((int) $id),
         ]);
     }
 
@@ -412,6 +457,11 @@ class Pendaftaran extends ResourceController
             return $this->failValidationErrors(['kode_poliklinik' => 'Poliklinik tidak ditemukan atau tidak aktif.']);
         }
         $input['nama_poliklinik'] = $poli['nama'];
+
+        // Jalur prioritas (lansia >=60 thn, ibu hamil, disabilitas):
+        // checkbox form mengirim "on" kalau dicentang, tidak ada kalau
+        // tidak — normalkan ke 1/0 sebelum disimpan.
+        $input['prioritas'] = ! empty($input['prioritas']) ? 1 : 0;
 
         // No. RM: kosong -> pakai RM lama kalau NIK sudah terdaftar,
         // baru generate kalau NIK benar-benar baru. Diisi -> pastikan

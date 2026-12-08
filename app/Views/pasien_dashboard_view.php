@@ -565,6 +565,7 @@
                             $statusWarna = [
                                 'menunggu' => ['bg' => '#fef3c7', 'fg' => '#92400e', 'label' => 'Menunggu'],
                                 'dipanggil' => ['bg' => '#dbeafe', 'fg' => '#1e40af', 'label' => 'Dipanggil'],
+                                'terlewat' => ['bg' => '#ffe4e6', 'fg' => '#9f1239', 'label' => 'Terlewat'],
                                 'selesai'  => ['bg' => '#d1fae5', 'fg' => '#065f46', 'label' => 'Selesai'],
                                 'batal'    => ['bg' => '#e2e8f0', 'fg' => '#475569', 'label' => 'Batal'],
                             ];

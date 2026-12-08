@@ -13,7 +13,7 @@ class PendaftaranModel extends Model
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
     protected $allowedFields    = [
-        'no_pendaftaran', 'nomor_antrian', 'status', 'no_rm', 'nik', 'kunjungan_id',
+        'no_pendaftaran', 'nomor_antrian', 'status', 'prioritas', 'no_rm', 'nik', 'kunjungan_id',
         'nama_pasien', 'tanggal_lahir',
         'alamat', 'jenis_kelamin', 'kode_poliklinik', 'nama_poliklinik',
         'catatan_pemeriksaan', 'dokter_pemeriksa',
@@ -29,7 +29,8 @@ class PendaftaranModel extends Model
     protected $validationRules      = [
         'no_pendaftaran'      => 'required|max_length[50]',
         'nomor_antrian'       => 'permit_empty|integer|greater_than[0]',
-        'status'              => 'required|in_list[menunggu,dipanggil,selesai,batal]',
+        'status'              => 'required|in_list[menunggu,dipanggil,terlewat,selesai,batal]',
+        'prioritas'           => 'permit_empty|in_list[0,1]',
         'no_rm'               => 'required|max_length[50]',
         'nik'                 => 'permit_empty|numeric|exact_length[16]',
         'kunjungan_id'        => 'permit_empty|integer',
@@ -183,10 +184,13 @@ class PendaftaranModel extends Model
 
     /**
      * Alur status yang diizinkan. 'selesai' bersifat terminal.
+     * 'terlewat' = pasien dipanggil tapi tidak datang: bisa dipanggil
+     * lagi ('dipanggil') atau dibatalkan — tidak bisa langsung selesai.
      */
     private const STATUS_TRANSISI = [
-        'menunggu' => ['dipanggil', 'batal'],
-        'dipanggil' => ['selesai', 'batal'],
+        'menunggu' => ['dipanggil', 'terlewat', 'batal'],
+        'dipanggil' => ['selesai', 'terlewat', 'batal'],
+        'terlewat' => ['dipanggil', 'batal'],
         'selesai'  => [],
         'batal'    => [],
     ];
@@ -224,6 +228,7 @@ class PendaftaranModel extends Model
         }
 
         return $builder->orderBy('kode_poliklinik', 'ASC')
+            ->orderBy('prioritas', 'DESC')
             ->orderBy('nomor_antrian', 'ASC')
             ->orderBy('tanggal_pendaftaran', 'ASC')
             ->findAll();
@@ -254,7 +259,7 @@ class PendaftaranModel extends Model
                 ->groupBy('status')
                 ->get()->getResultArray();
 
-            $jumlah = ['menunggu' => 0, 'dipanggil' => 0, 'selesai' => 0, 'batal' => 0];
+            $jumlah = ['menunggu' => 0, 'dipanggil' => 0, 'terlewat' => 0, 'selesai' => 0, 'batal' => 0];
             foreach ($hitung as $baris) {
                 $jumlah[$baris['status']] = (int) $baris['total'];
             }
@@ -265,14 +270,31 @@ class PendaftaranModel extends Model
                 ->orderBy('nomor_antrian', 'ASC')
                 ->first();
 
+            // Yang akan dipanggil berikutnya (prioritas dulu, lalu nomor
+            // terkecil) — dipakai kartu ringkasan supaya petugas tahu
+            // siapa giliran berikutnya tanpa membuka tabel.
+            $berikutnya = $this->where('kode_poliklinik', $poli['kode_poliklinik'])
+                ->where('DATE(tanggal_pendaftaran)', $tanggal)
+                ->where('status', 'menunggu')
+                ->where('nomor_antrian IS NOT NULL')
+                ->orderBy('prioritas', 'DESC')
+                ->orderBy('nomor_antrian', 'ASC')
+                ->first();
+
             $ringkasan[] = [
                 'kode_poliklinik'    => $poli['kode_poliklinik'],
                 'nama_poliklinik'    => $poli['nama_poliklinik'],
                 'menunggu'           => $jumlah['menunggu'],
                 'dipanggil'          => $jumlah['dipanggil'],
+                'terlewat'           => $jumlah['terlewat'],
                 'selesai'            => $jumlah['selesai'],
                 'batal'              => $jumlah['batal'],
                 'sedang_dipanggil'   => $sedang['nomor_antrian'] ?? null,
+                'berikutnya_dipanggil' => $berikutnya ? [
+                    'nomor_antrian' => (int) $berikutnya['nomor_antrian'],
+                    'nama'          => $this->namaDepan($berikutnya['nama_pasien']),
+                    'prioritas'     => (int) ($berikutnya['prioritas'] ?? 0) === 1,
+                ] : null,
                 'nomor_berikutnya'   => $this->nomorAntrianBerikutnyaTanpaKunci($poli['kode_poliklinik'], $tanggal),
             ];
         }
@@ -320,16 +342,27 @@ class PendaftaranModel extends Model
             $menunggu = [];
             $selesai  = 0;
             foreach ($rows as $row) {
-                if ($row['status'] === 'dipanggil' && $sedang === null) {
-                    $sedang = [
+                if ($row['status'] === 'dipanggil') {
+                    $calon = [
                         'nomor_antrian' => (int) $row['nomor_antrian'],
                         'nama'          => $this->namaDepan($row['nama_pasien']),
+                        'prioritas'     => (int) ($row['prioritas'] ?? 0) === 1,
                         'updated_at'    => $row['updated_at'] ?? null,
                     ];
+                    // Yang sedang dipanggil = yang TERAKHIR dipanggil
+                    // (updated_at terbaru; panggil ulang memperbarui
+                    // updated_at). Seri di detik yang sama dimenangkan
+                    // nomor terbesar, karena panggilan berjalan urut naik.
+                    if ($sedang === null
+                        || ($calon['updated_at'] ?? '') > ($sedang['updated_at'] ?? '')
+                        || (($calon['updated_at'] ?? '') === ($sedang['updated_at'] ?? '') && $calon['nomor_antrian'] > $sedang['nomor_antrian'])) {
+                        $sedang = $calon;
+                    }
                 } elseif ($row['status'] === 'menunggu' && count($menunggu) < 5) {
                     $menunggu[] = [
                         'nomor_antrian' => (int) $row['nomor_antrian'],
                         'nama'          => $this->namaDepan($row['nama_pasien']),
+                        'prioritas'     => (int) ($row['prioritas'] ?? 0) === 1,
                     ];
                 }
                 if ($row['status'] === 'selesai') {
@@ -347,7 +380,7 @@ class PendaftaranModel extends Model
             $daftar[] = [
                 'kode_poliklinik'  => $poli['kode_poliklinik'],
                 'nama_poliklinik'  => $poli['nama_poliklinik'],
-                'sedang_dipanggil' => $sedang ? ['nomor_antrian' => $sedang['nomor_antrian'], 'nama' => $sedang['nama']] : null,
+                'sedang_dipanggil' => $sedang ? ['nomor_antrian' => $sedang['nomor_antrian'], 'nama' => $sedang['nama'], 'prioritas' => $sedang['prioritas']] : null,
                 'menunggu'         => $menunggu,
                 'jumlah_menunggu'  => count(array_filter($rows, static fn ($r) => $r['status'] === 'menunggu')),
                 'jumlah_selesai'   => $selesai,
@@ -383,9 +416,10 @@ class PendaftaranModel extends Model
     }
 
     /**
-     * Panggil pasien berikutnya: 'menunggu' dengan nomor terkecil untuk
-     * poli + tanggal itu menjadi 'dipanggil'. Kembalikan barisnya, atau
-     * null kalau tidak ada lagi yang menunggu.
+     * Panggil pasien berikutnya: 'menunggu' untuk poli + tanggal itu.
+     * Jalur prioritas dipanggil lebih dulu, baru nomor antrian terkecil
+     * di dalam masing-masing kelompok. Kembalikan barisnya, atau null
+     * kalau tidak ada lagi yang menunggu.
      */
     public function panggilBerikutnya(string $kodePoli, string $tanggal): ?array
     {
@@ -393,6 +427,7 @@ class PendaftaranModel extends Model
             ->where('DATE(tanggal_pendaftaran)', $tanggal)
             ->where('status', 'menunggu')
             ->where('nomor_antrian IS NOT NULL')
+            ->orderBy('prioritas', 'DESC')
             ->orderBy('nomor_antrian', 'ASC')
             ->first();
 
@@ -403,6 +438,70 @@ class PendaftaranModel extends Model
         $this->update($row['id'], ['status' => 'dipanggil']);
 
         return $this->find($row['id']);
+    }
+
+    /**
+     * Panggil lagi pasien yang berstatus 'terlewat': status kembali
+     * menjadi 'dipanggil' dan updated_at diperbarui supaya layar
+     * antrian menampilkannya lagi (berkedip + berbunyi + bersuara).
+     * Kembalikan barisnya, atau null kalau statusnya bukan terlewat.
+     */
+    public function panggilTerlewat(int $id): ?array
+    {
+        $row = $this->find($id);
+        if (! $row || ($row['status'] ?? '') !== 'terlewat') {
+            return null;
+        }
+
+        $this->update($id, ['status' => 'dipanggil', 'updated_at' => date('Y-m-d H:i:s')]);
+
+        return $this->find($id);
+    }
+
+    /**
+     * Estimasi waktu tunggu satu pendaftaran (untuk tiket antrean):
+     * jumlah pasien yang antre di depannya (dalam urutan panggil:
+     * prioritas dulu, lalu nomor) dikali durasi rata-rata per pasien
+     * di poliklinik itu. Pasien yang sedang dipanggil: 0 menit.
+     * Selesai/batal: null (tidak ada estimasi).
+     */
+    public function estimasiTunggu(int $id): ?array
+    {
+        $row = $this->find($id);
+        if (! $row) {
+            return null;
+        }
+        if (($row['status'] ?? '') !== 'menunggu') {
+            return ($row['status'] ?? '') === 'dipanggil'
+                ? ['di_depan' => 0, 'menit' => 0, 'durasi_per_pasien' => 0]
+                : null;
+        }
+
+        $poli = $this->db->table('poliklinik')->where('kode', $row['kode_poliklinik'])->get()->getRowArray();
+        $durasi = (int) ($poli['durasi_rata_rata'] ?? 15);
+        if ($durasi < 1) {
+            $durasi = 15;
+        }
+
+        $tanggal = substr($row['tanggal_pendaftaran'], 0, 10);
+        $diDepan = (int) $this->db->table($this->table)
+            ->where('kode_poliklinik', $row['kode_poliklinik'])
+            ->where('DATE(tanggal_pendaftaran)', $tanggal)
+            ->where('status', 'menunggu')
+            ->groupStart()
+                ->where('prioritas >', (int) ($row['prioritas'] ?? 0))
+                ->orGroupStart()
+                    ->where('prioritas', (int) ($row['prioritas'] ?? 0))
+                    ->where('nomor_antrian <', (int) $row['nomor_antrian'])
+                ->groupEnd()
+            ->groupEnd()
+            ->countAllResults();
+
+        return [
+            'di_depan'          => $diDepan,
+            'menit'             => $diDepan * $durasi,
+            'durasi_per_pasien' => $durasi,
+        ];
     }
 
     /**

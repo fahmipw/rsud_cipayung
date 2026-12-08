@@ -139,8 +139,11 @@
                 <div class="fw-bold fs-5 lh-1" id="jam">--:--:--</div>
                 <small class="text-muted" id="tanggal">Memuat tanggal...</small>
             </div>
-            <button type="button" class="btn btn-layar" id="btnSuara" title="Bunyi saat nomor baru dipanggil">
+            <button type="button" class="btn btn-layar" id="btnSuara" title="Bunyi dan suara saat nomor baru dipanggil">
                 <i class="bi bi-volume-mute"></i> Suara: Mati
+            </button>
+            <button type="button" class="btn btn-layar" id="btnUlangiSuara" title="Ulangi panggilan suara terakhir">
+                <i class="bi bi-megaphone"></i> Ulangi Panggilan
             </button>
             <button type="button" class="btn btn-layar" id="btnLayarPenuh" title="Tampilkan layar penuh">
                 <i class="bi bi-arrows-fullscreen"></i> Layar Penuh
@@ -154,6 +157,9 @@
             <div class="hero-label fw-bold">SEDANG DIPANGGIL</div>
             <div class="hero-nomor" id="heroNomor">&mdash;</div>
             <div class="hero-nama" id="heroNama">Belum ada nomor yang dipanggil</div>
+            <div class="mt-2" id="heroPrioritas" style="display: none;">
+                <span class="badge rounded-pill px-3 py-2" style="border: 1px solid #0f172a; color: #0f172a; background: #ffffff;">JALUR PRIORITAS</span>
+            </div>
             <div class="text-muted fs-5" id="heroPoli">Silakan menunggu — nomor akan muncul di sini saat dipanggil petugas.</div>
         </section>
 
@@ -179,14 +185,17 @@
         let suaraAktif = false;
         let audioCtx = null;
         let nomorTerakhir = null;
+        let panggilanTerakhir = null;
 
         const heroCard = document.getElementById('heroCard');
         const heroNomor = document.getElementById('heroNomor');
         const heroNama = document.getElementById('heroNama');
         const heroPoli = document.getElementById('heroPoli');
+        const heroPrioritas = document.getElementById('heroPrioritas');
         const poliGrid = document.getElementById('poliGrid');
         const terakhirUpdate = document.getElementById('terakhirUpdate');
         const btnSuara = document.getElementById('btnSuara');
+        const btnUlangiSuara = document.getElementById('btnUlangiSuara');
 
         // Jam + tanggal berjalan
         function tickJam() {
@@ -221,17 +230,51 @@
         }
 
         btnSuara.addEventListener('click', () => {
-            suaraAktif = !suaraAktif;
             if (suaraAktif) {
-                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                btnSuara.classList.add('aktif');
-                btnSuara.innerHTML = '<i class="bi bi-volume-up"></i> Suara: Nyala';
-                bunyiPanggilan();
+                matikanSuara();
             } else {
-                btnSuara.classList.remove('aktif');
-                btnSuara.innerHTML = '<i class="bi bi-volume-mute"></i> Suara: Mati';
+                aktifkanSuara();
+                bunyiPanggilan();
             }
+        });
+
+        function aktifkanSuara() {
+            suaraAktif = true;
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            btnSuara.classList.add('aktif');
+            btnSuara.innerHTML = '<i class="bi bi-volume-up"></i> Suara: Nyala';
+        }
+
+        function matikanSuara() {
+            suaraAktif = false;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            btnSuara.classList.remove('aktif');
+            btnSuara.innerHTML = '<i class="bi bi-volume-mute"></i> Suara: Mati';
+        }
+
+        // Panggilan suara (Text-to-Speech Bahasa Indonesia): setelah bunyi
+        // dua nada, sebutkan nomor + nama depan + poli tujuan. Nama yang
+        // diucapkan hanya nama depan, sama seperti yang tampil di layar.
+        function umumkanSuara(nomor, nama, poliNama) {
+            if (!suaraAktif || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const teks = 'Nomor antrean ' + nomor + ', atas nama ' + nama + ', silakan menuju ke ' + poliNama + '.';
+            const ucap = new SpeechSynthesisUtterance(teks);
+            ucap.lang = 'id-ID';
+            ucap.rate = 0.95;
+            window.speechSynthesis.speak(ucap);
+        }
+
+        // Ulangi panggilan terakhir (bunyi + suara). Kalau suara masih
+        // mati, tombol ini sekaligus menyalakannya — karena menekan tombol
+        // ini memang berarti petugas/pasien ingin mendengar panggilan.
+        btnUlangiSuara.addEventListener('click', () => {
+            if (!panggilanTerakhir) return;
+            if (!suaraAktif) aktifkanSuara();
+            bunyiPanggilan();
+            const p = panggilanTerakhir;
+            setTimeout(() => umumkanSuara(p.nomor, p.nama, p.poli), 1100);
         });
 
         document.getElementById('btnLayarPenuh').addEventListener('click', () => {
@@ -260,16 +303,25 @@
                 heroNomor.textContent = String(terakhir.nomor_antrian).padStart(3, '0');
                 heroNama.textContent = terakhir.nama;
                 heroPoli.textContent = 'Silakan menuju ' + terakhir.nama_poliklinik + '.';
+                heroPrioritas.style.display = terakhir.prioritas ? 'block' : 'none';
+                panggilanTerakhir = {
+                    nomor: String(terakhir.nomor_antrian).padStart(3, '0'),
+                    nama: terakhir.nama,
+                    poli: terakhir.nama_poliklinik
+                };
                 if (nomorTerakhir !== null && kodeBaru !== nomorTerakhir) {
                     heroCard.classList.remove('flash');
                     void heroCard.offsetWidth; // restart animasi
                     heroCard.classList.add('flash');
                     bunyiPanggilan();
+                    const p = panggilanTerakhir;
+                    setTimeout(() => umumkanSuara(p.nomor, p.nama, p.poli), 1100);
                 }
             } else {
                 heroNomor.textContent = '—';
                 heroNama.textContent = 'Belum ada nomor yang dipanggil';
                 heroPoli.textContent = 'Silakan menunggu — nomor akan muncul di sini saat dipanggil petugas.';
+                heroPrioritas.style.display = 'none';
             }
             nomorTerakhir = kodeBaru;
 
@@ -293,15 +345,28 @@
                 const sedang = el('div', 'poli-sedang mb-1',
                     poli.sedang_dipanggil ? String(poli.sedang_dipanggil.nomor_antrian).padStart(3, '0') : '—');
                 card.appendChild(sedang);
-                card.appendChild(el('div', 'fs-5 mb-3',
-                    poli.sedang_dipanggil ? poli.sedang_dipanggil.nama : 'Belum ada yang dipanggil'));
+                const sedangNama = el('div', 'fs-5 mb-3',
+                    poli.sedang_dipanggil ? poli.sedang_dipanggil.nama : 'Belum ada yang dipanggil');
+                if (poli.sedang_dipanggil && poli.sedang_dipanggil.prioritas) {
+                    const prio = el('span', '', 'PRIORITAS');
+                    prio.style.cssText = 'font-size: 0.65rem; letter-spacing: 0.1em; border: 1px solid #0f172a; border-radius: 999px; padding: 2px 8px; font-weight: 700; vertical-align: middle; margin-left: 8px;';
+                    sedangNama.appendChild(prio);
+                }
+                card.appendChild(sedangNama);
 
                 card.appendChild(el('div', 'text-muted small mb-2', 'BERIKUTNYA'));
                 if (poli.menunggu && poli.menunggu.length > 0) {
                     poli.menunggu.forEach((item) => {
                         const chip = el('div', 'antrian-chip d-flex justify-content-between align-items-center mb-2');
                         chip.appendChild(el('span', 'nomor', String(item.nomor_antrian).padStart(3, '0')));
-                        chip.appendChild(el('span', 'fs-5', item.nama));
+                        const kanan = el('div', 'd-flex align-items-center gap-2');
+                        kanan.appendChild(el('span', 'fs-5', item.nama));
+                        if (item.prioritas) {
+                            const prio = el('span', '', 'PRIORITAS');
+                            prio.style.cssText = 'font-size: 0.65rem; letter-spacing: 0.1em; border: 1px solid #0f172a; border-radius: 999px; padding: 2px 8px; font-weight: 700;';
+                            kanan.appendChild(prio);
+                        }
+                        chip.appendChild(kanan);
                         card.appendChild(chip);
                     });
                 } else {

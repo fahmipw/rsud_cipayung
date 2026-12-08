@@ -68,6 +68,11 @@
             color: #1e40af;
         }
 
+        .badge-status-terlewat {
+            background-color: #ffe4e6;
+            color: #9f1239;
+        }
+
         .badge-status-selesai {
             background-color: #d1fae5;
             color: #065f46;
@@ -158,6 +163,13 @@
                             <input type="date" class="form-control" name="tanggal_pendaftaran" id="inputTanggal" required>
                             <div class="form-text">Nomor antrian dihitung per poliklinik per tanggal ini.</div>
                         </div>
+                        <div class="mb-3">
+                            <div class="form-check border rounded-3 p-3" style="background-color: #fffbeb; border-color: #fde68a !important;">
+                                <input class="form-check-input" type="checkbox" name="prioritas" value="1" id="inputPrioritas">
+                                <label class="form-check-label fw-semibold" for="inputPrioritas">Jalur Prioritas</label>
+                                <div class="form-text">Centang untuk lansia (≥60 thn), ibu hamil, atau disabilitas. Pasien prioritas dipanggil lebih dulu dari pasien reguler.</div>
+                            </div>
+                        </div>
                         <button type="submit" class="btn btn-teal w-100 py-2 fw-semibold shadow-sm">Daftarkan
                             Pasien</button>
                     </form>
@@ -188,6 +200,7 @@
                                 <option value="">Semua Status</option>
                                 <option value="menunggu">Menunggu</option>
                                 <option value="dipanggil">Dipanggil</option>
+                                <option value="terlewat">Terlewat</option>
                                 <option value="selesai">Selesai</option>
                                 <option value="batal">Batal</option>
                             </select>
@@ -256,6 +269,12 @@
                         <div class="mb-3">
                             <label class="form-label text-muted small">Tanggal Pendaftaran *</label>
                             <input type="date" class="form-control" id="editTanggal" required>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="editPrioritas" value="1">
+                                <label class="form-check-label" for="editPrioritas">Jalur Prioritas (lansia, ibu hamil, disabilitas)</label>
+                            </div>
                         </div>
                     </form>
                     <div class="alert alert-info py-2 px-3 mb-0 small">No. RM dan NIK tidak bisa diubah di sini. Kalau pasiennya salah, batalkan pendaftaran ini lalu daftarkan ulang.</div>
@@ -397,16 +416,16 @@
                 let result = await res.json();
                 if (res.ok) {
                     const nomor = String(result.data.nomor_antrian).padStart(3, '0');
-                    const detailUrl = '<?= base_url("pendaftaran/detail") ?>/' + result.data.id;
+                    const tiketUrl = '<?= base_url("pendaftaran/tiket") ?>/' + result.data.id;
                     Swal.fire({
                         title: 'Pendaftaran Berhasil',
                         html: 'Nomor antrian <b style="font-size:1.8rem">' + nomor + '</b><br>' + escapeHtml(result.data.nama_poliklinik) + '<br><span class="small text-muted">No. RM: ' + escapeHtml(result.data.no_rm) + '</span>',
                         icon: 'success',
                         showCancelButton: true,
-                        confirmButtonText: 'Cetak Bukti',
+                        confirmButtonText: 'Cetak Tiket',
                         cancelButtonText: 'Tutup'
                     }).then((r) => {
-                        if (r.isConfirmed) window.open(detailUrl, '_blank');
+                        if (r.isConfirmed) window.open(tiketUrl, '_blank');
                     });
                     e.target.reset();
                     document.getElementById('inputTanggal').valueAsDate = new Date();
@@ -422,7 +441,7 @@
         });
 
         // Label dan warna badge untuk tiap status pendaftaran.
-        const STATUS_LABEL = { menunggu: 'Menunggu', dipanggil: 'Dipanggil', selesai: 'Selesai', batal: 'Batal' };
+        const STATUS_LABEL = { menunggu: 'Menunggu', dipanggil: 'Dipanggil', terlewat: 'Terlewat', selesai: 'Selesai', batal: 'Batal' };
         // Warna badge per poliklinik: tiap poli beda warna, stabil per kode.
         // POL-001 -> teal, POL-002 -> biru, POL-003 -> kuning, dst (berulang tiap 6).
         const POLI_WARNA = [
@@ -456,15 +475,45 @@
 
         function tombolAksi(item) {
             let html = '<a href="<?= base_url("pendaftaran/detail") ?>/' + item.id + '" class="btn btn-sm btn-outline-primary rounded-pill px-3">Detail</a> ';
+            const tiketBtn = '<button class="btn btn-sm btn-outline-dark rounded-pill px-3" title="Cetak tiket antrean" onclick="cetakTiket(' + item.id + ')"><i class="bi bi-printer"></i> Tiket</button> ';
             if (item.status === 'menunggu') {
                 html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="bukaEdit(' + item.id + ')">Edit</button> ';
                 html += '<button class="btn btn-sm btn-teal rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'dipanggil\')">Panggil</button> ';
-                html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button>';
+                html += '<button class="btn btn-sm btn-outline-warning rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'terlewat\')">Terlewat</button> ';
+                html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button> ';
+                html += tiketBtn;
             } else if (item.status === 'dipanggil') {
                 html += '<button class="btn btn-sm btn-success rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'selesai\')">Selesai</button> ';
-                html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button>';
+                html += '<button class="btn btn-sm btn-outline-warning rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'terlewat\')">Terlewat</button> ';
+                html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button> ';
+                html += tiketBtn;
+            } else if (item.status === 'terlewat') {
+                html += '<button class="btn btn-sm btn-teal rounded-pill px-3" onclick="panggilTerlewat(' + item.id + ')">Panggil Lagi</button> ';
+                html += '<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="ubahStatus(' + item.id + ', \'batal\')">Batal</button> ';
+                html += tiketBtn;
             }
             return html;
+        }
+
+        function cetakTiket(id) {
+            window.open('<?= base_url("pendaftaran/tiket") ?>/' + id, '_blank');
+        }
+
+        async function panggilTerlewat(id) {
+            try {
+                let res = await fetch('<?= base_url("pendaftaran/panggil-terlewat") ?>/' + id, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': CSRF_TOKEN }
+                });
+                let result = await res.json();
+                Swal.fire(res.ok ? 'Memanggil Lagi' : 'Info', result.message, res.ok ? 'success' : 'info');
+                if (res.ok) {
+                    loadData();
+                    loadRingkasan();
+                }
+            } catch (e) {
+                Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+            }
         }
 
         async function ubahStatus(id, status) {
@@ -534,6 +583,7 @@
                     document.getElementById('editJk').value = item.jenis_kelamin || 'L';
                     document.getElementById('editPoli').value = item.kode_poliklinik;
                     document.getElementById('editTanggal').value = (item.tanggal_pendaftaran || '').substring(0, 10);
+                    document.getElementById('editPrioritas').checked = (item.prioritas == 1);
                     if (!modalEdit) modalEdit = new bootstrap.Modal(document.getElementById('modalEdit'));
                     modalEdit.show();
                 });
@@ -547,7 +597,8 @@
                 alamat: document.getElementById('editAlamat').value,
                 jenis_kelamin: document.getElementById('editJk').value,
                 kode_poliklinik: document.getElementById('editPoli').value,
-                tanggal_pendaftaran: document.getElementById('editTanggal').value
+                tanggal_pendaftaran: document.getElementById('editTanggal').value,
+                prioritas: document.getElementById('editPrioritas').checked ? 1 : 0
             };
             try {
                 let res = await fetch('<?= base_url("pendaftaran/update") ?>/' + id, {
@@ -616,6 +667,9 @@
             } else {
                 result.data.forEach(poli => {
                     const sedang = poli.sedang_dipanggil ? String(poli.sedang_dipanggil).padStart(3, '0') : '—';
+                    const berikut = poli.berikutnya_dipanggil
+                        ? 'Giliran berikutnya: <b>' + String(poli.berikutnya_dipanggil.nomor_antrian).padStart(3, '0') + ' — ' + escapeHtml(poli.berikutnya_dipanggil.nama) + '</b>' + (poli.berikutnya_dipanggil.prioritas ? ' <span class="badge rounded-pill" style="background-color: #fef3c7; color: #92400e;">Prioritas</span>' : '')
+                        : 'Tidak ada yang menunggu.';
                     html += `
                         <div class="col-md-4">
                             <div class="custom-card p-3 h-100">
@@ -632,9 +686,11 @@
                                 </div>
                                 <div class="small mt-2">
                                     <span class="badge badge-status-menunggu rounded-pill">Menunggu: ${poli.menunggu}</span>
+                                    <span class="badge badge-status-terlewat rounded-pill">Terlewat: ${poli.terlewat || 0}</span>
                                     <span class="badge badge-status-selesai rounded-pill">Selesai: ${poli.selesai}</span>
                                     <span class="badge bg-light text-dark border rounded-pill">Berikutnya: ${String(poli.nomor_berikutnya).padStart(3, '0')}</span>
                                 </div>
+                                <div class="small text-muted mt-2">${berikut}</div>
                             </div>
                         </div>
                     `;
@@ -657,9 +713,12 @@
                 html = '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada pendaftaran.</td></tr>';
             } else {
                 result.data.forEach(item => {
+                    const prioritasBadge = (item.prioritas == 1)
+                        ? ' <span class="badge rounded-pill" style="background-color: #fef3c7; color: #92400e;">Prioritas</span>'
+                        : '';
                     html += `
                         <tr>
-                            <td><span class="antrian-number">${nomorAntrian(item)}</span></td>
+                            <td><span class="antrian-number">${nomorAntrian(item)}</span>${prioritasBadge}</td>
                             <td><span class="badge bg-light text-dark border">${escapeHtml(item.no_pendaftaran)}</span></td>
                             <td>
                                 <div class="fw-semibold">${escapeHtml(item.nama_pasien)}</div>

@@ -24,10 +24,27 @@ tanpa refresh halaman.
   pendaftaran, dan bukti pendaftaran menampilkan nomor antrian besar beserta
   statusnya. Kalau pasien kelewat saat dipanggil, tombol **Panggil Ulang**
   memanggil lagi nomor yang sama tanpa mengubah urutan antrian
+- **Tiket antrean cetak:** setiap pendaftaran bisa dicetak tiketnya (dari
+  tombol **Tiket** di tabel, dari halaman detail, atau langsung setelah
+  berhasil mendaftar) — nomor besar, nama, No. RM, poli, waktu daftar, dan
+  estimasi waktu tunggu (± menit dan jumlah antrean di depan, dihitung dari
+  durasi rata-rata per pasien di poliklinik itu)
+- **Jalur prioritas:** pendaftaran bisa dicentang sebagai prioritas (lansia
+  ≥60 thn, ibu hamil, disabilitas) — pasien prioritas dipanggil lebih dulu
+  dari pasien reguler di poliklinik yang sama, dan ditandai badge
+  "Prioritas" di tabel pendaftaran, kartu ringkasan, dan layar antrean
+- **Status Terlewat:** pasien yang dipanggil tapi tidak datang bisa ditandai
+  **Terlewat** (dari status Menunggu atau Dipanggil), lalu dipanggil lagi
+  lewat tombol **Panggil Lagi** — tanpa kehilangan tempatnya di antrean.
+  Terlewat tidak bisa langsung Selesai; pilihannya hanya Panggil Lagi atau
+  Batal
 - **Layar antrian ruang tunggu:** halaman publik `/layar-antrian` untuk TV /
   monitor — nomor yang sedang dipanggil ditampilkan besar, lengkap dengan
   daftar tunggu per poliklinik; diperbarui otomatis tiap 5 detik, tanpa perlu
-  login, dengan tombol layar penuh dan bunyi panggilan (opsional)
+  login, dengan tombol layar penuh dan bunyi panggilan (opsional). Kalau
+  suara dinyalakan, panggilan juga **diucapkan** (Text-to-Speech Bahasa
+  Indonesia: "Nomor antrean ..., atas nama ..., silakan menuju ke ..."),
+  dan tombol **Ulangi Panggilan** mengulang bunyi + suara panggilan terakhir
 - **Pendaftaran terhubung ke data pasien:** form pendaftaran bisa mencari
   pasien yang sudah terdaftar (nama / No. RM / NIK) dan mengisi otomatis —
   tidak perlu ketik ulang dan tidak ada lagi data ganda. Pasien baru boleh
@@ -48,8 +65,10 @@ tanpa refresh halaman.
   pasien, dan export CSV
 - **Master data poliklinik:** daftar poli (Poli Umum, Poli Gigi, Poli Anak)
   disimpan di tabel `poliklinik` dan dikelola dari halaman **Poliklinik**
-  (tambah poli, aktif/nonaktif) — form pendaftaran, filter, ringkasan
-  antrian, dan laporan semuanya membaca dari satu sumber yang sama
+  (tambah poli, aktif/nonaktif, atur **durasi rata-rata per pasien** dalam
+  menit — dipakai estimasi waktu tunggu di tiket antrean) — form pendaftaran,
+  filter, ringkasan antrian, dan laporan semuanya membaca dari satu sumber
+  yang sama
 - Laporan per poliklinik dan laporan per pasien (filter rentang tanggal)
 - **Export laporan ke CSV:** kedua halaman laporan punya tombol Export CSV —
   filenya mengikuti filter yang sedang aktif dan langsung terbuka rapi di

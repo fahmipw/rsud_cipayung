@@ -173,7 +173,7 @@ class Pasien extends ResourceController
             ->select('status, COUNT(id) AS total')
             ->where('DATE(tanggal_pendaftaran)', $hariIni)
             ->groupBy('status')->get()->getResultArray();
-        $jumlahStatus = ['menunggu' => 0, 'dipanggil' => 0, 'selesai' => 0, 'batal' => 0];
+        $jumlahStatus = ['menunggu' => 0, 'dipanggil' => 0, 'terlewat' => 0, 'selesai' => 0, 'batal' => 0];
         foreach ($perStatus as $baris) {
             if (isset($jumlahStatus[$baris['status']])) {
                 $jumlahStatus[$baris['status']] = (int) $baris['total'];

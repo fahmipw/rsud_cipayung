@@ -93,7 +93,8 @@ CREATE TABLE `pendaftaran` (
   `id` int UNSIGNED NOT NULL,
   `no_pendaftaran` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
   `nomor_antrian` int UNSIGNED DEFAULT NULL,
-  `status` enum('menunggu','dipanggil','selesai','batal') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'menunggu',
+  `status` enum('menunggu','dipanggil','terlewat','selesai','batal') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'menunggu',
+  `prioritas` tinyint(1) NOT NULL DEFAULT '0',
   `no_rm` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
   `nik` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `kunjungan_id` int UNSIGNED DEFAULT NULL,
@@ -114,11 +115,11 @@ CREATE TABLE `pendaftaran` (
 -- Dumping data for table `pendaftaran`
 --
 
-INSERT INTO `pendaftaran` (`id`, `no_pendaftaran`, `nomor_antrian`, `status`, `no_rm`, `nik`, `kunjungan_id`, `nama_pasien`, `tanggal_lahir`, `alamat`, `jenis_kelamin`, `kode_poliklinik`, `nama_poliklinik`, `catatan_pemeriksaan`, `dokter_pemeriksa`, `tanggal_pendaftaran`, `created_at`, `updated_at`) VALUES
-(1, 'REG-20261201090001', 1, 'dipanggil', 'RM-00001', '3171010101900001', 2, 'Andi Pratama', '1990-01-01', 'Jl. Contoh No. 1, Jakarta Timur', 'L', 'POL-001', 'Poli Umum', NULL, NULL, '2026-12-01 09:00:00', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
-(2, 'REG-20261201090002', 1, 'menunggu', 'RM-00002', '3171010202920002', 7, 'Siti Rahma', '1992-02-02', 'Jl. Contoh No. 2, Jakarta Timur', 'P', 'POL-002', 'Poli Gigi', NULL, NULL, '2026-12-01 09:05:00', '2026-12-01 09:05:00', '2026-12-01 09:05:00'),
-(3, 'REG-20261201090003', 1, 'selesai', 'RM-00003', '3171010303930003', 8, 'Budi Hartono', '1993-03-03', 'Jl. Contoh No. 3, Jakarta Timur', 'L', 'POL-003', 'Poli Anak', 'Diagnosa: ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk.', 'dr. Sari Wijaya', '2026-12-01 09:10:00', '2026-12-01 09:10:00', '2026-12-01 09:10:00'),
-(4, 'REG-20261120090001', 1, 'selesai', 'RM-00001', '3171010101900001', 1, 'Andi Pratama', '1990-01-01', 'Jl. Contoh No. 1, Jakarta Timur', 'L', 'POL-001', 'Poli Umum', 'Diagnosa: batuk ringan. Tindakan: pemeriksaan umum, resep obat batuk.', 'dr. Ahmad Hidayat', '2026-11-20 09:00:00', '2026-11-20 09:00:00', '2026-11-20 09:00:00');
+INSERT INTO `pendaftaran` (`id`, `no_pendaftaran`, `nomor_antrian`, `status`, `prioritas`, `no_rm`, `nik`, `kunjungan_id`, `nama_pasien`, `tanggal_lahir`, `alamat`, `jenis_kelamin`, `kode_poliklinik`, `nama_poliklinik`, `catatan_pemeriksaan`, `dokter_pemeriksa`, `tanggal_pendaftaran`, `created_at`, `updated_at`) VALUES
+(1, 'REG-20261201090001', 1, 'dipanggil', 0, 'RM-00001', '3171010101900001', 2, 'Andi Pratama', '1990-01-01', 'Jl. Contoh No. 1, Jakarta Timur', 'L', 'POL-001', 'Poli Umum', NULL, NULL, '2026-12-01 09:00:00', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+(2, 'REG-20261201090002', 1, 'menunggu', 1, 'RM-00002', '3171010202920002', 7, 'Siti Rahma', '1992-02-02', 'Jl. Contoh No. 2, Jakarta Timur', 'P', 'POL-002', 'Poli Gigi', NULL, NULL, '2026-12-01 09:05:00', '2026-12-01 09:05:00', '2026-12-01 09:05:00'),
+(3, 'REG-20261201090003', 1, 'selesai', 0, 'RM-00003', '3171010303930003', 8, 'Budi Hartono', '1993-03-03', 'Jl. Contoh No. 3, Jakarta Timur', 'L', 'POL-003', 'Poli Anak', 'Diagnosa: ISPA ringan. Tindakan: pemeriksaan umum, resep obat batuk.', 'dr. Sari Wijaya', '2026-12-01 09:10:00', '2026-12-01 09:10:00', '2026-12-01 09:10:00'),
+(4, 'REG-20261120090001', 1, 'selesai', 0, 'RM-00001', '3171010101900001', 1, 'Andi Pratama', '1990-01-01', 'Jl. Contoh No. 1, Jakarta Timur', 'L', 'POL-001', 'Poli Umum', 'Diagnosa: batuk ringan. Tindakan: pemeriksaan umum, resep obat batuk.', 'dr. Ahmad Hidayat', '2026-11-20 09:00:00', '2026-11-20 09:00:00', '2026-11-20 09:00:00');
 
 -- --------------------------------------------------------
 
@@ -130,6 +131,7 @@ CREATE TABLE `poliklinik` (
   `id` int UNSIGNED NOT NULL,
   `kode` varchar(50) NOT NULL,
   `nama` varchar(100) NOT NULL,
+  `durasi_rata_rata` int NOT NULL DEFAULT '15',
   `aktif` tinyint(1) NOT NULL DEFAULT '1',
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL
@@ -139,10 +141,10 @@ CREATE TABLE `poliklinik` (
 -- Dumping data for table `poliklinik`
 --
 
-INSERT INTO `poliklinik` (`id`, `kode`, `nama`, `aktif`, `created_at`, `updated_at`) VALUES
-(1, 'POL-001', 'Poli Umum', 1, '2026-12-02 00:00:00', '2026-12-02 00:00:00'),
-(2, 'POL-002', 'Poli Gigi', 1, '2026-12-02 00:00:00', '2026-12-02 00:00:00'),
-(3, 'POL-003', 'Poli Anak', 1, '2026-12-02 00:00:00', '2026-12-02 00:00:00');
+INSERT INTO `poliklinik` (`id`, `kode`, `nama`, `durasi_rata_rata`, `aktif`, `created_at`, `updated_at`) VALUES
+(1, 'POL-001', 'Poli Umum', 15, 1, '2026-12-02 00:00:00', '2026-12-02 00:00:00'),
+(2, 'POL-002', 'Poli Gigi', 20, 1, '2026-12-02 00:00:00', '2026-12-02 00:00:00'),
+(3, 'POL-003', 'Poli Anak', 15, 1, '2026-12-02 00:00:00', '2026-12-02 00:00:00');
 
 --
 -- Table structure for table `dokter`

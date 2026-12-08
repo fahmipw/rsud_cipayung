@@ -38,6 +38,8 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('pendaftaran/update/(:num)', 'Pendaftaran::update/$1');
     $routes->post('pendaftaran/panggil-berikutnya/(:segment)', 'Pendaftaran::panggilBerikutnya/$1');
     $routes->post('pendaftaran/panggil-ulang/(:segment)', 'Pendaftaran::panggilUlang/$1');
+    $routes->post('pendaftaran/panggil-terlewat/(:num)', 'Pendaftaran::panggilTerlewat/$1');
+    $routes->get('pendaftaran/tiket/(:num)', 'Pendaftaran::tiket/$1');
     $routes->get('pendaftaran/laporan', 'Pendaftaran::laporan');
     $routes->get('pendaftaran/laporan/export', 'Pendaftaran::exportLaporan');
     $routes->get('pendaftaran/laporan-pasien', 'Pendaftaran::laporan_pasien');
@@ -53,6 +55,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Master Data Poliklinik
     $routes->get('poliklinik', 'Poliklinik::index');
     $routes->post('poliklinik/store', 'Poliklinik::store');
+    $routes->post('poliklinik/durasi/(:num)', 'Poliklinik::updateDurasi/$1');
     $routes->post('poliklinik/toggle/(:num)', 'Poliklinik::toggle/$1');
 
     // Master Data Dokter
