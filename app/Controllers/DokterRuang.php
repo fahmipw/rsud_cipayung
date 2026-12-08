@@ -93,6 +93,18 @@ class DokterRuang extends BaseController
                 $aktif = $this->pendaftaranModel->attachNomorTampil([$aktif])[0];
             }
 
+            // Riwayat kunjungan pasien aktif sebelumnya (tanpa
+            // pendaftaran yang sedang aktif ini) — untuk dibaca dokter
+            // saat memeriksa.
+            $riwayatSebelumnya = ['rows' => [], 'total' => 0];
+            if ($aktif) {
+                $riwayatSebelumnya = $this->pendaftaranModel->getRiwayatSebelumnya(
+                    $aktif['nik'] ?? '',
+                    $aktif['no_rm'] ?? '',
+                    (int) $aktif['id']
+                );
+            }
+
             // Selesai hari ini oleh dokter ini (nama dokter sama).
             $selesaiHari = $this->pendaftaranModel
                 ->where('kode_poliklinik', $dokter['kode_poliklinik'])
@@ -110,6 +122,8 @@ class DokterRuang extends BaseController
             'poli'          => $poli,
             'menunggu'      => $menunggu,
             'aktif'         => $aktif,
+            'riwayatSebelumnya'      => $riwayatSebelumnya['rows'] ?? [],
+            'riwayatSebelumnyaTotal' => $riwayatSebelumnya['total'] ?? 0,
             'selesaiHari'   => $selesaiHari,
             'jadwalHariIni' => $jadwalHariIni,
             'hariIni'       => JadwalDokterModel::hariDariTanggal($tanggal),
@@ -300,6 +314,37 @@ class DokterRuang extends BaseController
         return view('dokter/riwayat', [
             'dokter' => $dokter,
             'rows'   => $rows,
+        ]);
+    }
+
+    /**
+     * Cetak resep satu pemeriksaan.
+     * GET /dokter/ruang/resep/(:num) — hanya resep dari pemeriksaan
+     * dokter yang login sendiri; resep dokter lain ditolak.
+     */
+    public function resep($id = null)
+    {
+        $dokter = $this->dokterLogin();
+        if (! $dokter) {
+            return redirect()->to(base_url('login-dokter'));
+        }
+
+        $data = $this->pemeriksaanModel->getResepData((int) $id);
+        if (! $data || ! $data['pemeriksaan']) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+        if (($data['pemeriksaan']['nama_dokter'] ?? '') !== $dokter['nama_dokter']) {
+            return redirect()->to(base_url('dokter/ruang'))
+                ->with('error', 'Resep ini bukan dari pemeriksaan Anda.');
+        }
+
+        return view('pemeriksaan/resep', [
+            'pemeriksaan' => $data['pemeriksaan'],
+            'pendaftaran' => $data['pendaftaran'],
+            'dokter'      => $data['dokter'],
+            'umur'        => $data['umur'],
+            'kembaliUrl'  => base_url('dokter/ruang'),
+            'kembaliLabel' => 'Kembali ke Ruang Dokter',
         ]);
     }
 

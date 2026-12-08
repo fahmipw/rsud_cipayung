@@ -69,6 +69,21 @@ tanpa refresh halaman.
   Dokter yang belum ditautkan ke poliklinik + ruangan di menu **Dokter**
   tidak menampilkan antrean sampai ditautkan. SOAP tampil di halaman
   detail pendaftaran, riwayat pasien, dan portal pasien (diagnosis)
+- **Riwayat pasien di Ruang Dokter:** saat ada pasien aktif (Dipanggil /
+  Diperiksa), di bawah banner pasien tampil riwayat kunjungan pasien itu
+  sebelumnya — tanggal, poliklinik, dokter pemeriksa, diagnosis, plus
+  keluhan dan resep (bisa dibuka per baris). Maksimal 5 kunjungan terakhir;
+  bila lebih, tertulis "dan N kunjungan sebelumnya". Pasien tanpa riwayat
+  menampilkan "Belum ada kunjungan sebelumnya." Berlaku di Ruang Dokter
+  admin maupun dokter (`/dokter/ruang`)
+- **Cetak resep:** dari resep yang tersimpan di SOAP (`soap_p`), dokter
+  atau admin bisa mencetak resep — tombol **Resep** di daftar "Selesai
+  Diperiksa Hari Ini" di Ruang Dokter (hanya bila ada resep) dan di
+  **Riwayat Saya** dokter. Halaman resep (`/pemeriksaan/resep/{id}` untuk
+  admin; `/dokter/ruang/resep/{id}` untuk dokter) berisi data pasien
+  (nama, No. RM, umur, alamat), dokter + poliklinik + ruangan, diagnosis,
+  dan isi resep bernomor gaya R/ — muat 1 lembar A4. Dokter hanya bisa
+  mencetak resep dari pemeriksaannya sendiri
 - **No. HP & alergi pasien:** form pendaftaran punya field No. HP dan
   Alergi (opsional) — tampil di halaman detail, kartu Informasi Pasien di
   portal (bila ada), dan banner pasien aktif di Ruang Dokter

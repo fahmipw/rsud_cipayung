@@ -26,6 +26,42 @@ class PemeriksaanModel extends Model
     protected $createdField  = 'created_at';
     protected $updatedField  = 'updated_at';
 
+    /**
+     * Data lengkap satu resep untuk halaman cetak: baris pemeriksaan,
+     * pendaftaran (data pasien + poli), dokter pemeriksa (bila ketemu
+     * di master dokter, untuk ruangan), dan umur pasien saat diperiksa.
+     * Null bila pemeriksaan tidak ada.
+     */
+    public function getResepData(int $id): ?array
+    {
+        $pemeriksaan = $this->find($id);
+        if (! $pemeriksaan) {
+            return null;
+        }
+
+        $pendaftaran = (new PendaftaranModel())->find((int) $pemeriksaan['pendaftaran_id']);
+        $dokter = null;
+        if (! empty($pemeriksaan['nama_dokter'])) {
+            $dokter = (new DokterModel())->where('nama_dokter', $pemeriksaan['nama_dokter'])->first();
+        }
+
+        $umur = null;
+        if ($pendaftaran && ! empty($pendaftaran['tanggal_lahir']) && ! empty($pemeriksaan['created_at'])) {
+            $lahir = date_create($pendaftaran['tanggal_lahir']);
+            $periksa = date_create(substr($pemeriksaan['created_at'], 0, 10));
+            if ($lahir && $periksa) {
+                $umur = $lahir->diff($periksa)->y;
+            }
+        }
+
+        return [
+            'pemeriksaan' => $pemeriksaan,
+            'pendaftaran' => $pendaftaran,
+            'dokter'      => $dokter,
+            'umur'        => $umur,
+        ];
+    }
+
     protected $validationRules = [
         'pendaftaran_id' => 'required|integer|is_unique[pemeriksaan.pendaftaran_id]',
         'no_pendaftaran' => 'required|max_length[50]',

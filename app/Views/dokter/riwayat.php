@@ -62,6 +62,7 @@
                                 <th>No. RM</th>
                                 <th>Poliklinik</th>
                                 <th>Diagnosis</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -72,6 +73,15 @@
                                     <td><?= esc($r['no_rm'] ?? '-') ?></td>
                                     <td><?= esc($r['nama_poliklinik'] ?? '-') ?></td>
                                     <td><?= esc($r['soap_a'] ?? '-') ?></td>
+                                    <td>
+                                        <?php if (!empty($r['soap_p'])): ?>
+                                            <a href="<?= base_url('dokter/ruang/resep/' . (int) $r['id']) ?>" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                                <i class="bi bi-printer"></i> Resep
+                                            </a>
+                                        <?php else: ?>
+                                            <span class="text-muted small">-</span>
+                                        <?php endif; ?>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

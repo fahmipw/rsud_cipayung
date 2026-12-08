@@ -46,6 +46,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('pendaftaran/panggil-terlewat/(:num)', 'Pendaftaran::panggilTerlewat/$1');
     $routes->get('pendaftaran/tiket/(:num)', 'Pendaftaran::tiket/$1');
     $routes->get('pendaftaran/bukti/(:num)', 'Pendaftaran::bukti/$1');
+    $routes->get('pemeriksaan/resep/(:num)', 'Pemeriksaan::resep/$1');
     $routes->get('pendaftaran/laporan', 'Pendaftaran::laporan');
     $routes->get('pendaftaran/laporan/export', 'Pendaftaran::exportLaporan');
     $routes->get('pendaftaran/laporan-pasien', 'Pendaftaran::laporan_pasien');
@@ -107,6 +108,7 @@ $routes->group('dokter', ['filter' => 'dokterAuth'], function ($routes) {
     $routes->post('ruang/mulai-periksa/(:num)', 'DokterRuang::mulaiPeriksa/$1');
     $routes->post('ruang/selesai-periksa/(:num)', 'DokterRuang::selesaiPeriksa/$1');
     $routes->get('riwayat', 'DokterRuang::riwayat');
+    $routes->get('ruang/resep/(:num)', 'DokterRuang::resep/$1');
     $routes->get('ganti-password', 'DokterRuang::gantiPassword');
     $routes->post('ganti-password', 'DokterRuang::simpanPasswordBaru');
 });

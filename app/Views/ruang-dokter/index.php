@@ -71,6 +71,7 @@
     // Mode dokter: semua aksi ke /dokter/ruang, tanpa dropdown ganti dokter.
     $modeDokter = $modeDokter ?? false;
     $aksiRuang  = $modeDokter ? 'dokter/ruang' : 'ruang-dokter';
+    $urlResep   = $modeDokter ? 'dokter/ruang/resep' : 'pemeriksaan/resep';
     ?>
     <main class="container my-5">
         <!-- Header: pilih dokter bertugas -->
@@ -192,6 +193,13 @@
                                         <span class="text-success"><?= date('H:i', strtotime($s['updated_at'])) ?> WIB</span>
                                     </div>
                                     <div class="text-muted mt-1">Diagnosa: <strong class="text-dark"><?= esc($s['diagnosis'] ?? '-') ?></strong></div>
+                                    <?php if (!empty($s['pemeriksaan']['soap_p'])): ?>
+                                        <div class="mt-2">
+                                            <a href="<?= base_url($urlResep . '/' . (int) $s['pemeriksaan']['id']) ?>" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                                <i class="bi bi-printer"></i> Resep
+                                            </a>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
                         <?php endif; ?>
@@ -260,6 +268,44 @@
                                             <div class="fw-semibold <?= !empty($aktif['alergi']) ? 'text-danger' : '' ?>"><?= !empty($aktif['alergi']) ? esc($aktif['alergi']) : 'Tidak ada' ?></div>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+
+                            <!-- Riwayat kunjungan sebelumnya -->
+                            <?php $riwayatSebelumnya = $riwayatSebelumnya ?? []; $riwayatSebelumnyaTotal = $riwayatSebelumnyaTotal ?? 0; ?>
+                            <div class="px-4 pt-3">
+                                <button type="button" class="btn btn-sm btn-link text-decoration-none text-teal fw-bold p-0" data-bs-toggle="collapse" data-bs-target="#riwayatSebelumnya" aria-expanded="true">
+                                    <i class="bi bi-clock-history"></i> Riwayat Kunjungan Sebelumnya (<?= (int) $riwayatSebelumnyaTotal ?>)
+                                    <i class="bi bi-chevron-down small"></i>
+                                </button>
+                                <div class="collapse show mt-2" id="riwayatSebelumnya">
+                                    <?php if (empty($riwayatSebelumnya)): ?>
+                                        <p class="text-muted small mb-2">Belum ada kunjungan sebelumnya.</p>
+                                    <?php else: ?>
+                                        <?php foreach ($riwayatSebelumnya as $rw): ?>
+                                            <div class="border rounded-3 p-2 px-3 mb-2 small" style="background-color: #f8fafc;">
+                                                <div class="d-flex flex-wrap justify-content-between gap-2">
+                                                    <span class="fw-bold"><?= $rw['tanggal_pendaftaran'] ? date('d M Y', strtotime($rw['tanggal_pendaftaran'])) : '-' ?> · <?= esc($rw['nama_poliklinik'] ?? '-') ?></span>
+                                                    <span class="text-muted"><?= esc($rw['dokter_pemeriksa'] ?? '-') ?></span>
+                                                </div>
+                                                <div class="mt-1">Diagnosis: <strong><?= esc($rw['diagnosis'] ?? '-') ?></strong></div>
+                                                <?php if (!empty($rw['pemeriksaan']['soap_s']) || !empty($rw['pemeriksaan']['soap_p'])): ?>
+                                                    <details class="mt-1">
+                                                        <summary class="text-teal" style="cursor: pointer;">Lihat keluhan &amp; resep</summary>
+                                                        <?php if (!empty($rw['pemeriksaan']['soap_s'])): ?>
+                                                            <div class="text-muted mt-1">Keluhan: <?= esc($rw['pemeriksaan']['soap_s']) ?></div>
+                                                        <?php endif; ?>
+                                                        <?php if (!empty($rw['pemeriksaan']['soap_p'])): ?>
+                                                            <div class="text-muted mt-1">Resep: <?= esc($rw['pemeriksaan']['soap_p']) ?></div>
+                                                        <?php endif; ?>
+                                                    </details>
+                                                <?php endif; ?>
+                                            </div>
+                                        <?php endforeach; ?>
+                                        <?php if ($riwayatSebelumnyaTotal > count($riwayatSebelumnya)): ?>
+                                            <p class="text-muted small mb-2">dan <?= (int) ($riwayatSebelumnyaTotal - count($riwayatSebelumnya)) ?> kunjungan sebelumnya.</p>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
                                 </div>
                             </div>
 

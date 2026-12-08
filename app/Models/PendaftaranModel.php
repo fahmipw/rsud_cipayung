@@ -893,6 +893,44 @@ class PendaftaranModel extends Model
     }
 
     /**
+     * Riwayat kunjungan SEBELUMNYA satu pasien, untuk ditampilkan di
+     * Ruang Dokter saat pasien itu sedang diperiksa: pendaftaran
+     * yang sudah selesai dan punya baris pemeriksaan, terbaru dulu.
+     * Pendaftaran yang sedang aktif dikecualikan lewat $kecualiId.
+     * Identitas dicocokkan NIK dulu, fallback No. RM bila NIK kosong.
+     * Kembalikan ['rows' => maksimal $limit baris, 'total' => jumlah
+     * semua kunjungan sebelumnya] supaya view bisa menulis
+     * "dan N kunjungan sebelumnya" bila lebih dari $limit.
+     */
+    public function getRiwayatSebelumnya(string $nik, string $noRm, int $kecualiId, int $limit = 5): array
+    {
+        if ($nik === '' && $noRm === '') {
+            return ['rows' => [], 'total' => 0];
+        }
+
+        $builder = $this->where('status', 'selesai')
+            ->where('id !=', $kecualiId);
+        if ($nik !== '') {
+            $builder->where('nik', $nik);
+        } else {
+            $builder->where('no_rm', $noRm);
+        }
+        $rows = $builder->orderBy('tanggal_pendaftaran', 'DESC')
+            ->orderBy('id', 'DESC')
+            ->findAll();
+
+        // Hanya yang punya baris pemeriksaan (SOAP) — tanpa itu tidak
+        // ada diagnosis yang bisa ditampilkan.
+        $rows = $this->attachPemeriksaan($rows);
+        $rows = array_values(array_filter($rows, static fn($r) => !empty($r['pemeriksaan'])));
+
+        return [
+            'rows'  => array_slice($this->attachNomorTampil($rows), 0, $limit),
+            'total' => count($rows),
+        ];
+    }
+
+    /**
      * Riwayat pemeriksaan satu pasien: pendaftaran yang sudah selesai
      * dan punya catatan pemeriksaan, terbaru dulu.
      * Dipakai portal pasien ("Riwayat Pemeriksaan Saya") dan halaman

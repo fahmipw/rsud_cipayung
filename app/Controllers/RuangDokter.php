@@ -82,6 +82,18 @@ class RuangDokter extends BaseController
                 $aktif = $this->pendaftaranModel->attachNomorTampil([$aktif])[0];
             }
 
+            // Riwayat kunjungan pasien aktif sebelumnya (tanpa
+            // pendaftaran yang sedang aktif ini) — untuk dibaca dokter
+            // saat memeriksa.
+            $riwayatSebelumnya = ['rows' => [], 'total' => 0];
+            if ($aktif) {
+                $riwayatSebelumnya = $this->pendaftaranModel->getRiwayatSebelumnya(
+                    $aktif['nik'] ?? '',
+                    $aktif['no_rm'] ?? '',
+                    (int) $aktif['id']
+                );
+            }
+
             // Selesai hari ini oleh dokter ini (nama dokter sama).
             $selesaiHari = $this->pendaftaranModel
                 ->where('kode_poliklinik', $dokter['kode_poliklinik'])
@@ -99,6 +111,8 @@ class RuangDokter extends BaseController
             'poli'          => $poli,
             'menunggu'      => $menunggu,
             'aktif'         => $aktif,
+            'riwayatSebelumnya'      => $riwayatSebelumnya['rows'] ?? [],
+            'riwayatSebelumnyaTotal' => $riwayatSebelumnya['total'] ?? 0,
             'selesaiHari'   => $selesaiHari,
             'jadwalHariIni' => $jadwalHariIni,
             'hariIni'       => JadwalDokterModel::hariDariTanggal($tanggal),
