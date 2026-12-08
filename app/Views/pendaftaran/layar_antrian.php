@@ -13,9 +13,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #0f172a;
-            --primary-hover: #334155;
-            --bg-base: #ffffff;
+            --primary-color: #0d9488;
+            --primary-hover: #0f766e;
+            --bg-base: #f8fafc;
             --text-main: #1e293b;
             --border: #e2e8f0;
         }
@@ -42,6 +42,7 @@
         .hero-card {
             background: #ffffff;
             border: 1px solid var(--border);
+            border-top: 6px solid var(--primary-color);
             border-radius: 24px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
         }
@@ -56,7 +57,7 @@
             font-size: clamp(7rem, 20vw, 13rem);
             font-weight: 800;
             line-height: 1;
-            color: #0f172a;
+            color: var(--primary-color);
         }
 
         .hero-nama {
@@ -65,7 +66,7 @@
         }
 
         @keyframes heroFlash {
-            0% { background: rgba(15, 23, 42, 0.08); }
+            0% { background: rgba(13, 148, 136, 0.12); }
             100% { background: #ffffff; }
         }
 
@@ -76,6 +77,7 @@
         .poli-card {
             background: #ffffff;
             border: 1px solid var(--border);
+            border-top: 5px solid var(--primary-color);
             border-radius: 20px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
             height: 100%;
@@ -154,11 +156,11 @@
     <main class="container-fluid px-3 px-md-4 py-4">
         <!-- Nomor yang terakhir dipanggil (paling besar, untuk dilihat dari jauh) -->
         <section class="hero-card text-center py-4 px-3 mb-4" id="heroCard">
-            <div class="hero-label fw-bold">SEDANG DIPANGGIL</div>
+            <div class="hero-label fw-bold" id="heroLabel">SEDANG DIPANGGIL</div>
             <div class="hero-nomor" id="heroNomor">&mdash;</div>
             <div class="hero-nama" id="heroNama">Belum ada nomor yang dipanggil</div>
             <div class="mt-2" id="heroPrioritas" style="display: none;">
-                <span class="badge rounded-pill px-3 py-2" style="border: 1px solid #0f172a; color: #0f172a; background: #ffffff;">JALUR PRIORITAS</span>
+                <span class="badge rounded-pill px-3 py-2" style="background-color: #fef3c7; color: #92400e;">JALUR PRIORITAS</span>
             </div>
             <div class="text-muted fs-5" id="heroPoli">Silakan menunggu — nomor akan muncul di sini saat dipanggil petugas.</div>
         </section>
@@ -188,6 +190,7 @@
         let panggilanTerakhir = null;
 
         const heroCard = document.getElementById('heroCard');
+        const heroLabel = document.getElementById('heroLabel');
         const heroNomor = document.getElementById('heroNomor');
         const heroNama = document.getElementById('heroNama');
         const heroPoli = document.getElementById('heroPoli');
@@ -292,6 +295,25 @@
             return node;
         }
 
+        // Warna tiap poliklinik — sama dengan badge poli di halaman
+        // pendaftaran, supaya warnanya konsisten di seluruh aplikasi.
+        // POL-001 -> teal, POL-002 -> biru, POL-003 -> kuning, dst.
+        const POLI_WARNA = [
+            { bg: '#f0fdfa', fg: '#0f766e', border: '#ccfbf1' },
+            { bg: '#eff6ff', fg: '#1d4ed8', border: '#dbeafe' },
+            { bg: '#fffbeb', fg: '#b45309', border: '#fde68a' },
+            { bg: '#f5f3ff', fg: '#6d28d9', border: '#ddd6fe' },
+            { bg: '#fff1f2', fg: '#be123c', border: '#fecdd3' },
+            { bg: '#f1f5f9', fg: '#334155', border: '#e2e8f0' },
+        ];
+        function poliWarna(kode) {
+            const m = String(kode || '').match(/(\d+)$/);
+            let i;
+            if (m) { i = (parseInt(m[1], 10) - 1) % POLI_WARNA.length; }
+            else { let h = 0; for (const c of String(kode || '')) h += c.charCodeAt(0); i = h % POLI_WARNA.length; }
+            return POLI_WARNA[i];
+        }
+
         function render(data) {
             const terakhir = data.terakhir_dipanggil;
             // Kunci berubah kalau nomor berganti ATAU nomor yang sama
@@ -300,6 +322,11 @@
             const kodeBaru = terakhir ? terakhir.kode_poliklinik + '-' + terakhir.nomor_antrian + '-' + (terakhir.dipanggil_pada || '') : null;
 
             if (terakhir) {
+                // Hero mengikuti warna poli yang sedang dipanggil.
+                const wHero = poliWarna(terakhir.kode_poliklinik);
+                heroCard.style.borderTopColor = wHero.fg;
+                heroLabel.style.color = wHero.fg;
+                heroNomor.style.color = wHero.fg;
                 heroNomor.textContent = String(terakhir.nomor_antrian).padStart(3, '0');
                 heroNama.textContent = terakhir.nama;
                 heroPoli.textContent = 'Silakan menuju ' + terakhir.nama_poliklinik + '.';
@@ -318,6 +345,9 @@
                     setTimeout(() => umumkanSuara(p.nomor, p.nama, p.poli), 1100);
                 }
             } else {
+                heroCard.style.borderTopColor = '';
+                heroLabel.style.color = '';
+                heroNomor.style.color = '';
                 heroNomor.textContent = '—';
                 heroNama.textContent = 'Belum ada nomor yang dipanggil';
                 heroPoli.textContent = 'Silakan menunggu — nomor akan muncul di sini saat dipanggil petugas.';
@@ -332,24 +362,27 @@
             }
 
             data.poli.forEach((poli) => {
+                const w = poliWarna(poli.kode_poliklinik);
                 const col = el('div', 'col-12 col-md-6 col-xl-4');
                 const card = el('div', 'poli-card p-4');
+                card.style.borderTopColor = w.fg;
 
                 const kepala = el('div', 'd-flex justify-content-between align-items-center mb-3');
                 kepala.appendChild(el('div', 'poli-nama', poli.nama_poliklinik));
                 kepala.appendChild(el('span', 'badge rounded-pill', poli.kode_poliklinik));
-                kepala.lastChild.style.cssText = 'background: #f1f5f9; color: #334155;';
+                kepala.lastChild.style.cssText = 'background: ' + w.bg + '; color: ' + w.fg + '; border: 1px solid ' + w.border + ';';
                 card.appendChild(kepala);
 
                 card.appendChild(el('div', 'text-muted small', 'SEDANG DILAYANI'));
                 const sedang = el('div', 'poli-sedang mb-1',
                     poli.sedang_dipanggil ? String(poli.sedang_dipanggil.nomor_antrian).padStart(3, '0') : '—');
+                sedang.style.color = w.fg;
                 card.appendChild(sedang);
                 const sedangNama = el('div', 'fs-5 mb-3',
                     poli.sedang_dipanggil ? poli.sedang_dipanggil.nama : 'Belum ada yang dipanggil');
                 if (poli.sedang_dipanggil && poli.sedang_dipanggil.prioritas) {
                     const prio = el('span', '', 'PRIORITAS');
-                    prio.style.cssText = 'font-size: 0.65rem; letter-spacing: 0.1em; border: 1px solid #0f172a; border-radius: 999px; padding: 2px 8px; font-weight: 700; vertical-align: middle; margin-left: 8px;';
+                    prio.style.cssText = 'font-size: 0.65rem; letter-spacing: 0.1em; background-color: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 8px; font-weight: 700; vertical-align: middle; margin-left: 8px;';
                     sedangNama.appendChild(prio);
                 }
                 card.appendChild(sedangNama);
@@ -358,12 +391,14 @@
                 if (poli.menunggu && poli.menunggu.length > 0) {
                     poli.menunggu.forEach((item) => {
                         const chip = el('div', 'antrian-chip d-flex justify-content-between align-items-center mb-2');
-                        chip.appendChild(el('span', 'nomor', String(item.nomor_antrian).padStart(3, '0')));
+                        const nomorEl = el('span', 'nomor', String(item.nomor_antrian).padStart(3, '0'));
+                        nomorEl.style.color = w.fg;
+                        chip.appendChild(nomorEl);
                         const kanan = el('div', 'd-flex align-items-center gap-2');
                         kanan.appendChild(el('span', 'fs-5', item.nama));
                         if (item.prioritas) {
                             const prio = el('span', '', 'PRIORITAS');
-                            prio.style.cssText = 'font-size: 0.65rem; letter-spacing: 0.1em; border: 1px solid #0f172a; border-radius: 999px; padding: 2px 8px; font-weight: 700;';
+                            prio.style.cssText = 'font-size: 0.65rem; letter-spacing: 0.1em; background-color: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 8px; font-weight: 700;';
                             kanan.appendChild(prio);
                         }
                         chip.appendChild(kanan);
