@@ -62,5 +62,39 @@ class PasienModel extends Model
                     ->groupEnd();
     }
 
+    /**
+     * Daftar pasien unik: 1 baris per NIK. Tabel `pasien` menyimpan
+     * 1 baris per KUNJUNGAN, jadi pasien yang sama yang berkunjung
+     * berkali-kali harus tampil cukup sekali di daftar pasien.
+     *
+     * - id: baris kunjungan TERAKHIR (dipakai Edit/Hapus)
+     * - nama_pasien/no_rm: dari kunjungan terakhir
+     * - total_kunjungan: jumlah baris kunjungan NIK itu
+     * - tgl_kunjungan: tanggal kunjungan terakhir
+     * Pencarian mencocokkan nama / No. RM / NIK.
+     */
+    public function daftarUnik($keyword = null): array
+    {
+        $sub = $this->db->table('pasien')
+            ->select('nik, MAX(id) AS max_id, COUNT(*) AS total_kunjungan, MAX(tgl_kunjungan) AS tgl_terakhir')
+            ->groupBy('nik');
+
+        $builder = $this->db->table('pasien p')
+            ->select('p.id, p.nama_pasien, p.no_rm, p.nik, g.total_kunjungan, g.tgl_terakhir AS tgl_kunjungan')
+            ->join('(' . $sub->getCompiledSelect() . ') g', 'g.max_id = p.id', 'inner')
+            ->orderBy('g.tgl_terakhir', 'DESC')
+            ->orderBy('p.nama_pasien', 'ASC');
+
+        if ($keyword !== null && trim((string) $keyword) !== '') {
+            $builder->groupStart()
+                ->like('p.nama_pasien', $keyword)
+                ->orLike('p.no_rm', $keyword)
+                ->orLike('p.nik', $keyword)
+                ->groupEnd();
+        }
+
+        return $builder->get()->getResultArray();
+    }
+
 }
 

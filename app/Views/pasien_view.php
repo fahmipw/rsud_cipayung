@@ -893,7 +893,7 @@
                 // Pasang handler lewat closure (bukan onclick inline) agar
                 // nama pasien tidak pernah diinterpolasi ke string JS/HTML.
                 row.querySelector('.btn-edit').addEventListener('click', () => setEditMode(pasien.id));
-                row.querySelector('.btn-delete').addEventListener('click', () => confirmDelete(pasien.id, pasien.nama_pasien));
+                row.querySelector('.btn-delete').addEventListener('click', () => confirmDelete(pasien.id, pasien.nama_pasien, pasien.total_kunjungan));
                 pasienList.appendChild(row);
             });
         }
@@ -1094,10 +1094,15 @@
         }
 
         // 4. DELETE Confirmation and Action handler
-        function confirmDelete(id, name) {
+        // Menghapus pasien berarti menghapus SELURUH baris kunjungan
+        // NIK tersebut (totalKunjungan) — teks konfirmasi menyebut
+        // jelas hal itu. Pendaftaran dan riwayat pemeriksaannya
+        // tetap tersimpan (tautan kunjungannya dilepas).
+        function confirmDelete(id, name, totalKunjungan) {
+            const jumlah = parseInt(totalKunjungan, 10) || 1;
             Swal.fire({
                 title: 'Hapus data pasien?',
-                html: 'Apakah Anda yakin ingin menghapus data pasien bernama <strong>' + escapeHtml(name) + '</strong>?',
+                html: 'Apakah Anda yakin ingin menghapus data pasien bernama <strong>' + escapeHtml(name) + '</strong> beserta seluruh <strong>' + jumlah + ' kunjungan</strong>-nya? Pendaftaran dan riwayat pemeriksaannya tetap tersimpan.',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonText: '<i class="bi bi-trash me-1"></i> Ya, Hapus!',

@@ -19,30 +19,17 @@ class Pasien extends ResourceController
     }
 
     /**
-     * Tampilkan daftar pasien (GET /api/pasien)
-     * Mendukung Live Search jika ada query parameter 'search'
+     * Tampilkan daftar pasien (GET /api/pasien).
+     * 1 baris per NIK — pasien yang sama yang berkunjung berkali-kali
+     * hanya tampil sekali, dengan total_kunjungan dan tanggal kunjungan
+     * terakhir. Mendukung Live Search (nama / No. RM / NIK) jika ada
+     * query parameter 'search'.
      */
     public function index()
     {
         $search = $this->request->getVar('search');
 
-        if (!empty($search)) {
-            $data = $this->model->search($search)->findAll();
-        } else {
-            $data = $this->model->findAll();
-        }
-
-        // Ambil jumlah duplikasi NIK dari database
-        $nikCounts = $this->model->select('nik, COUNT(*) as total')->groupBy('nik')->findAll();
-        $countsMap = [];
-        foreach ($nikCounts as $row) {
-            $countsMap[$row['nik']] = (int) $row['total'];
-        }
-
-        // Map total kunjungan ke masing-masing data pasien
-        foreach ($data as &$pasien) {
-            $pasien['total_kunjungan'] = $countsMap[$pasien['nik']] ?? 1;
-        }
+        $data = $this->model->daftarUnik($search);
 
         return $this->respond([
             'status' => 200,
@@ -98,7 +85,12 @@ class Pasien extends ResourceController
     }
 
     /**
-     * Perbarui data pasien (PUT /api/pasien/{id})
+     * Perbarui data pasien (PUT /api/pasien/{id}).
+     * $id adalah baris kunjungan terakhir pasien itu (yang tampil
+     * di daftar). Nama / No. RM / NIK adalah identitas pasien,
+     * jadi perubahan identitas diterapkan ke SELURUH baris kunjungan
+     * NIK yang sama supaya nama di daftar dan riwayat tetap konsisten;
+     * tanggal kunjungan hanya diubah pada baris yang sedang diedit.
      */
     public function update($id = null)
     {
@@ -115,9 +107,44 @@ class Pasien extends ResourceController
             return $this->fail('Tidak ada data yang diubah.', 400);
         }
 
-        // Lakukan update dan validasi
-        if (!$this->model->update($id, $input)) {
-            return $this->failValidationErrors($this->model->errors());
+        $nikLama = $pasien['nik'];
+
+        // No. RM tidak boleh milik pasien dengan NIK lain.
+        if (!empty($input['no_rm'])) {
+            $pemilik = $this->model->where('no_rm', trim((string) $input['no_rm']))->first();
+            if ($pemilik && $pemilik['nik'] !== $nikLama) {
+                return $this->failValidationErrors(['no_rm' => 'No. RM ini sudah dipakai pasien lain.']);
+            }
+        }
+
+        // NIK baru tidak boleh NIK pasien lain (supaya dua pasien
+        // tidak tergabung menjadi satu identitas).
+        if (!empty($input['nik']) && trim((string) $input['nik']) !== $nikLama) {
+            $pemilikNik = $this->model->where('nik', trim((string) $input['nik']))->first();
+            if ($pemilikNik) {
+                return $this->failValidationErrors(['nik' => 'NIK ini sudah terdaftar atas nama pasien lain.']);
+            }
+        }
+
+        // Terapkan perubahan identitas ke seluruh baris kunjungan
+        // NIK yang sama.
+        $identitas = [];
+        foreach (['nama_pasien', 'no_rm', 'nik'] as $field) {
+            if (array_key_exists($field, $input)) {
+                $identitas[$field] = $input[$field];
+            }
+        }
+        if (!empty($identitas)) {
+            if (! $this->model->where('nik', $nikLama)->set($identitas)->update()) {
+                return $this->failValidationErrors($this->model->errors());
+            }
+        }
+
+        // Tanggal kunjungan hanya milik baris yang sedang diedit.
+        if (array_key_exists('tgl_kunjungan', $input)) {
+            if (! $this->model->update($id, ['tgl_kunjungan' => $input['tgl_kunjungan']])) {
+                return $this->failValidationErrors($this->model->errors());
+            }
         }
 
         // Ambil data terbaru untuk dikembalikan
@@ -132,7 +159,13 @@ class Pasien extends ResourceController
     }
 
     /**
-     * Hapus data pasien (DELETE /api/pasien/{id})
+     * Hapus data pasien (DELETE /api/pasien/{id}).
+     * $id adalah baris kunjungan terakhir pasien itu (yang tampil
+     * di daftar). Yang dihapus adalah SELURUH baris kunjungan NIK
+     * tersebut, supaya pasien hilang dari daftar. Pendaftaran yang
+     * menunjuk baris kunjungan itu dilepas tautannya
+     * (kunjungan_id -> NULL, seperti saat pendaftaran dibatalkan)
+     * sehingga pendaftaran dan riwayat pemeriksaannya tetap tersimpan.
      */
     public function delete($id = null)
     {
@@ -141,16 +174,29 @@ class Pasien extends ResourceController
             return $this->failNotFound('Data pasien dengan ID ' . $id . ' tidak ditemukan.');
         }
 
-        if ($this->model->delete($id)) {
-            return $this->respondDeleted([
-                'status' => 200,
-                'error' => null,
-                'message' => 'Data pasien berhasil dihapus.',
-                'data' => ['id' => $id]
-            ]);
+        $nik   = $pasien['nik'];
+        $nama  = $pasien['nama_pasien'];
+        $ids   = array_column($this->model->select('id')->where('nik', $nik)->findAll(), 'id');
+        $jumlah = count($ids);
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+        if (!empty($ids)) {
+            $db->table('pendaftaran')->whereIn('kunjungan_id', $ids)->set(['kunjungan_id' => null])->update();
+        }
+        $this->model->where('nik', $nik)->delete();
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return $this->fail('Gagal menghapus data pasien.', 500);
         }
 
-        return $this->fail('Gagal menghapus data pasien.', 500);
+        return $this->respondDeleted([
+            'status' => 200,
+            'error' => null,
+            'message' => 'Data pasien ' . $nama . ' beserta ' . $jumlah . ' kunjungan berhasil dihapus.',
+            'data' => ['id' => $id, 'nik' => $nik, 'total_kunjungan' => $jumlah]
+        ]);
     }
 
     /**
