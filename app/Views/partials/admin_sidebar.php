@@ -15,7 +15,6 @@ $aktifDokter     = $menuAktif('dokter');
 $aktifRuangDokter = $menuAktif('ruang-dokter');
 $aktifBooking    = $menuAktif('booking');
 $aktifTutupHari  = $menuAktif('tutup-hari');
-$aktifGantiPassword = $uri === 'ganti-password';
 ?>
 <style>
     /* Sidebar admin (kiri) */
@@ -233,11 +232,6 @@ $aktifGantiPassword = $uri === 'ganti-password';
                 <small class="text-muted">Admin</small>
             </div>
         </div>
-        <a href="<?= base_url('ganti-password') ?>"
-            class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1 mb-2<?= $aktifGantiPassword ? ' active' : '' ?>"
-            style="border-radius: 10px; font-size: 0.85rem;">
-            <i class="bi bi-key"></i> Ganti Password
-        </a>
         <a href="<?= base_url('logout') ?>" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-1"
             style="border-radius: 10px; font-size: 0.85rem;">
             <i class="bi bi-box-arrow-right"></i> Keluar
