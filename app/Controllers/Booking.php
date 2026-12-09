@@ -171,6 +171,80 @@ class Booking extends ResourceController
     }
 
     /**
+     * Ubah booking — hanya bila masih 'terjadwal'. Yang bisa diubah:
+     * tanggal, jam, poli, keluhan. Pasien, kode booking, dan status
+     * tidak bisa diubah (ganti pasien = booking baru).
+     * POST /booking/update/(:num)
+     */
+    public function update($id = null)
+    {
+        $booking = $this->model->find((int) $id);
+        if (! $booking) {
+            return $this->respond(['status' => 400, 'message' => 'Booking tidak ditemukan.'], 400);
+        }
+        if (($booking['status'] ?? '') !== 'terjadwal') {
+            return $this->respond(['status' => 400, 'message' => 'Booking ini sudah ' . $booking['status'] . ', tidak bisa diubah lagi.'], 400);
+        }
+
+        $input = $this->request->getJSON(true) ?? $this->request->getPost();
+
+        $tanggal = trim($input['tanggal_booking'] ?? '');
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal) || $tanggal < date('Y-m-d')) {
+            return $this->failValidationErrors(['tanggal_booking' => 'Tanggal booking tidak boleh lampau.']);
+        }
+
+        $poli = $this->poliklinikModel
+            ->where('kode', $input['kode_poliklinik'] ?? '')
+            ->where('aktif', 1)
+            ->first();
+        if (! $poli) {
+            return $this->failValidationErrors(['kode_poliklinik' => 'Poliklinik tidak ditemukan atau tidak aktif.']);
+        }
+
+        $data = [
+            'tanggal_booking' => $tanggal,
+            'jam'             => trim($input['jam'] ?? '') !== '' ? trim($input['jam']) : null,
+            'kode_poliklinik' => $poli['kode'],
+            'nama_poliklinik' => $poli['nama'],
+            'keluhan'         => trim($input['keluhan'] ?? '') !== '' ? trim($input['keluhan']) : null,
+        ];
+
+        if (! $this->model->update((int) $id, $data)) {
+            return $this->failValidationErrors($this->model->errors());
+        }
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Booking berhasil diubah.',
+            'data'    => $this->model->find((int) $id),
+        ]);
+    }
+
+    /**
+     * Hapus booking secara permanen (hard delete) — hanya bila masih
+     * 'terjadwal'. Berbeda dengan Batal yang hanya mengubah status
+     * dan menyimpan riwayat.
+     * POST /booking/hapus/(:num)
+     */
+    public function hapus($id = null)
+    {
+        $booking = $this->model->find((int) $id);
+        if (! $booking) {
+            return $this->respond(['status' => 400, 'message' => 'Booking tidak ditemukan.'], 400);
+        }
+        if (($booking['status'] ?? '') !== 'terjadwal') {
+            return $this->respond(['status' => 400, 'message' => 'Booking ini sudah ' . $booking['status'] . ', tidak bisa dihapus.'], 400);
+        }
+
+        $this->model->delete((int) $id);
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Booking ' . $booking['kode_booking'] . ' berhasil dihapus permanen.',
+        ]);
+    }
+
+    /**
      * Check-in booking menjadi pendaftaran hari ini. Hanya bila
      * tanggal booking == hari ini dan status masih 'terjadwal'.
      * Nomor antrian dihitung dengan logika yang sama seperti loket.

@@ -222,6 +222,13 @@
                                                     <?php if ($b['status'] === 'terjadwal'): ?>
                                                         <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="batalBooking(<?= $b['id'] ?>, '<?= esc($b['kode_booking'], 'js') ?>')">Batal</button>
                                                     <?php endif; ?>
+                                                    <?php if ($b['status'] === 'terjadwal'): ?>
+                                                        <?php $dataEdit = ['id' => $b['id'], 'kode_booking' => $b['kode_booking'], 'nama_pasien' => $b['nama_pasien'], 'tanggal_booking' => $b['tanggal_booking'], 'jam' => $b['jam'], 'kode_poliklinik' => $b['kode_poliklinik'], 'keluhan' => $b['keluhan']]; ?>
+                                                        <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="bukaModalEdit(this)" data-booking="<?= esc(json_encode($dataEdit), 'attr') ?>">
+                                                            <i class="bi bi-pencil"></i> Edit
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="hapusBooking(<?= $b['id'] ?>, '<?= esc($b['kode_booking'], 'js') ?>')">Hapus</button>
+                                                    <?php endif; ?>
                                                     <?php if ($b['status'] === 'check-in' && !empty($b['pendaftaran_id'])): ?>
                                                         <a class="btn btn-sm btn-outline-dark rounded-pill px-3 text-nowrap" href="<?= base_url('pendaftaran/tiket') ?>/<?= $b['pendaftaran_id'] ?>" target="_blank" title="Cetak tiket antrean"><i class="bi bi-printer"></i> Tiket</a>
                                                     <?php endif; ?>
@@ -241,6 +248,49 @@
             </div>
         </div>
     </main>
+
+    <!-- Modal edit booking (hanya untuk status terjadwal; pasien tidak bisa diubah) -->
+    <div class="modal fade" id="modalEditBooking" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil text-teal"></i> Edit Booking</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <form id="formEditBooking">
+                    <div class="modal-body">
+                        <div class="alert alert-light border small mb-3" id="editBookingInfo"></div>
+                        <input type="hidden" id="editBookingId">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Tanggal Booking *</label>
+                            <input type="date" class="form-control" id="editTanggalBooking" required>
+                            <div class="form-text">Tidak boleh tanggal lampau.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Jam</label>
+                            <input type="time" class="form-control" id="editJam">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Poliklinik Tujuan *</label>
+                            <select class="form-select" id="editPoli" required>
+                                <?php foreach ($polis as $p): ?>
+                                    <option value="<?= esc($p['kode']) ?>"><?= esc($p['nama']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Keluhan</label>
+                            <textarea class="form-control" id="editKeluhan" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-teal fw-semibold">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
@@ -427,6 +477,72 @@
             if (!r.isConfirmed) return;
             try {
                 let res = await fetch('<?= base_url("booking/batal") ?>/' + id, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': CSRF_TOKEN }
+                });
+                let result = await res.json();
+                Swal.fire(res.ok ? 'Berhasil' : 'Error', result.message, res.ok ? 'success' : 'error');
+                if (res.ok) location.reload();
+            } catch (e) {
+                Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+            }
+        }
+
+        // ---- Edit booking terjadwal (tanggal, jam, poli, keluhan) ----
+        const modalEditBooking = new bootstrap.Modal(document.getElementById('modalEditBooking'));
+
+        function bukaModalEdit(btn) {
+            const b = JSON.parse(btn.getAttribute('data-booking'));
+            document.getElementById('editBookingId').value = b.id;
+            document.getElementById('editBookingInfo').innerHTML = '<b>' + escapeHtml(b.kode_booking) + '</b> · ' + escapeHtml(b.nama_pasien) + '<br><span class="text-muted">Pasien tidak bisa diubah — ganti pasien = booking baru.</span>';
+            document.getElementById('editTanggalBooking').value = b.tanggal_booking || '';
+            document.getElementById('editJam').value = (b.jam || '').substring(0, 5);
+            document.getElementById('editPoli').value = b.kode_poliklinik || '';
+            document.getElementById('editKeluhan').value = b.keluhan || '';
+            modalEditBooking.show();
+        }
+
+        document.getElementById('formEditBooking').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editBookingId').value;
+            const data = {
+                tanggal_booking: document.getElementById('editTanggalBooking').value,
+                jam: document.getElementById('editJam').value,
+                kode_poliklinik: document.getElementById('editPoli').value,
+                keluhan: document.getElementById('editKeluhan').value
+            };
+            try {
+                let res = await fetch('<?= base_url("booking/update") ?>/' + id, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+                    body: JSON.stringify(data)
+                });
+                let result = await res.json();
+                if (res.ok) {
+                    modalEditBooking.hide();
+                    Swal.fire('Berhasil', result.message || 'Booking berhasil diubah.', 'success');
+                    setTimeout(() => location.reload(), 1200);
+                } else {
+                    Swal.fire('Error', result.message || JSON.stringify(result.messages), 'error');
+                }
+            } catch (e) {
+                Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+            }
+        });
+
+        // ---- Hapus booking terjadwal secara permanen (beda dengan Batal) ----
+        async function hapusBooking(id, kode) {
+            const r = await Swal.fire({
+                title: 'Hapus booking?',
+                html: 'Booking <strong>' + escapeHtml(kode) + '</strong> akan <strong>dihapus permanen</strong> dan tidak bisa dikembalikan. Berbeda dengan Batal — booking yang dibatalkan masih tersimpan sebagai riwayat.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Tidak'
+            });
+            if (!r.isConfirmed) return;
+            try {
+                let res = await fetch('<?= base_url("booking/hapus") ?>/' + id, {
                     method: 'POST',
                     headers: { 'X-CSRF-TOKEN': CSRF_TOKEN }
                 });

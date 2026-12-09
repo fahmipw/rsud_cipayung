@@ -93,6 +93,8 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('booking/store', 'Booking::store');
     $routes->post('booking/batal/(:num)', 'Booking::batal/$1');
     $routes->post('booking/check-in/(:num)', 'Booking::checkIn/$1');
+    $routes->post('booking/update/(:num)', 'Booking::update/$1');
+    $routes->post('booking/hapus/(:num)', 'Booking::hapus/$1');
 
     // Tutup Hari (arsip harian)
     $routes->get('tutup-hari', 'TutupHari::index');
