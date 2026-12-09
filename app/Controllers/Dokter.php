@@ -27,9 +27,17 @@ class Dokter extends BaseController
      */
     public function index()
     {
-        $dokters = $this->dokterModel->orderBy('kode_dokter', 'ASC')->findAll();
+        // Daftar dokter dipaginasi 10/halaman (?page=, clamp 1..totalPages).
+        $perPage    = 10;
+        $total      = $this->dokterModel->countAllResults();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page       = max(1, min((int) ($this->request->getGet('page') ?? 1), $totalPages));
+
+        $dokters = $this->dokterModel->orderBy('kode_dokter', 'ASC')->findAll($perPage, ($page - 1) * $perPage);
         $jadwalModel = new JadwalDokterModel();
         $jadwalByDokter = [];
+        // Jadwal hanya diambil untuk dokter yang tampil di halaman ini,
+        // supaya modal Jadwal selalu cocok dengan barisnya.
         foreach ($dokters as $d) {
             $jadwalByDokter[(int) $d['id']] = $jadwalModel->getByDokter((int) $d['id']);
         }
@@ -46,6 +54,9 @@ class Dokter extends BaseController
             'jadwalByDokter' => $jadwalByDokter,
             'akunByDokter'  => $akunByDokter,
             'hariList'      => JadwalDokterModel::HARI,
+            'page'          => $page,
+            'totalPages'    => $totalPages,
+            'total'         => $total,
         ]);
     }
 

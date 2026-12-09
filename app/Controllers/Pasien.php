@@ -29,13 +29,26 @@ class Pasien extends ResourceController
     {
         $search = $this->request->getVar('search');
 
-        $data = $this->model->daftarUnik($search);
+        // Paginasi: 10 baris per halaman.
+        $perPage    = 10;
+        $page       = max(1, (int) ($this->request->getVar('page') ?? 1));
+        $total      = $this->model->hitungTotalUnik($search);
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page       = min($page, $totalPages);
+
+        $data = $this->model->daftarUnik($search, $perPage, ($page - 1) * $perPage);
 
         return $this->respond([
             'status' => 200,
             'error' => null,
             'message' => 'Daftar data pasien berhasil dimuat.',
-            'data' => $data
+            'data' => $data,
+            'pagination' => [
+                'page'        => $page,
+                'per_page'    => $perPage,
+                'total'       => $total,
+                'total_pages' => $totalPages,
+            ],
         ], 200);
     }
 

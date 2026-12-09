@@ -36,10 +36,21 @@ class Pendaftaran extends ResourceController
         $tanggal         = $this->request->getGet('tanggal') ?: date('Y-m-d');
         $kodePoli        = $this->request->getGet('kode_poliklinik');
         $status          = $this->request->getGet('status');
-        $data = $this->model->getAntrianHariIni($tanggal, $kodePoli ?: null, $status ?: null);
+        $perPage         = 10;
+        $total           = $this->model->countAntrianHariIni($tanggal, $kodePoli ?: null, $status ?: null);
+        $totalPages      = max(1, (int) ceil($total / $perPage));
+        $page            = max(1, (int) ($this->request->getGet('page') ?: 1));
+        $page            = min($page, $totalPages);
+        $data = $this->model->getAntrianHariIni($tanggal, $kodePoli ?: null, $status ?: null, $page, $perPage);
         return $this->respond([
             'status' => 200,
-            'data' => $data
+            'data' => $data,
+            'pagination' => [
+                'page'        => $page,
+                'per_page'    => $perPage,
+                'total'       => $total,
+                'total_pages' => $totalPages,
+            ],
         ]);
     }
 
@@ -318,11 +329,16 @@ class Pendaftaran extends ResourceController
         $end_date = $this->request->getGet('end_date');
         $kode_poliklinik = $this->request->getGet('kode_poliklinik'); // optional filter per poli
 
-        $data = $this->model->getLaporanPoliklinik($kode_poliklinik, $start_date, $end_date);
+        $perPage = 10;
+        $page    = (int) ($this->request->getGet('page') ?? 1);
+        $data    = $this->model->getLaporanPoliklinik($kode_poliklinik, $start_date, $end_date, $page, $perPage);
 
         return view('pendaftaran/laporan', [
             'laporan' => $data['laporan'],
             'data_tabel' => $data['data_tabel'],
+            'total' => $data['total_tabel'],
+            'page' => $data['page'],
+            'totalPages' => max(1, (int) ceil($data['total_tabel'] / $perPage)),
             'start_date' => $start_date,
             'end_date' => $end_date,
             'kode_poliklinik' => $kode_poliklinik,
@@ -338,10 +354,15 @@ class Pendaftaran extends ResourceController
         $start_date = $this->request->getGet('start_date');
         $end_date = $this->request->getGet('end_date');
 
-        $statistik = $this->model->getStatistikPasien($start_date, $end_date);
+        $perPage   = 10;
+        $page      = (int) ($this->request->getGet('page') ?? 1);
+        $statistik = $this->model->getStatistikPasien($start_date, $end_date, $page, $perPage);
 
         return view('pendaftaran/laporan_pasien', [
             'statistik' => $statistik,
+            'total' => $statistik['total_tabel'],
+            'page' => $statistik['page'],
+            'totalPages' => max(1, (int) ceil($statistik['total_tabel'] / $perPage)),
             'start_date' => $start_date,
             'end_date' => $end_date
         ]);
@@ -443,10 +464,16 @@ class Pendaftaran extends ResourceController
     public function riwayat()
     {
         $keyword = $this->request->getGet('keyword');
-        $riwayat = $this->model->getRiwayatKunjungan($keyword);
+
+        $perPage = 10;
+        $page    = (int) ($this->request->getGet('page') ?? 1);
+        $hasil   = $this->model->getRiwayatKunjungan($keyword, $page, $perPage);
 
         return view('pendaftaran/riwayat', [
-            'riwayat' => $riwayat,
+            'riwayat' => $hasil['rows'],
+            'total' => $hasil['total'],
+            'page' => $hasil['page'],
+            'totalPages' => max(1, (int) ceil($hasil['total'] / $perPage)),
             'keyword' => $keyword
         ]);
     }

@@ -613,6 +613,9 @@
                             </table>
                         </div>
 
+                        <!-- Paginasi daftar pasien (10 baris/halaman, dirender JS) -->
+                        <div id="pasien-pager"></div>
+
                         <!-- Elegant Empty State -->
                         <div class="empty-state d-none" id="empty-state">
                             <i class="bi bi-folder2-open empty-state-icon"></i>
@@ -658,6 +661,14 @@
         const tableContainer = document.getElementById('table-container');
         const pasienList = document.getElementById('pasien-list');
         const emptyState = document.getElementById('empty-state');
+        const pagerContainer = document.getElementById('pasien-pager');
+
+        // Paginasi daftar pasien: 10 baris per halaman (sama seperti
+        // partial server `partials/pager` di halaman lain).
+        const PER_PAGE = 10;
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentKeyword = '';
 
         // Fallback jika CDN SweetAlert2 gagal dimuat: jangan sampai seluruh
         // script mati dan form jatuh ke submit biasa (password bisa bocor
@@ -720,19 +731,32 @@
         }
 
         // 1. READ (List and Live Search) Operation
-        async function fetchPatients(keyword = '') {
+        async function fetchPatients(keyword = '', page = 1) {
+            currentKeyword = keyword;
+            currentPage = Math.max(1, parseInt(page, 10) || 1);
             showLoader();
             try {
-                const url = keyword ? `${API_URL}?search=${encodeURIComponent(keyword)}` : API_URL;
+                const params = new URLSearchParams();
+                if (keyword) params.set('search', keyword);
+                params.set('page', currentPage);
+                const url = `${API_URL}?${params.toString()}`;
                 const response = await fetch(url);
                 const result = await response.json();
 
                 if (checkAuthError(response, result)) return;
 
                 if (response.ok && result.data) {
+                    // Server men-clamp halaman ke totalPages (mis. setelah
+                    // hapus baris terakhir di halaman terakhir).
+                    if (result.pagination) {
+                        currentPage = result.pagination.page;
+                        totalPages = result.pagination.total_pages;
+                    }
                     renderTable(result.data);
+                    renderPager(result.pagination || null);
                 } else {
                     renderTable([]);
+                    renderPager(null);
                 }
             } catch (error) {
                 console.error('Error fetching data:', error);
@@ -741,9 +765,57 @@
                     title: 'Gagal terhubung dengan server API.'
                 });
                 renderTable([]);
+                renderPager(null);
             } finally {
                 hideLoader();
             }
+        }
+
+        // Render pager di bawah tabel — tampilan sama seperti partial
+        // server `partials/pager`: «Sebelumnya / nomor / Berikutnya»,
+        // nomor aktif teal (#0d9488, teks putih). Tampil hanya bila
+        // totalPages > 1. Jendela nomor: selalu 1 & terakhir, ±2 di
+        // sekitar halaman aktif.
+        function renderPager(pagination) {
+            if (!pagerContainer) return;
+            if (!pagination || pagination.total_pages <= 1) {
+                pagerContainer.innerHTML = '';
+                return;
+            }
+            const page = pagination.page;
+            const total = pagination.total_pages;
+            const nomor = [];
+            for (let i = 1; i <= total; i++) {
+                if (i === 1 || i === total || Math.abs(i - page) <= 2) nomor.push(i);
+            }
+            let items = '';
+            items += `<li class="page-item${page <= 1 ? ' disabled' : ''}"><a class="page-link" href="#" data-page="${page - 1}" aria-label="Sebelumnya">&laquo; Sebelumnya</a></li>`;
+            let sebelumnya = 0;
+            for (const n of nomor) {
+                if (n - sebelumnya > 1) items += `<li class="page-item disabled"><span class="page-link">&hellip;</span></li>`;
+                items += `<li class="page-item${n === page ? ' active' : ''}"><a class="page-link" href="#" data-page="${n}">${n}</a></li>`;
+                sebelumnya = n;
+            }
+            items += `<li class="page-item${page >= total ? ' disabled' : ''}"><a class="page-link" href="#" data-page="${page + 1}" aria-label="Berikutnya">Berikutnya &raquo;</a></li>`;
+            pagerContainer.innerHTML = `
+                <nav aria-label="Navigasi halaman" class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 mt-3">
+                    <div class="text-muted small">Halaman ${page} dari ${total} &middot; ${pagination.total} data</div>
+                    <ul class="pagination pagination-sm mb-0">${items}</ul>
+                </nav>
+                <style>
+                    #pasien-pager .pagination .page-link { color: #0d9488; border-color: #ccfbf1; }
+                    #pasien-pager .pagination .page-link:hover { color: #0f766e; background-color: #f0fdfa; }
+                    #pasien-pager .pagination .page-item.active .page-link { background-color: #0d9488; border-color: #0d9488; color: #fff; }
+                    #pasien-pager .pagination .page-item.disabled .page-link { color: #94a3b8; }
+                </style>`;
+            pagerContainer.querySelectorAll('.page-link[data-page]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = parseInt(link.dataset.page, 10);
+                    if (link.parentElement.classList.contains('disabled') || target === page) return;
+                    fetchPatients(currentKeyword, target);
+                });
+            });
         }
 
         // Warna badge per poliklinik: tiap poli beda warna, stabil per kode.
@@ -835,12 +907,13 @@
             });
         }
 
-        // Live Search Debounce handler
+        // Live Search Debounce handler — kata kunci berubah berarti
+        // kembali ke halaman 1.
         let searchTimeout;
         searchInput.addEventListener('input', (e) => {
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(() => {
-                fetchPatients(e.target.value.trim());
+                fetchPatients(e.target.value.trim(), 1);
             }, 300); // 300ms debounce
         });
 
@@ -866,7 +939,7 @@
 
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${index + 1}</td>
+                    <td>${(currentPage - 1) * PER_PAGE + index + 1}</td>
                     <td class="fw-semibold text-teal-hover">${escapeHtml(pasien.nama_pasien)}</td>
                     <td><span class="badge-rm">${escapeHtml(pasien.no_rm)}</span></td>
                     <td>
@@ -1020,8 +1093,11 @@
                         icon: 'success',
                         title: result.message || 'Data pasien berhasil disimpan!'
                     });
+                    // Pasien baru masuk ke halaman 1 (kunjungan terbaru
+                    // dulu); update tetap di halaman yang sedang dibuka.
+                    const halamanRefresh = isEditMode ? currentPage : 1;
                     resetForm();
-                    fetchPatients(searchInput.value.trim()); // refresh database rows
+                    fetchPatients(searchInput.value.trim(), halamanRefresh); // refresh database rows
                 } else if (response.status === 400 && result.messages) {
                     // Validation errors encountered
                     applyValidationErrors(result.messages);
@@ -1136,7 +1212,7 @@
                             if (pasienIdInput.value == id) {
                                 resetForm();
                             }
-                            fetchPatients(searchInput.value.trim()); // update table
+                            fetchPatients(searchInput.value.trim(), currentPage); // update table
                         } else {
                             Toast.fire({
                                 icon: 'error',

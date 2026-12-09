@@ -88,6 +88,7 @@
                     </table>
                 </div>
             <?php endif; ?>
+            <?= $this->include('partials/pager') ?>
         </div>
     </main>
 

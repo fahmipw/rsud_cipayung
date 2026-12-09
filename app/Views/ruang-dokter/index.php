@@ -182,7 +182,7 @@
                     </div>
 
                     <div class="custom-card p-4">
-                        <h6 class="fw-bold mb-3"><i class="bi bi-check-circle text-teal"></i> Selesai Diperiksa Hari Ini (<?= count($selesaiHari) ?>)</h6>
+                        <h6 class="fw-bold mb-3"><i class="bi bi-check-circle text-teal"></i> Selesai Diperiksa Hari Ini (<?= $total ?? count($selesaiHari) ?>)</h6>
                         <?php if (empty($selesaiHari)): ?>
                             <p class="text-muted small mb-0">Belum ada pasien selesai hari ini.</p>
                         <?php else: ?>
@@ -203,6 +203,7 @@
                                 </div>
                             <?php endforeach; ?>
                         <?php endif; ?>
+                        <?= $this->include('partials/pager') ?>
                     </div>
                 </div>
 

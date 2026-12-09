@@ -66,11 +66,19 @@ class PendaftaranModel extends Model
 
     /**
      * Dapatkan Laporan Berdasarkan Poliklinik
-     * 
+     *
+     * Tanpa $page: kembalikan semua baris tabel (dipakai juga export
+     * CSV — export harus tetap mengunduh SEMUA baris, jadi jangan
+     * pernah memanggil method ini dengan $page dari jalur export).
+     * Dengan $page: data_tabel hanya berisi 10 baris halaman itu
+     * (halaman di-clamp 1..totalPages) dan hasil ditambah kunci
+     * 'total_tabel' (total baris yang cocok filter) dan 'page'.
+     * Kartu ringkasan per poli ('laporan') tidak dipaginasi.
+     *
      * @param string $kode_poliklinik
      * @return array
      */
-    public function getLaporanPoliklinik($kode_poliklinik = null, $start_date = null, $end_date = null)
+    public function getLaporanPoliklinik($kode_poliklinik = null, $start_date = null, $end_date = null, ?int $page = null, int $perPage = 10)
     {
         $end_date_full = null;
         if ($start_date && $end_date) {
@@ -91,32 +99,60 @@ class PendaftaranModel extends Model
         $builder->orderBy('total_pasien', 'DESC');
         $laporan = $builder->get()->getResultArray();
 
+        // Filter yang sama dipakai untuk hitung total, ambil halaman,
+        // dan (tanpa $page) ambil semua baris untuk export.
+        $terapkanFilterTabel = static function ($b) use ($kode_poliklinik, $start_date, $end_date, $end_date_full) {
+            if ($kode_poliklinik) {
+                $b->where('kode_poliklinik', $kode_poliklinik);
+            }
+            if ($start_date && $end_date) {
+                $b->where('tanggal_pendaftaran >=', $start_date);
+                $b->where('tanggal_pendaftaran <=', $end_date_full);
+            }
+
+            return $b;
+        };
+
         // Data Tabel Pendaftaran Poli
-        $builderTabel = $this->builder();
+        $builderTabel = $terapkanFilterTabel($this->db->table($this->table));
         $builderTabel->select('*');
-        if ($kode_poliklinik) {
-            $builderTabel->where('kode_poliklinik', $kode_poliklinik);
+
+        $hasil = [
+            'laporan' => $laporan,
+        ];
+
+        if ($page !== null) {
+            $total_tabel = $terapkanFilterTabel($this->db->table($this->table))->countAllResults();
+            $totalPages  = max(1, (int) ceil($total_tabel / $perPage));
+            $page        = max(1, min($page, $totalPages));
+            $builderTabel->limit($perPage, ($page - 1) * $perPage);
+            $hasil['total_tabel'] = $total_tabel;
+            $hasil['page']        = $page;
         }
-        if ($start_date && $end_date) {
-            $builderTabel->where('tanggal_pendaftaran >=', $start_date);
-            $builderTabel->where('tanggal_pendaftaran <=', $end_date_full);
-        }
+
         $data_tabel = $builderTabel->orderBy('tanggal_pendaftaran', 'DESC')->get()->getResultArray();
 
-        return [
-            'laporan' => $laporan,
-            'data_tabel' => $this->attachNomorTampil($data_tabel)
-        ];
+        $hasil['data_tabel'] = $this->attachNomorTampil($data_tabel);
+
+        return $hasil;
     }
     
     /**
      * Dapatkan Statistik Berdasarkan Data Pasien (Demografi & Range Tanggal)
+     *
+     * Tanpa $page: data_tabel berisi semua baris (dipakai juga export
+     * CSV — export harus tetap mengunduh SEMUA baris, jadi jangan
+     * pernah memanggil method ini dengan $page dari jalur export).
+     * Dengan $page: data_tabel hanya berisi 10 baris halaman itu
+     * (halaman di-clamp 1..totalPages) dan hasil ditambah kunci
+     * 'total_tabel' dan 'page'. Agregat total_unik dan gender selalu
+     * dihitung dari seluruh rentang (tidak dipaginasi).
      */
-    public function getStatistikPasien($start_date = null, $end_date = null)
+    public function getStatistikPasien($start_date = null, $end_date = null, ?int $page = null, int $perPage = 10)
     {
         $dateCondition = "";
         $end_date_full = null;
-        
+
         if ($start_date && $end_date) {
             $end_date_full = $end_date . ' 23:59:59';
             // Escaping manual untuk safe query (opsional karena data dari controller, tapi best practice)
@@ -145,13 +181,31 @@ class PendaftaranModel extends Model
             $builder3->where('tanggal_pendaftaran >=', $start_date);
             $builder3->where('tanggal_pendaftaran <=', $end_date_full);
         }
-        $data_tabel = $builder3->orderBy('tanggal_pendaftaran', 'DESC')->get()->getResultArray();
 
-        return [
+        $hasil = [
             'total_unik' => $total_unik,
             'gender' => $gender,
-            'data_tabel' => $this->attachNomorTampil($data_tabel)
         ];
+
+        if ($page !== null) {
+            $builderHitung = $this->db->table($this->table);
+            if ($start_date && $end_date) {
+                $builderHitung->where('tanggal_pendaftaran >=', $start_date);
+                $builderHitung->where('tanggal_pendaftaran <=', $end_date_full);
+            }
+            $total_tabel = $builderHitung->countAllResults();
+            $totalPages  = max(1, (int) ceil($total_tabel / $perPage));
+            $page        = max(1, min($page, $totalPages));
+            $builder3->limit($perPage, ($page - 1) * $perPage);
+            $hasil['total_tabel'] = $total_tabel;
+            $hasil['page']        = $page;
+        }
+
+        $data_tabel = $builder3->orderBy('tanggal_pendaftaran', 'DESC')->get()->getResultArray();
+
+        $hasil['data_tabel'] = $this->attachNomorTampil($data_tabel);
+
+        return $hasil;
     }
     
     /**
@@ -164,24 +218,46 @@ class PendaftaranModel extends Model
 
     /**
      * Dapatkan Riwayat Kunjungan
-     * 
+     *
+     * Tanpa $page: kembalikan semua baris (perilaku lama).
+     * Dengan $page: kembalikan hanya 10 baris halaman itu plus
+     * total dan halaman yang sudah di-clamp 1..totalPages:
+     * ['rows' => [...], 'total' => int, 'page' => int].
+     *
      * @param string $keyword (no_rm atau nama_pasien)
      * @return array
      */
-    public function getRiwayatKunjungan($keyword = null)
+    public function getRiwayatKunjungan($keyword = null, ?int $page = null, int $perPage = 10)
     {
-        if ($keyword) {
-            $rows = $this->groupStart()
-                        ->like('no_rm', $keyword)
-                        ->orLike('nama_pasien', $keyword)
-                        ->groupEnd()
-                        ->orderBy('tanggal_pendaftaran', 'DESC')
-                        ->findAll();
-        } else {
-            $rows = $this->orderBy('tanggal_pendaftaran', 'DESC')->findAll();
+        $terapkanFilter = static function ($builder) use ($keyword) {
+            if ($keyword) {
+                $builder->groupStart()
+                    ->like('no_rm', $keyword)
+                    ->orLike('nama_pasien', $keyword)
+                    ->groupEnd();
+            }
+
+            return $builder;
+        };
+
+        if ($page === null) {
+            $rows = $terapkanFilter($this->db->table($this->table))
+                ->orderBy('tanggal_pendaftaran', 'DESC')
+                ->get()->getResultArray();
+
+            return $this->attachNomorTampil($rows);
         }
 
-        return $this->attachNomorTampil($rows);
+        $total      = $terapkanFilter($this->db->table($this->table))->countAllResults();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page       = max(1, min($page, $totalPages));
+
+        $rows = $terapkanFilter($this->db->table($this->table))
+            ->orderBy('tanggal_pendaftaran', 'DESC')
+            ->limit($perPage, ($page - 1) * $perPage)
+            ->get()->getResultArray();
+
+        return ['rows' => $this->attachNomorTampil($rows), 'total' => $total, 'page' => $page];
     }
 
     // -----------------------------------------------------------------
@@ -295,8 +371,12 @@ class PendaftaranModel extends Model
     /**
      * Daftar antrian satu hari (default: hari ini), diurutkan per poli
      * lalu nomor antrian. Dipakai halaman pendaftaran dan papan antrian.
+     *
+     * Paginasi (10 baris/halaman): isi $page (1-based) untuk memotong
+     * hasil dengan limit/offset; $page = null mengembalikan semua
+     * baris (dipakai layar antrean yang butuh daftar lengkap).
      */
-    public function getAntrianHariIni(string $tanggal, ?string $kodePoli = null, ?string $status = null): array
+    public function getAntrianHariIni(string $tanggal, ?string $kodePoli = null, ?string $status = null, ?int $page = null, int $perPage = 10): array
     {
         $builder = $this->where('DATE(tanggal_pendaftaran)', $tanggal);
         if ($kodePoli) {
@@ -306,11 +386,34 @@ class PendaftaranModel extends Model
             $builder->where('status', $status);
         }
 
-        return $this->attachNomorTampil($builder->orderBy('kode_poliklinik', 'ASC')
+        $builder->orderBy('kode_poliklinik', 'ASC')
             ->orderBy('prioritas', 'DESC')
             ->orderBy('nomor_antrian', 'ASC')
-            ->orderBy('tanggal_pendaftaran', 'ASC')
-            ->findAll());
+            ->orderBy('tanggal_pendaftaran', 'ASC');
+        if ($page !== null) {
+            $page = max(1, $page);
+            $builder->limit($perPage, ($page - 1) * $perPage);
+        }
+
+        return $this->attachNomorTampil($builder->findAll());
+    }
+
+    /**
+     * Jumlah pendaftaran yang cocok dengan filter yang sama seperti
+     * getAntrianHariIni — dipakai menghitung total halaman.
+     */
+    public function countAntrianHariIni(string $tanggal, ?string $kodePoli = null, ?string $status = null): int
+    {
+        $builder = $this->db->table($this->table)
+            ->where('DATE(tanggal_pendaftaran)', $tanggal);
+        if ($kodePoli) {
+            $builder->where('kode_poliklinik', $kodePoli);
+        }
+        if ($status) {
+            $builder->where('status', $status);
+        }
+
+        return (int) $builder->countAllResults();
     }
 
     /**

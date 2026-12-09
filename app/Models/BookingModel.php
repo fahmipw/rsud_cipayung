@@ -69,26 +69,66 @@ class BookingModel extends Model
     /**
      * Booking yang masih terjadwal untuk satu tanggal (default: hari
      * ini), urut jam lalu nama — dipakai seksi check-in di halaman
-     * pendaftaran.
+     * pendaftaran. Paginasi (10 baris/halaman): isi $page untuk
+     * memotong hasil; $page = null mengembalikan semua baris.
      */
-    public function getTerjadwal(string $tanggal): array
+    public function getTerjadwal(string $tanggal, ?int $page = null, int $perPage = 10): array
     {
-        return $this->where('tanggal_booking', $tanggal)
+        $builder = $this->where('tanggal_booking', $tanggal)
             ->where('status', 'terjadwal')
             ->orderBy('jam', 'ASC')
-            ->orderBy('nama_pasien', 'ASC')
-            ->findAll();
+            ->orderBy('nama_pasien', 'ASC');
+        if ($page !== null) {
+            $page = max(1, $page);
+            $builder->limit($perPage, ($page - 1) * $perPage);
+        }
+
+        return $builder->findAll();
+    }
+
+    /**
+     * Jumlah booking terjadwal untuk satu tanggal — dipakai menghitung
+     * total halaman seksi check-in.
+     */
+    public function countTerjadwal(string $tanggal): int
+    {
+        return (int) $this->db->table($this->table)
+            ->where('tanggal_booking', $tanggal)
+            ->where('status', 'terjadwal')
+            ->countAllResults();
     }
 
     /**
      * Semua booking, terbaru dulu (tanggal booking, lalu jam).
+     *
+     * Tanpa $page: kembalikan semua baris (perilaku lama).
+     * Dengan $page: kembalikan hanya 10 baris halaman itu plus
+     * total dan halaman yang sudah di-clamp 1..totalPages:
+     * ['rows' => [...], 'total' => int, 'page' => int].
      */
-    public function getSemua(): array
+    public function getSemua(?int $page = null, int $perPage = 10): array
     {
-        return $this->orderBy('tanggal_booking', 'DESC')
+        $builder = $this->builder()
+            ->orderBy('tanggal_booking', 'DESC')
+            ->orderBy('jam', 'ASC')
+            ->orderBy('id', 'DESC');
+
+        if ($page === null) {
+            return $builder->get()->getResultArray();
+        }
+
+        $total      = $this->countAllResults();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page       = max(1, min($page, $totalPages));
+
+        $rows = $this->builder()
+            ->orderBy('tanggal_booking', 'DESC')
             ->orderBy('jam', 'ASC')
             ->orderBy('id', 'DESC')
-            ->findAll();
+            ->limit($perPage, ($page - 1) * $perPage)
+            ->get()->getResultArray();
+
+        return ['rows' => $rows, 'total' => $total, 'page' => $page];
     }
 
     /**

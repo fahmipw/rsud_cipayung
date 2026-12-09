@@ -220,6 +220,7 @@
                     </tbody>
                 </table>
             </div>
+            <?= $this->include('partials/pager') ?>
             <p class="text-muted small mb-0">Dokter yang dinonaktifkan tetap tersimpan datanya, tapi tidak muncul di daftar dokter aktif.</p>
         </div>
     </main>

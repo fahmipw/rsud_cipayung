@@ -77,7 +77,7 @@ function poliWarna($kode) {
                         <?php else: ?>
                             <?php foreach($riwayat as $index => $row): ?>
                                 <tr>
-                                    <td><?= $index + 1 ?></td>
+                                    <td><?= $index + 1 + (($page ?? 1) - 1) * 10 ?></td>
                                     <td class="fw-semibold text-teal"><i class="bi bi-calendar-check me-2"></i><?= date('d M Y, H:i', strtotime($row['tanggal_pendaftaran'])) ?></td>
                                     <td><span class="badge bg-light text-dark border"><?= esc($row['no_rm']) ?></span></td>
                                     <td class="fw-bold"><?= esc($row['nama_pasien']) ?></td>
@@ -91,6 +91,7 @@ function poliWarna($kode) {
                     </tbody>
                 </table>
             </div>
+            <?= $this->include('partials/pager') ?>
         </div>
     </main>
 </body>

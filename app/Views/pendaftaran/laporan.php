@@ -140,6 +140,7 @@ function poliWarna($kode) {
                             </tbody>
                         </table>
                     </div>
+                    <?= $this->include('partials/pager') ?>
                 </div>
             </div>
         </div>

@@ -152,6 +152,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <?= $this->include('partials/pager') ?>
                     <p class="text-muted small mb-0">Poli yang dinonaktifkan tidak muncul di form pendaftaran, tapi data pendaftaran lamanya tetap tersimpan.</p>
                 </div>
             </div>

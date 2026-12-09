@@ -25,8 +25,17 @@ class Poliklinik extends BaseController
      */
     public function index()
     {
+        // Daftar poliklinik dipaginasi 10/halaman (?page=, clamp 1..totalPages).
+        $perPage    = 10;
+        $total      = $this->poliklinikModel->countAllResults();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page       = max(1, min((int) ($this->request->getGet('page') ?? 1), $totalPages));
+
         return view('poliklinik/index', [
-            'polis' => $this->poliklinikModel->orderBy('kode', 'ASC')->findAll(),
+            'polis'      => $this->poliklinikModel->orderBy('kode', 'ASC')->findAll($perPage, ($page - 1) * $perPage),
+            'page'       => $page,
+            'totalPages' => $totalPages,
+            'total'      => $total,
         ]);
     }
 

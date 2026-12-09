@@ -456,23 +456,14 @@
                         <div class="mb-3 border-bottom pb-2">
                             <small class="text-muted d-block" style="font-size: 0.75rem;">Kunjungan Terakhir</small>
                             <span class="fw-semibold text-dark">
-                                <?php
-                                if (!empty($visits)) {
-                                    $dates = array_column($visits, 'tgl_kunjungan');
-                                    rsort($dates);
-                                    $latestDate = reset($dates);
-                                    echo date('d-m-Y', strtotime($latestDate));
-                                } else {
-                                    echo '-';
-                                }
-                                ?>
+                                <?= !empty($kunjunganTerakhir ?? null) ? date('d-m-Y', strtotime($kunjunganTerakhir)) : '-' ?>
                             </span>
                         </div>
                         <div>
                             <small class="text-muted d-block" style="font-size: 0.75rem;">Total Rekam Kunjungan</small>
                             <span class="badge bg-teal-subtle text-teal rounded-pill px-3 py-1 fw-bold mt-1"
                                 style="background-color: var(--primary-light); color: var(--primary-color);">
-                                <?= count($visits) ?> Kali Kunjungan
+                                <?= (int) ($total ?? count($visits)) ?> Kali Kunjungan
                             </span>
                         </div>
                     </div>
@@ -507,7 +498,7 @@
                             <?php endif; ?>
                         </form>
                         <?php if ($bulan !== '' && !empty($visits)): ?>
-                            <p class="text-muted small mb-3">Menampilkan <?= count($visits) ?> kunjungan pada bulan <?= date('F Y', strtotime($bulan . '-01')) ?>.</p>
+                            <p class="text-muted small mb-3">Menampilkan <?= (int) ($total ?? count($visits)) ?> kunjungan pada bulan <?= date('F Y', strtotime($bulan . '-01')) ?>.</p>
                         <?php endif; ?>
                         <?php if (empty($visits)): ?>
                             <!-- Empty State -->
@@ -531,7 +522,7 @@
                                     <tbody>
                                         <?php foreach ($visits as $index => $visit): ?>
                                             <tr>
-                                                <td><?= $index + 1 ?></td>
+                                                <td><?= (($page ?? 1) - 1) * 10 + $index + 1 ?></td>
                                                 <td class="fw-semibold text-teal-hover">
                                                     <i class="bi bi-calendar-event me-2 text-muted"></i>
                                                     <?= date('d-m-Y', strtotime($visit['tgl_kunjungan'])) ?>
@@ -549,6 +540,7 @@
                                     </tbody>
                                 </table>
                             </div>
+                            <?= $this->include('partials/pager') ?>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -662,6 +654,15 @@
                                     <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
+                            <?php
+                            // Pager kedua memakai parameter ?page_pemeriksaan=
+                            // (bukan ?page=) supaya tidak mengganggu pager
+                            // riwayat kunjungan. $options di include() hanya
+                            // untuk cache, jadi parameter ini dikirim lewat
+                            // setData() — partial membacanya dari data view.
+                            $this->setData(['pageParam' => 'page_pemeriksaan']);
+                            ?>
+                            <?= $this->include('partials/pager') ?>
                         <?php endif; ?>
                     </div>
                 </div>

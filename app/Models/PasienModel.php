@@ -63,17 +63,11 @@ class PasienModel extends Model
     }
 
     /**
-     * Daftar pasien unik: 1 baris per NIK. Tabel `pasien` menyimpan
-     * 1 baris per KUNJUNGAN, jadi pasien yang sama yang berkunjung
-     * berkali-kali harus tampil cukup sekali di daftar pasien.
-     *
-     * - id: baris kunjungan TERAKHIR (dipakai Edit/Hapus)
-     * - nama_pasien/no_rm: dari kunjungan terakhir
-     * - total_kunjungan: jumlah baris kunjungan NIK itu
-     * - tgl_kunjungan: tanggal kunjungan terakhir
-     * Pencarian mencocokkan nama / No. RM / NIK.
+     * Query dasar daftar pasien unik (tanpa limit): 1 baris per NIK.
+     * Dipakai bersama oleh daftarUnik() dan hitungTotalUnik() supaya
+     * filter pencarian dan urutan selalu sama di keduanya.
      */
-    public function daftarUnik($keyword = null): array
+    private function queryUnik($keyword = null)
     {
         $sub = $this->db->table('pasien')
             ->select('nik, MAX(id) AS max_id, COUNT(*) AS total_kunjungan, MAX(tgl_kunjungan) AS tgl_terakhir')
@@ -93,7 +87,40 @@ class PasienModel extends Model
                 ->groupEnd();
         }
 
+        return $builder;
+    }
+
+    /**
+     * Daftar pasien unik: 1 baris per NIK. Tabel `pasien` menyimpan
+     * 1 baris per KUNJUNGAN, jadi pasien yang sama yang berkunjung
+     * berkali-kali harus tampil cukup sekali di daftar pasien.
+     *
+     * - id: baris kunjungan TERAKHIR (dipakai Edit/Hapus)
+     * - nama_pasien/no_rm: dari kunjungan terakhir
+     * - total_kunjungan: jumlah baris kunjungan NIK itu
+     * - tgl_kunjungan: tanggal kunjungan terakhir
+     * Pencarian mencocokkan nama / No. RM / NIK.
+     * $limit/$offset untuk paginasi (10 baris/halaman); tanpa limit
+     * mengembalikan semua baris seperti sebelumnya.
+     */
+    public function daftarUnik($keyword = null, ?int $limit = null, int $offset = 0): array
+    {
+        $builder = $this->queryUnik($keyword);
+
+        if ($limit !== null) {
+            $builder->limit($limit, max(0, $offset));
+        }
+
         return $builder->get()->getResultArray();
+    }
+
+    /**
+     * Jumlah NIK unik yang cocok dengan pencarian — total untuk
+     * paginasi daftar pasien (dipakai bersama daftarUnik()).
+     */
+    public function hitungTotalUnik($keyword = null): int
+    {
+        return (int) $this->queryUnik($keyword)->countAllResults();
     }
 
 }

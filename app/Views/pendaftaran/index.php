@@ -145,6 +145,12 @@
         .cari-pasien-item:last-child {
             border-bottom: none;
         }
+
+        /* Pager JS (gaya sama seperti partials/pager.php): nomor aktif teal. */
+        .pagination .page-link { color: #0d9488; border-color: #ccfbf1; cursor: pointer; }
+        .pagination .page-link:hover { color: #0f766e; background-color: #f0fdfa; }
+        .pagination .page-item.active .page-link { background-color: #0d9488; border-color: #0d9488; color: #fff; }
+        .pagination .page-item.disabled .page-link { color: #94a3b8; cursor: default; }
     </style>
 </head>
 
@@ -241,6 +247,7 @@
                 <div id="bookingHariIni" class="custom-card p-4 mb-4" style="display:none;">
                     <h5 class="fw-bold mb-3"><i class="bi bi-calendar-check text-teal"></i> Check-In Janji Temu Hari Ini</h5>
                     <div id="bookingHariIniList"></div>
+                    <div id="pagerBooking"></div>
                 </div>
                 <div class="custom-card p-4 h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -293,6 +300,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <div id="pagerPendaftaran"></div>
                 </div>
             </div>
         </div>
@@ -648,8 +656,10 @@
         // ---- Edit pendaftaran (hanya Menunggu) ----
         let modalEdit = null;
         function bukaEdit(id) {
-            // Ambil data baris dari tabel yang sedang tampil.
-            fetch('<?= base_url("pendaftaran/getData") ?>?tanggal=' + document.getElementById('filterTanggal').value)
+            // Ambil data baris dari tabel yang sedang tampil (halaman
+            // aktif ikut dikirim — baris di halaman 2 tidak ada di
+            // halaman 1).
+            fetch('<?= base_url("pendaftaran/getData") ?>?tanggal=' + document.getElementById('filterTanggal').value + '&page=' + halamanAktif)
                 .then(r => r.json())
                 .then(result => {
                     const item = (result.data || []).find(x => String(x.id) === String(id));
@@ -783,15 +793,72 @@
             document.getElementById('ringkasanAntrian').innerHTML = html;
         }
 
+        // ---- Paginasi (10 baris/halaman) ----
+        // State halaman disimpan di variabel ini, BUKAN di-reset tiap
+        // tick polling: loadData() selalu memakai halamanAktif, jadi
+        // refresh otomatis 5 detik tidak pernah me-reset halaman yang
+        // sedang dibuka. Filter yang berubah kembali ke halaman 1.
+        let halamanAktif = 1;
+        let totalHalaman = 1;
+        let bookingHalaman = 1;
+        let bookingTotalHalaman = 1;
+
+        // Pager dengan tampilan sama seperti partials/pager.php:
+        // «Sebelumnya / nomor halaman / Berikutnya, nomor aktif teal.
+        // Jendela nomor: selalu 1 & terakhir, ±2 di sekitar aktif.
+        function renderPager(wadahId, page, totalPages, total, fungsiPindah) {
+            const wadah = document.getElementById(wadahId);
+            if (!wadah) return;
+            if (totalPages <= 1) { wadah.innerHTML = ''; return; }
+            const nomor = [];
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || Math.abs(i - page) <= 2) nomor.push(i);
+            }
+            let itemNomor = '';
+            let sebelumnya = 0;
+            nomor.forEach(n => {
+                if (n - sebelumnya > 1) itemNomor += '<li class="page-item disabled"><span class="page-link">&hellip;</span></li>';
+                itemNomor += '<li class="page-item' + (n === page ? ' active' : '') + '"><a class="page-link" onclick="' + fungsiPindah + '(' + n + ')">' + n + '</a></li>';
+                sebelumnya = n;
+            });
+            wadah.innerHTML = '<nav aria-label="Navigasi halaman" class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 mt-3">'
+                + '<div class="text-muted small">Halaman ' + page + ' dari ' + totalPages + ' &middot; ' + total + ' data</div>'
+                + '<ul class="pagination pagination-sm mb-0">'
+                + '<li class="page-item' + (page <= 1 ? ' disabled' : '') + '"><a class="page-link" aria-label="Sebelumnya" onclick="' + (page <= 1 ? '' : fungsiPindah + '(' + (page - 1) + ')') + '">&laquo; Sebelumnya</a></li>'
+                + itemNomor
+                + '<li class="page-item' + (page >= totalPages ? ' disabled' : '') + '"><a class="page-link" aria-label="Berikutnya" onclick="' + (page >= totalPages ? '' : fungsiPindah + '(' + (page + 1) + ')') + '">Berikutnya &raquo;</a></li>'
+                + '</ul></nav>';
+        }
+
+        function gotoHalaman(page) {
+            halamanAktif = Math.max(1, page);
+            loadData();
+        }
+
+        function gotoHalamanBooking(page) {
+            bookingHalaman = Math.max(1, page);
+            loadBookingHariIni();
+        }
+
         async function loadData() {
             const tanggal = document.getElementById('filterTanggal').value;
             const kodePoli = document.getElementById('filterPoli').value;
             const status = document.getElementById('filterStatus').value;
-            const params = new URLSearchParams({ tanggal: tanggal });
+            const params = new URLSearchParams({ tanggal: tanggal, page: halamanAktif });
             if (kodePoli) params.set('kode_poliklinik', kodePoli);
             if (status) params.set('status', status);
             let res = await fetch('<?= base_url("pendaftaran/getData") ?>?' + params.toString());
             let result = await res.json();
+            const pg = result.pagination || { page: 1, per_page: 10, total: (result.data || []).length, total_pages: 1 };
+            // Halaman bisa kedaluwarsa kalau total menyusut (mis. baris
+            // terakhir di halaman itu dibatalkan): kembali ke halaman
+            // terakhir yang masih ada, sekali saja.
+            if (halamanAktif > pg.total_pages && pg.total_pages >= 1) {
+                halamanAktif = pg.total_pages;
+                return loadData();
+            }
+            halamanAktif = pg.page;
+            totalHalaman = pg.total_pages;
             let html = '';
             if (result.data.length === 0) {
                 html = '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada pendaftaran.</td></tr>';
@@ -817,24 +884,35 @@
                 });
             }
             document.getElementById('pendaftaranList').innerHTML = html;
+            renderPager('pagerPendaftaran', halamanAktif, totalHalaman, pg.total, 'gotoHalaman');
         }
 
         document.getElementById('filterTanggal').valueAsDate = new Date();
         ['filterTanggal', 'filterPoli', 'filterStatus'].forEach(id => {
-            document.getElementById(id).addEventListener('change', () => { loadData(); loadRingkasan(); loadBookingHariIni(); });
+            document.getElementById(id).addEventListener('change', () => { halamanAktif = 1; bookingHalaman = 1; loadData(); loadRingkasan(); loadBookingHariIni(); });
         });
 
         // ---- Check-in janji temu hari ini ----
         async function loadBookingHariIni() {
             const tanggal = document.getElementById('filterTanggal').value;
-            let res = await fetch('<?= base_url("booking/hari-ini") ?>?tanggal=' + tanggal);
+            let res = await fetch('<?= base_url("booking/hari-ini") ?>?tanggal=' + tanggal + '&page=' + bookingHalaman);
             let result = await res.json();
             const list = result.data || [];
+            const pg = result.pagination || { page: 1, per_page: 10, total: list.length, total_pages: 1 };
+            // Halaman kedaluwarsa (mis. booking terakhir di halaman itu
+            // baru check-in): kembali ke halaman terakhir yang masih ada.
+            if (bookingHalaman > pg.total_pages && pg.total_pages >= 1) {
+                bookingHalaman = pg.total_pages;
+                return loadBookingHariIni();
+            }
+            bookingHalaman = pg.page;
+            bookingTotalHalaman = pg.total_pages;
             const kartu = document.getElementById('bookingHariIni');
             const wadah = document.getElementById('bookingHariIniList');
-            if (list.length === 0) {
+            if (list.length === 0 && pg.total === 0) {
                 kartu.style.display = 'none';
                 wadah.innerHTML = '';
+                renderPager('pagerBooking', bookingHalaman, bookingTotalHalaman, pg.total, 'gotoHalamanBooking');
                 return;
             }
             kartu.style.display = 'block';
@@ -847,6 +925,7 @@
                     + '<button class="btn btn-sm btn-teal rounded-pill px-3" onclick="checkInBooking(' + b.id + ')"><i class="bi bi-box-arrow-in-right"></i> Check-In</button>'
                     + '</div>';
             }).join('');
+            renderPager('pagerBooking', bookingHalaman, bookingTotalHalaman, pg.total, 'gotoHalamanBooking');
         }
 
         async function checkInBooking(id) {

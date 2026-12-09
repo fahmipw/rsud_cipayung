@@ -63,6 +63,11 @@ class DokterRuang extends BaseController
         $menunggu    = [];
         $aktif       = null;
         $selesaiHari = [];
+        // Paginasi hanya untuk "Selesai Hari Ini" (?page=, 10/halaman);
+        // daftar tunggu & pasien aktif tidak dipaginasi (antrean kerja).
+        $page       = 1;
+        $totalPages = 1;
+        $total      = 0;
         $jadwalHariIni = null;
         if ($dokter && ! empty($dokter['kode_poliklinik'])) {
             $poli = $this->poliklinikModel->where('kode', $dokter['kode_poliklinik'])->first();
@@ -105,14 +110,24 @@ class DokterRuang extends BaseController
                 );
             }
 
-            // Selesai hari ini oleh dokter ini (nama dokter sama).
+            // Selesai hari ini oleh dokter ini (nama dokter sama),
+            // dipaginasi 10/halaman. countAllResults() me-reset builder,
+            // jadi rantai where diulang untuk query halaman.
+            $total = $this->pendaftaranModel
+                ->where('kode_poliklinik', $dokter['kode_poliklinik'])
+                ->where('DATE(tanggal_pendaftaran)', $tanggal)
+                ->where('status', 'selesai')
+                ->where('dokter_pemeriksa', $dokter['nama_dokter'])
+                ->countAllResults();
+            $totalPages = max(1, (int) ceil($total / 10));
+            $page       = max(1, min((int) ($this->request->getGet('page') ?? 1), $totalPages));
             $selesaiHari = $this->pendaftaranModel
                 ->where('kode_poliklinik', $dokter['kode_poliklinik'])
                 ->where('DATE(tanggal_pendaftaran)', $tanggal)
                 ->where('status', 'selesai')
                 ->where('dokter_pemeriksa', $dokter['nama_dokter'])
                 ->orderBy('updated_at', 'DESC')
-                ->findAll();
+                ->findAll(10, ($page - 1) * 10);
             $selesaiHari = $this->pendaftaranModel->attachNomorTampil($this->pendaftaranModel->attachPemeriksaan($selesaiHari));
         }
 
@@ -125,6 +140,9 @@ class DokterRuang extends BaseController
             'riwayatSebelumnya'      => $riwayatSebelumnya['rows'] ?? [],
             'riwayatSebelumnyaTotal' => $riwayatSebelumnya['total'] ?? 0,
             'selesaiHari'   => $selesaiHari,
+            'page'          => $page,
+            'totalPages'    => $totalPages,
+            'total'         => $total,
             'jadwalHariIni' => $jadwalHariIni,
             'hariIni'       => JadwalDokterModel::hariDariTanggal($tanggal),
             'modeDokter'    => true,
@@ -304,16 +322,30 @@ class DokterRuang extends BaseController
             return redirect()->to(base_url('login-dokter'));
         }
 
+        // Riwayat Saya dipaginasi 10/halaman (?page=, clamp 1..totalPages).
+        // countAllResults() me-reset builder, jadi rantai join+where
+        // diulang untuk query halaman.
+        $perPage    = 10;
+        $total      = $this->pemeriksaanModel
+            ->join('pendaftaran', 'pendaftaran.id = pemeriksaan.pendaftaran_id', 'left')
+            ->where('pemeriksaan.nama_dokter', $dokter['nama_dokter'])
+            ->countAllResults();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page       = max(1, min((int) ($this->request->getGet('page') ?? 1), $totalPages));
+
         $rows = $this->pemeriksaanModel
             ->select('pemeriksaan.*, pendaftaran.nama_pasien, pendaftaran.no_rm, pendaftaran.nama_poliklinik, pendaftaran.tanggal_pendaftaran')
             ->join('pendaftaran', 'pendaftaran.id = pemeriksaan.pendaftaran_id', 'left')
             ->where('pemeriksaan.nama_dokter', $dokter['nama_dokter'])
             ->orderBy('pemeriksaan.created_at', 'DESC')
-            ->findAll();
+            ->findAll($perPage, ($page - 1) * $perPage);
 
         return view('dokter/riwayat', [
-            'dokter' => $dokter,
-            'rows'   => $rows,
+            'dokter'     => $dokter,
+            'rows'       => $rows,
+            'page'       => $page,
+            'totalPages' => $totalPages,
+            'total'      => $total,
         ]);
     }
 

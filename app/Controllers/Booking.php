@@ -33,9 +33,16 @@ class Booking extends ResourceController
      */
     public function index()
     {
+        $perPage = 10;
+        $page    = (int) ($this->request->getGet('page') ?? 1);
+        $hasil   = $this->model->getSemua($page, $perPage);
+
         return view('booking/index', [
-            'bookings' => $this->model->getSemua(),
-            'polis'    => $this->poliklinikModel->getAktif(),
+            'bookings'   => $hasil['rows'],
+            'total'      => $hasil['total'],
+            'page'       => $hasil['page'],
+            'totalPages' => max(1, (int) ceil($hasil['total'] / $perPage)),
+            'polis'      => $this->poliklinikModel->getAktif(),
         ]);
     }
 
@@ -47,10 +54,21 @@ class Booking extends ResourceController
     public function hariIni()
     {
         $tanggal = $this->request->getGet('tanggal') ?: date('Y-m-d');
+        $perPage    = 10;
+        $total      = $this->model->countTerjadwal($tanggal);
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page       = max(1, (int) ($this->request->getGet('page') ?: 1));
+        $page       = min($page, $totalPages);
 
         return $this->respond([
             'status' => 200,
-            'data'   => $this->model->getTerjadwal($tanggal),
+            'data'   => $this->model->getTerjadwal($tanggal, $page, $perPage),
+            'pagination' => [
+                'page'        => $page,
+                'per_page'    => $perPage,
+                'total'       => $total,
+                'total_pages' => $totalPages,
+            ],
         ]);
     }
 

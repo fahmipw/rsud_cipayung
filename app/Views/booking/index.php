@@ -170,7 +170,7 @@
                 <div class="custom-card p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="fw-bold m-0"><i class="bi bi-calendar-check text-teal"></i> Daftar Janji Temu</h5>
-                        <span class="badge bg-light text-dark border"><?= count($bookings) ?> booking</span>
+                        <span class="badge bg-light text-dark border"><?= (int) ($total ?? count($bookings)) ?> booking</span>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
@@ -243,6 +243,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <?= $this->include('partials/pager') ?>
                     <p class="text-muted small mb-0">Check-In hanya bisa dilakukan pada tanggal booking. Check-in membuat pendaftaran baru hari itu dengan nomor antrian.</p>
                 </div>
             </div>
