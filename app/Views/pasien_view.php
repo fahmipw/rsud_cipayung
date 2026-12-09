@@ -860,7 +860,7 @@
             data.forEach((pasien, index) => {
                 const duplikatBadge = pasien.total_kunjungan > 1
                     ? `<span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1" style="font-size: 0.72rem; background-color: #fffbeb; color: #d97706; padding: 4px 8px; border-radius: 6px; border: 1px solid #fef3c7 !important; display: inline-flex; align-items: center; gap: 4px; white-space: normal; line-height: 1.3; text-align: left;">
-                            <i class="bi bi-repeat"></i> ${pasien.total_kunjungan}x Kunjungan (NIK Duplikat)
+                            <i class="bi bi-repeat"></i> ${pasien.total_kunjungan}x Kunjungan
                        </span>`
                     : '';
 
