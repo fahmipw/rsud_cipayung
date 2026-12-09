@@ -524,6 +524,17 @@
             return '<span class="status-dot status-dot-' + escapeHtml(status) + '">' + escapeHtml(label) + '</span>';
         }
 
+        // Waktu Daftar: d/m/yyyy, HH:MM:SS dengan titik dua.
+        // toLocaleString('id-ID') memisah jam dengan titik (09.26.00),
+        // jadi diformat manual supaya jamnya pakai titik dua (09:26:00).
+        function formatWaktu(nilai) {
+            const d = new Date(nilai);
+            if (isNaN(d.getTime())) return nilai || '—';
+            const dua = (n) => String(n).padStart(2, '0');
+            return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ', '
+                + dua(d.getHours()) + ':' + dua(d.getMinutes()) + ':' + dua(d.getSeconds());
+        }
+
         function nomorAntrian(item) {
             return item.nomor_tampil || '—';
         }
@@ -799,7 +810,7 @@
                             </td>
                             <td>${escapeHtml(item.nama_poliklinik)}</td>
                             <td>${statusBadge(item.status || 'menunggu')}</td>
-                            <td>${new Date(item.tanggal_pendaftaran).toLocaleString('id-ID')}</td>
+                            <td>${formatWaktu(item.tanggal_pendaftaran)}</td>
                             <td><div class="d-flex gap-1 flex-wrap">${tombolAksi(item)}</div></td>
                         </tr>
                     `;
