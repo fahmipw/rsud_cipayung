@@ -211,9 +211,6 @@
                                                 $labelStatus = ['terjadwal' => 'Terjadwal', 'check-in' => 'Check-In', 'batal' => 'Batal'];
                                                 ?>
                                                 <span class="badge badge-status-<?= esc($b['status']) ?> rounded-pill px-3 py-2"><?= $labelStatus[$b['status']] ?? esc($b['status']) ?></span>
-                                                <?php if ($b['status'] === 'check-in' && !empty($b['pendaftaran_id'])): ?>
-                                                    <div class="small mt-1"><a href="<?= base_url('pendaftaran/tiket') ?>/<?= $b['pendaftaran_id'] ?>" target="_blank">Lihat Tiket</a></div>
-                                                <?php endif; ?>
                                             </td>
                                             <td>
                                                 <div class="d-flex flex-column gap-1 align-items-start">
@@ -224,6 +221,12 @@
                                                     <?php endif; ?>
                                                     <?php if ($b['status'] === 'terjadwal'): ?>
                                                         <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="batalBooking(<?= $b['id'] ?>, '<?= esc($b['kode_booking'], 'js') ?>')">Batal</button>
+                                                    <?php endif; ?>
+                                                    <?php if ($b['status'] === 'check-in' && !empty($b['pendaftaran_id'])): ?>
+                                                        <a class="btn btn-sm btn-outline-dark rounded-pill px-3 text-nowrap" href="<?= base_url('pendaftaran/tiket') ?>/<?= $b['pendaftaran_id'] ?>" target="_blank" title="Cetak tiket antrean"><i class="bi bi-printer"></i> Tiket</a>
+                                                    <?php endif; ?>
+                                                    <?php if ($b['status'] === 'batal'): ?>
+                                                        <span class="text-muted small">—</span>
                                                     <?php endif; ?>
                                                 </div>
                                             </td>
